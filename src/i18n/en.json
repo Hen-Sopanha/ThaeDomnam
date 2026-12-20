@@ -3,7 +3,7 @@
   "tagline": "Flood early warning",
   "nav": {
     "dashboard": "Dashboard",
-    "replay": "2025 Replay",
+    "replay": "Flood Replay",
     "alert": "Farmer Alert",
     "partners": "Partners",
     "menu": "Menu"
@@ -11,44 +11,14 @@
   "lang": {
     "label": "Language"
   },
-  "footer": "Prototype · Demo data · Open Data X AI Venture Hackathon 1.0",
-  "pages": {
-    "dashboard": {
-      "title": "Flood risk dashboard",
-      "subtitle": "District flood risk for the next 10 days."
-    },
-    "replay": {
-      "title": "2025 flood replay",
-      "subtitle": "Predicted risk vs. observed flooding, 1 Sep – 15 Oct 2025."
-    },
-    "alert": {
-      "title": "Farmer alert preview",
-      "subtitle": "What a farmer receives in the chat bot."
-    },
-    "partners": {
-      "title": "Partner view",
-      "subtitle": "Portfolio exposure for lenders and insurers."
-    }
-  },
+  "footer": "Prototype · Data: Copernicus, Open-Meteo, FAO, Open Development Cambodia · Open Data X AI Venture Hackathon 1.0",
   "risk": {
     "low": "Low",
     "medium": "Medium",
     "high": "High"
   },
-  "legend": {
-    "title": "Flood risk",
-    "updated": "Last updated",
-    "range": {
-      "low": "< 35%",
-      "medium": "35–65%",
-      "high": "≥ 65%"
-    }
-  },
   "panel": {
-    "empty": "Click a district on the map to see its flood risk, 10-day forecast and recommended action.",
-    "close": "Close",
-    "riskNow": "Flood risk now",
-    "forecast": "Next 10 days",
+    "riskNow": "Chance of flooding in the next 7 days",
     "why": "Why",
     "action": "Recommended farmer action"
   },
@@ -57,24 +27,25 @@
     "pause": "Pause",
     "dateLabel": "Replay date",
     "observedToggle": "Actual flooding (satellite)",
-    "observedShort": "Flooding observed",
     "caption": {
       "high": "{count} districts at High risk",
       "high_one": "1 district at High risk",
       "none": "No districts at High risk",
-      "lead": "flooding observed {days} days later",
-      "lead_one": "flooding observed 1 day later",
+      "lead": "first warned {days} days before flooding",
+      "lead_one": "first warned 1 day before flooding",
       "flooded": "{count} districts flooded",
       "flooded_one": "1 district flooded"
     },
     "chart": {
-      "title": "Predicted flood risk, 1 Sep – 15 Oct 2025",
+      "title": "Chance of flooding within 7 days",
       "threshold": "High (65%)",
-      "flooded": "Flooding observed",
-      "hint": "Click a district to see its risk timeline."
-    }
+      "flooded": "Flooding observed"
+    },
+    "season": "Flood season",
+    "score": "{floods} new floods, August to October. Warned in advance: {high} at High, {medium} at Medium or High."
   },
   "alert": {
+    "headline": "What farmers in {district} receive",
     "district": "Farmer's district",
     "showTranslation": "Show English translation",
     "botName": "ThaeDomnam",
@@ -91,7 +62,7 @@
     "high": {
       "alert": "⚠️ FLOOD WARNING: {district}, {province}\nFlood risk is HIGH ({pct}). Highest on {peakDate} ({peakPct}).\nWhy: {driver}.\nWhat to do: {action}",
       "question": "Should I harvest now?",
-      "reply": "If most of your grain is mature, yes: harvest in the next 1–2 days and dry the paddy on higher ground. If it is not mature yet, move seed and fertiliser to higher ground and wait for our next alert."
+      "reply": "{harvest_early} {move_inputs} We will message you again if the risk changes."
     },
     "medium": {
       "alert": "🔔 FLOOD WATCH: {district}, {province}\nFlood risk is MEDIUM ({pct}). Highest on {peakDate} ({peakPct}).\nWhy: {driver}.\nSuggested: {action}",
@@ -99,53 +70,134 @@
       "reply": "It is not urgent yet. {action} We will message you again if the risk turns High."
     },
     "low": {
-      "alert": "✅ {district}, {province}\nFlood risk is LOW ({pct}) for the next 10 days.\n{action}",
+      "alert": "✅ {district}, {province}\nFlood risk is LOW ({pct}) for the next 7 days.\n{action}",
       "question": "Is it safe to transplant this week?",
-      "reply": "Flood risk stays low for the next 10 days, so you can go ahead. We will alert you if anything changes."
+      "reply": "Flood risk is low for the next 7 days. {action} We will alert you if anything changes."
     }
   },
   "partners": {
-    "cards": {
-      "clients": "Total clients",
-      "clientsSub": "across {n} districts",
-      "highClients": "Clients in High-risk districts",
-      "highClientsSub": "{pct} of clients · {n} districts",
-      "value": "Portfolio value",
-      "exposure": "Exposure this week",
-      "exposureSub": "{pct} of portfolio exposed"
+    "headline": "{people} people live in districts at high risk of flooding",
+    "headline_none": "No one lives in a district at high risk of flooding this week",
+    "share": {
+      "high": "people in High-risk districts",
+      "medium": "people in Medium-risk districts",
+      "total": "people in all districts covered",
+      "detail": "{districts} districts · {cropland} ha of cropland"
     },
     "table": {
-      "title": "Portfolio by district"
+      "title": "People and cropland by district"
     },
     "export": "Export CSV",
     "col": {
       "district": "District",
       "province": "Province",
-      "clients": "Clients",
-      "value": "Portfolio value (USD)",
-      "risk": "Risk level",
-      "peak7": "Peak risk (7 days)",
-      "exposure": "Exposure this week (USD)"
+      "risk": "Risk, next 7 days",
+      "people": "People",
+      "cropland": "Cropland (ha)",
+      "worst": "Families hit per 1,000, worst year 2014–2019",
+      "underWater": "People in unusual flooding, {period}"
     },
     "csv": {
-      "probability": "Current probability",
-      "note": "DEMO DATA: all figures are mock values for a hackathon prototype."
-    },
-    "chart": {
-      "title": "Exposure by risk level",
-      "sub": "Exposure this week, grouped by each district's current risk level.",
-      "exposure": "Exposure",
-      "districts": "districts",
-      "clients": "clients"
+      "worstYear": "Worst year"
     },
     "method": {
-      "title": "How exposure is calculated",
-      "body": "Exposure this week = portfolio value in a district × the highest flood probability forecast for that district in the next 7 days. Only districts whose peak reaches Medium or above (≥ 35%) are counted. Summed across districts."
+      "title": "Where the figures come from",
+      "body": "People, cropland and people in unusual flooding: FAO flood exposure estimates. “Unusual” leaves out normal seasonal water. Families hit: Open Development Cambodia, average of the communes in each district."
+    },
+    "everyone": "Everyone in the area",
+    "portfolio": {
+      "title": "Check your portfolio",
+      "intro": "Load your client list as a CSV file with the columns district, clients and amount_usd. See how much of it is in districts at risk, and where to act first.",
+      "private": "The file is read in your browser. It is not uploaded or saved.",
+      "template": "Download an example file",
+      "choose": "Choose CSV file",
+      "useSample": "Use sample portfolio",
+      "remove": "Remove",
+      "sample": "Sample portfolio",
+      "sampleNote": "Sample portfolio: invented figures, not a real institution",
+      "headline": "{amount} of {total} is in districts at high risk of flooding",
+      "headline_none": "None of the {total} is in a district at high risk of flooding",
+      "outside": "Not counted, because we have no forecast for these places or do not recognise the spelling: {names} ({amount}). The table at the bottom of this page lists every district covered.",
+      "unclear": "Not counted, because the district or a number is missing or unclear. Rows in your file: {rows}.",
+      "uncounted": "The file has no clients column, so each row counts as one client.",
+      "share": {
+        "high": "in High-risk districts",
+        "medium": "in Medium-risk districts",
+        "total": "in all districts counted"
+      },
+      "detail": "{clients} clients · {districts} districts",
+      "actFirst": "Where to act first",
+      "stepsFor": "Suggested steps for",
+      "roles": {
+        "lender": "a lender",
+        "insurer": "an insurer"
+      },
+      "export": "Export action list",
+      "col": {
+        "district": "District",
+        "province": "Province",
+        "risk": "Risk, next 7 days",
+        "chance": "Chance of flooding in the next 7 days",
+        "flooded": "District under floodwater (satellite)",
+        "clients": "Clients",
+        "amount": "Amount (USD)",
+        "step": "Suggested step"
+      },
+      "steps": {
+        "lender": {
+          "flooded": "Flooding seen. Call clients now and offer to reschedule payments.",
+          "high": "Call clients this week. Ask about the harvest and upcoming payments.",
+          "medium": "Have client phone numbers ready. Check the next forecast.",
+          "low": "No step needed now."
+        },
+        "insurer": {
+          "flooded": "Flooding seen. Contact clients and plan field visits.",
+          "high": "Put field assessors on standby. Remind clients how to report a loss.",
+          "medium": "Check client contact details. Check the next forecast.",
+          "low": "No step needed now."
+        }
+      },
+      "limits": "Amounts are everything you have in a district, not the expected loss. Risk is for the whole district, so one farm can differ. Use this to reach clients early, not to refuse a loan or decide a claim.",
+      "errors": {
+        "excel": "This looks like an Excel file. In Excel, choose File, Save As, CSV UTF-8, then load that file.",
+        "columns": "The first row needs the column titles district and amount_usd.",
+        "empty": "The file has no rows under the column titles.",
+        "nomatch": "No row could be matched to a district we cover.",
+        "unreadable": "The file could not be read. Choose it again."
+      }
+    },
+    "history": {
+      "title": "Flood history by district, {from}–{to}",
+      "finding": "In {count} of {total} districts, floodwater covered at least {level} of the district in more than half of the {years} years.",
+      "level": "Count a year when floodwater covers",
+      "levelOption": "at least {level} of the district",
+      "onlyMine": "Only districts in the portfolio",
+      "export": "Export flood history",
+      "reached": "Years reached",
+      "of": "{count} of {years}",
+      "method": "Each figure is the largest share of the district that Sentinel-1 radar saw under floodwater between 1 July and 31 October, leaving out water that is normal for the season.",
+      "limits": "The satellite passes every 6 to 12 days, so short floods can be missed. Flooded area is only a weak guide to losses. Use it as a starting point for pricing, together with your own claims and crop data.",
+      "csv": {
+        "code": "District code",
+        "year": "Year",
+        "share": "Largest share under floodwater",
+        "date": "Date seen",
+        "passes": "Satellite passes used",
+        "reached": "Reached {level} (1 = yes)"
+      }
     }
   },
   "common": {
-    "comingSoon": "Coming in the next step.",
-    "demoData": "Demo data",
     "loading": "Loading…"
+  },
+  "bulletin": {
+    "headline": "{high} of {total} districts are at high risk of flooding",
+    "headline_one": "1 of {total} districts is at high risk of flooding",
+    "headline_none": "No districts are at high risk of flooding",
+    "issued": "Forecast issued",
+    "district": "District",
+    "latest": "latest",
+    "peak": "peak of the 2026 season",
+    "week": "7 days"
   }
 }

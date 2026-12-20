@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 // Load several api.js functions in parallel.
-// const { data, error } = useData({ districts: getDistricts, forecast: getForecast });
+// const { data, error } = useData({ districts: getDistricts, forecasts: getForecasts });
 // `data` is null until everything has loaded.
 export function useData(loaders) {
   const [state, setState] = useState({ data: null, error: null });

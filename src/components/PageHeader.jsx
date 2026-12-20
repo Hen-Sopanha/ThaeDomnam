@@ -1,12 +1,9 @@
-import { useI18n } from '../i18n/I18nContext.jsx';
-
-// Shared title + subtitle block for each route. `page` is a key under pages.* in the dictionaries.
-export default function PageHeader({ page }) {
-  const { t } = useI18n();
+// Headline block shared by every page: the finding as the title, details underneath
+export default function PageHeader({ title, children }) {
   return (
-    <div className="page-header">
-      <h1>{t(`pages.${page}.title`)}</h1>
-      <p>{t(`pages.${page}.subtitle`)}</p>
-    </div>
+    <header className="bulletin__head">
+      <h1>{title}</h1>
+      {children}
+    </header>
   );
 }

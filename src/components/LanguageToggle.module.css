@@ -1,7 +1,7 @@
 .toggle {
   display: inline-flex;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 2px;
   overflow: hidden;
 }
 
@@ -24,6 +24,6 @@
 }
 
 .on {
-  background: var(--accent);
+  background: var(--text);
   color: #fff;
 }

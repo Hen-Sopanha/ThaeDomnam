@@ -1,13 +1,14 @@
 import { useI18n } from '../i18n/I18nContext.jsx';
 import { formatPct } from './risk.js';
 
-// Pill such as "High · 78%". Colours come from .risk-badge--{level} in global.css
-export default function RiskBadge({ level, probability, large = false }) {
+// "■ High 78%". The square's colour comes from .risk--{level} in global.css
+export default function RiskBadge({ level, probability }) {
   const { t } = useI18n();
   return (
-    <span className={`risk-badge risk-badge--${level}${large ? ' risk-badge--lg' : ''}`}>
+    <span className={`risk risk--${level}`}>
+      <i aria-hidden />
       {t(`risk.${level}`)}
-      {probability != null && <> · {formatPct(probability)}</>}
+      {probability != null && <> {formatPct(probability)}</>}
     </span>
   );
 }

@@ -9,21 +9,11 @@ The source of truth is [src/i18n/km.json](src/i18n/km.json). Edit that file dire
 | --- | --- | --- | --- |
 | tagline | Flood early warning | ការព្រមានជាមុនពីទឹកជំនន់ | ☐ |
 | nav.dashboard | Dashboard | ផ្ទាំងទិន្នន័យ | ☐ |
-| nav.replay | 2025 Replay | ទឹកជំនន់ ២០២៥ | ☐ |
+| nav.replay | Flood Replay | ទឹកជំនន់កន្លងមក | ☐ |
 | nav.alert | Farmer Alert | សារជូនដំណឹងកសិករ | ☐ |
 | nav.partners | Partners | ដៃគូ | ☐ |
 | lang.label | Language | ភាសា | ☐ |
-| footer | Prototype · Demo data · … | គំរូសាកល្បង · ទិន្នន័យសាកល្បង · … | ☐ |
-| pages.dashboard.title | Flood risk dashboard | ផ្ទាំងហានិភ័យទឹកជំនន់ | ☐ |
-| pages.dashboard.subtitle | District flood risk for the next 10 days. | ហានិភ័យទឹកជំនន់តាមស្រុក សម្រាប់ ១០ ថ្ងៃខាងមុខ។ | ☐ |
-| pages.replay.title | 2025 flood replay | ការចាក់ឡើងវិញ ទឹកជំនន់ឆ្នាំ ២០២៥ | ☐ |
-| pages.replay.subtitle | Predicted risk vs. observed flooding, 1 Sep – 15 Oct 2025. | ព្យាករហានិភ័យ ធៀបនឹងទឹកជំនន់ជាក់ស្តែង ១ កញ្ញា – ១៥ តុលា ២០២៥។ | ☐ |
-| pages.alert.title | Farmer alert preview | គំរូសារជូនដំណឹងកសិករ | ☐ |
-| pages.alert.subtitle | What a farmer receives in the chat bot. | សារដែលកសិករទទួលបានតាមរយៈ chat bot។ | ☐ |
-| pages.partners.title | Partner view | ទិដ្ឋភាពសម្រាប់ដៃគូ | ☐ |
-| pages.partners.subtitle | Portfolio exposure for lenders and insurers. | ហានិភ័យផលប័ត្រ សម្រាប់ស្ថាប័នឥណទាន និងក្រុមហ៊ុនធានារ៉ាប់រង។ | ☐ |
-| common.comingSoon | Coming in the next step. | នឹងមកដល់នៅជំហានបន្ទាប់។ | ☐ |
-| common.demoData | Demo data | ទិន្នន័យសាកល្បង | ☐ |
+| footer | Prototype · Data: Copernicus, Open-Meteo, FAO, Open Development Cambodia · Open Data X AI Venture Hackathon 1.0 | គំរូសាកល្បង · ទិន្នន័យ៖ Copernicus, Open-Meteo, FAO, Open Development Cambodia · Open Data X AI Venture Hackathon 1.0 | ☐ |
 
 ## Step 2: Dashboard UI (src/i18n/km.json)
 
@@ -32,12 +22,7 @@ The source of truth is [src/i18n/km.json](src/i18n/km.json). Edit that file dire
 | risk.low | Low | ទាប | ☐ |
 | risk.medium | Medium | មធ្យម | ☐ |
 | risk.high | High | ខ្ពស់ | ☐ |
-| legend.title | Flood risk | ហានិភ័យទឹកជំនន់ | ☐ |
-| legend.updated | Last updated | ធ្វើបច្ចុប្បន្នភាពចុងក្រោយ | ☐ |
-| panel.empty | Click a district on the map to see its flood risk, 10-day forecast and recommended action. | ចុចលើស្រុកណាមួយនៅលើផែនទី ដើម្បីមើលហានិភ័យទឹកជំនន់ ការព្យាករ ១០ ថ្ងៃ និងសកម្មភាពដែលបានណែនាំ។ | ☐ |
-| panel.close | Close | បិទ | ☐ |
-| panel.riskNow | Flood risk now | ហានិភ័យទឹកជំនន់បច្ចុប្បន្ន | ☐ |
-| panel.forecast | Next 10 days | ១០ ថ្ងៃខាងមុខ | ☐ |
+| panel.riskNow | Chance of flooding in the next 7 days | ឱកាសលិចទឹកក្នុង ៧ ថ្ងៃខាងមុខ | ☐ |
 | panel.why | Why | មូលហេតុ | ☐ |
 | panel.action | Recommended farmer action | សកម្មភាពណែនាំសម្រាប់កសិករ | ☐ |
 | common.loading | Loading… | កំពុងផ្ទុក… | ☐ |
@@ -56,15 +41,17 @@ The source of truth is [src/i18n/km.json](src/i18n/km.json). Edit that file dire
 
 | id | English | Khmer (draft) | OK? |
 | --- | --- | --- | --- |
-| upstream_discharge_rising | Upstream river discharge rising | លំហូរទឹកទន្លេពីខាងលើកំពុងកើនឡើង | ☐ |
-| mekong_level_high | Mekong water level near flood alert level | កម្ពស់ទឹកទន្លេមេគង្គជិតដល់កម្រិតប្រុងប្រយ័ត្ន | ☐ |
+| flooded_now | Share of the district already flooded | ផ្ទៃដីស្រុកដែលកំពុងលិចទឹក | ☐ |
+| satellite_water_expanding | Flooded area growing | ផ្ទៃលិចទឹកកំពុងរីកធំ | ☐ |
+| upstream_discharge_rising | Mekong flow upstream, rising over 7 days | លំហូរទន្លេមេគង្គខាងលើ កើនឡើងក្នុង ៧ ថ្ងៃ | ☐ |
+| river_flow_high | Mekong flow upstream, high for the season | លំហូរទន្លេមេគង្គខាងលើ ខ្ពស់សម្រាប់រដូវនេះ | ☐ |
 | rain_3day_high | Heavy rain in the last 3 days | ភ្លៀងធ្លាក់ខ្លាំងក្នុងរយៈពេល ៣ ថ្ងៃចុងក្រោយ | ☐ |
-| rain_forecast_high | Heavy rain forecast this week | មានការព្យាករថានឹងមានភ្លៀងធ្លាក់ខ្លាំងនៅសប្តាហ៍នេះ | ☐ |
-| soil_saturated | Soil already saturated from recent rain | ដីឆ្អែតទឹករួចហើយ ដោយសារភ្លៀងថ្មីៗ | ☐ |
-| low_lying_floodplain | Low-lying area that flooded in past years | តំបន់ទំនាបដែលធ្លាប់លិចទឹកក្នុងឆ្នាំមុនៗ | ☐ |
-| satellite_water_expanding | Satellite shows standing water expanding | រូបភាពផ្កាយរណបបង្ហាញថាផ្ទៃទឹកកំពុងរីកធំ | ☐ |
-| river_levels_falling | River levels falling | កម្ពស់ទឹកទន្លេកំពុងស្រក | ☐ |
-| little_rain | Little rain recorded or forecast | មានភ្លៀងតិចតួច ទាំងបច្ចុប្បន្ន និងការព្យាករ | ☐ |
+| rain_30day_high | Very wet last 30 days | ភ្លៀងធ្លាក់ច្រើនក្នុងរយៈពេល ៣០ ថ្ងៃចុងក្រោយ | ☐ |
+| low_lying_floodplain | Often flooded at this time of year, 2015–2024 | ជាញឹកញាប់លិចទឹកនៅពេលនេះនៃឆ្នាំ ២០១៥–២០២៤ | ☐ |
+| no_flooding_seen | Little or no floodwater in the district | ស្ទើរតែគ្មានទឹកជំនន់ក្នុងស្រុក | ☐ |
+| river_levels_falling | Mekong flow upstream, falling over 7 days | លំហូរទន្លេមេគង្គខាងលើ ថយចុះក្នុង ៧ ថ្ងៃ | ☐ |
+| little_rain | Little rain in the last 7 days | មានភ្លៀងតិចក្នុងរយៈពេល ៧ ថ្ងៃចុងក្រោយ | ☐ |
+| rarely_floods | Rarely flooded at this time of year, 2015–2024 | កម្រលិចទឹកនៅពេលនេះនៃឆ្នាំ ២០១៥–២០២៤ | ☐ |
 
 ## Step 2: Province and district names
 
@@ -111,7 +98,7 @@ After fixing, re-run `node scripts/build-districts.mjs raw/khm_admin_boundaries.
 | KH1412 | Sithor Kandal | ស៊ីធរកណ្ដាល | ☐ |
 | KH1413 | Svay Antor | ស្វាយអន្ទរ | ☐ |
 
-## Step 3: 2025 Replay (src/i18n/km.json)
+## Step 3: Flood Replay (src/i18n/km.json)
 
 | Key | English | Khmer (draft) | OK? |
 | --- | --- | --- | --- |
@@ -119,14 +106,12 @@ After fixing, re-run `node scripts/build-districts.mjs raw/khm_admin_boundaries.
 | replay.pause | Pause | ផ្អាក | ☐ |
 | replay.dateLabel | Replay date | កាលបរិច្ឆេទ | ☐ |
 | replay.observedToggle | Actual flooding (satellite) | ទឹកជំនន់ជាក់ស្តែង (ផ្កាយរណប) | ☐ |
-| replay.observedShort | Flooding observed | បានរកឃើញទឹកជំនន់ | ☐ |
 | replay.caption.high | {count} districts at High risk | ស្រុកចំនួន {count} មានហានិភ័យខ្ពស់ | ☐ |
 | replay.caption.none | No districts at High risk | គ្មានស្រុកណាមានហានិភ័យខ្ពស់ទេ | ☐ |
-| replay.caption.lead | flooding observed {days} days later | បានរកឃើញទឹកជំនន់ {days} ថ្ងៃក្រោយមក | ☐ |
+| replay.caption.lead | first warned {days} days before flooding | បានព្រមានដំបូង {days} ថ្ងៃមុនទឹកជំនន់ | ☐ |
 | replay.caption.flooded | {count} districts flooded | ស្រុកចំនួន {count} លិចទឹក | ☐ |
-| replay.chart.title | Predicted flood risk, 1 Sep – 15 Oct 2025 | ហានិភ័យទឹកជំនន់ដែលបានព្យាករ ១ កញ្ញា – ១៥ តុលា ២០២៥ | ☐ |
+| replay.chart.title | Chance of flooding within 7 days | ឱកាសលិចទឹកក្នុងរយៈពេល ៧ ថ្ងៃ | ☐ |
 | replay.chart.threshold | High (65%) | ខ្ពស់ (65%) | ☐ |
-| replay.chart.hint | Click a district to see its risk timeline. | ចុចលើស្រុកណាមួយ ដើម្បីមើលហានិភ័យតាមពេលវេលា។ | ☐ |
 
 (The `_one` variants of the caption keys use ១ in place of {count}/{days}.)
 
@@ -147,13 +132,13 @@ In chat messages, `\n` is a line break and `{...}` parts are filled in automatic
 | alert.how.step3 | Advice is only ever picked from a fixed list of safe actions. | ដំបូន្មានត្រូវបានជ្រើសរើសតែពីបញ្ជីសកម្មភាពសុវត្ថិភាពដែលបានកំណត់ទុកប៉ុណ្ណោះ។ | ☐ |
 | alertMsg.high.alert | ⚠️ FLOOD WARNING: {district}, {province}\nFlood risk is HIGH ({pct}). Highest on {peakDate} ({peakPct}).\nWhy: {driver}.\nWhat to do: {action} | ⚠️ ការព្រមានទឹកជំនន់៖ ស្រុក{district} ខេត្ត{province}\nហានិភ័យទឹកជំនន់ខ្ពស់ ({pct})។ ខ្ពស់បំផុតនៅថ្ងៃ{peakDate} ({peakPct})។\nមូលហេតុ៖ {driver}។\nអ្វីដែលត្រូវធ្វើ៖ {action} | ☐ |
 | alertMsg.high.question | Should I harvest now? | តើខ្ញុំគួរច្រូតកាត់ឥឡូវនេះទេ? | ☐ |
-| alertMsg.high.reply | If most of your grain is mature, yes: harvest in the next 1–2 days and dry the paddy on higher ground. If it is not mature yet, move seed and fertiliser to higher ground and wait for our next alert. | បើគ្រាប់ស្រូវភាគច្រើនទុំហើយ គួរច្រូតក្នុងរយៈពេល ១–២ ថ្ងៃខាងមុខ ហើយហាលស្រូវនៅកន្លែងខ្ពស់។ បើមិនទាន់ទុំទេ សូមរើគ្រាប់ពូជ និងជីទៅកន្លែងខ្ពស់ ហើយរង់ចាំការជូនដំណឹងបន្ទាប់របស់យើង។ | ☐ |
+| alertMsg.high.reply | {harvest_early} {move_inputs} We will message you again if the risk changes. | {harvest_early} {move_inputs} យើងនឹងផ្ញើសារម្តងទៀត ប្រសិនបើហានិភ័យប្រែប្រួល។ | ☐ |
 | alertMsg.medium.alert | 🔔 FLOOD WATCH: {district}, {province}\nFlood risk is MEDIUM ({pct}). Highest on {peakDate} ({peakPct}).\nWhy: {driver}.\nSuggested: {action} | 🔔 ការតាមដានទឹកជំនន់៖ ស្រុក{district} ខេត្ត{province}\nហានិភ័យទឹកជំនន់មធ្យម ({pct})។ ខ្ពស់បំផុតនៅថ្ងៃ{peakDate} ({peakPct})។\nមូលហេតុ៖ {driver}។\nការណែនាំ៖ {action} | ☐ |
 | alertMsg.medium.question | Do I need to do anything now? | តើខ្ញុំត្រូវធ្វើអ្វីឥឡូវនេះទេ? | ☐ |
 | alertMsg.medium.reply | It is not urgent yet. {action} We will message you again if the risk turns High. | មិនទាន់បន្ទាន់ទេ។ {action} យើងនឹងផ្ញើសារម្តងទៀត ប្រសិនបើហានិភ័យឡើងដល់កម្រិតខ្ពស់។ | ☐ |
-| alertMsg.low.alert | ✅ {district}, {province}\nFlood risk is LOW ({pct}) for the next 10 days.\n{action} | ✅ ស្រុក{district} ខេត្ត{province}\nហានិភ័យទឹកជំនន់ទាប ({pct}) សម្រាប់ ១០ ថ្ងៃខាងមុខ។\n{action} | ☐ |
+| alertMsg.low.alert | ✅ {district}, {province}\nFlood risk is LOW ({pct}) for the next 7 days.\n{action} | ✅ ស្រុក{district} ខេត្ត{province}\nហានិភ័យទឹកជំនន់ទាប ({pct}) សម្រាប់ ៧ ថ្ងៃខាងមុខ។\n{action} | ☐ |
 | alertMsg.low.question | Is it safe to transplant this week? | តើសប្តាហ៍នេះអាចស្ទូងបានដោយសុវត្ថិភាពទេ? | ☐ |
-| alertMsg.low.reply | Flood risk stays low for the next 10 days, so you can go ahead. We will alert you if anything changes. | ហានិភ័យទឹកជំនន់នៅតែទាបសម្រាប់ ១០ ថ្ងៃខាងមុខ ដូច្នេះអ្នកអាចស្ទូងបាន។ យើងនឹងជូនដំណឹងអ្នក ប្រសិនបើមានការប្រែប្រួល។ | ☐ |
+| alertMsg.low.reply | Flood risk is low for the next 7 days. {action} We will alert you if anything changes. | ហានិភ័យទឹកជំនន់ទាបសម្រាប់ ៧ ថ្ងៃខាងមុខ។ {action} យើងនឹងជូនដំណឹងអ្នក ប្រសិនបើមានការប្រែប្រួល។ | ☐ |
 
 ## Step 5: Partners (src/i18n/km.json)
 
@@ -161,31 +146,28 @@ In chat messages, `\n` is a line break and `{...}` parts are filled in automatic
 
 | Key | English | Khmer (draft) | OK? |
 | --- | --- | --- | --- |
-| partners.cards.clients | Total clients | អតិថិជនសរុប | ☐ |
-| partners.cards.clientsSub | across {n} districts | ក្នុងស្រុកចំនួន {n} | ☐ |
-| partners.cards.highClients | Clients in High-risk districts | អតិថិជនក្នុងស្រុកហានិភ័យខ្ពស់ | ☐ |
-| partners.cards.highClientsSub | {pct} of clients · {n} districts | {pct} នៃអតិថិជន · ស្រុកចំនួន {n} | ☐ |
-| partners.cards.value | Portfolio value | តម្លៃផលប័ត្រ | ☐ |
-| partners.cards.exposure | Exposure this week | ហានិភ័យប៉ះពាល់សប្តាហ៍នេះ | ☐ |
-| partners.cards.exposureSub | {pct} of portfolio exposed | {pct} នៃផលប័ត្រប្រឈមហានិភ័យ | ☐ |
-| partners.table.title | Portfolio by district | ផលប័ត្រតាមស្រុក | ☐ |
+| partners.table.title | People and cropland by district | មនុស្ស និងដីដាំដំណាំតាមស្រុក | ☐ |
 | partners.export | Export CSV | នាំចេញ CSV | ☐ |
 | partners.col.district | District | ស្រុក | ☐ |
 | partners.col.province | Province | ខេត្ត | ☐ |
-| partners.col.clients | Clients | អតិថិជន | ☐ |
-| partners.col.value | Portfolio value (USD) | តម្លៃផលប័ត្រ (USD) | ☐ |
-| partners.col.risk | Risk level | កម្រិតហានិភ័យ | ☐ |
-| partners.col.peak7 | Peak risk (7 days) | ហានិភ័យខ្ពស់បំផុត (៧ ថ្ងៃ) | ☐ |
-| partners.col.exposure | Exposure this week (USD) | ហានិភ័យប៉ះពាល់សប្តាហ៍នេះ (USD) | ☐ |
-| partners.csv.probability | Current probability | ប្រូបាប៊ីលីតេបច្ចុប្បន្ន | ☐ |
-| partners.csv.note | DEMO DATA: all figures are mock values for a hackathon prototype. | ទិន្នន័យសាកល្បង៖ តួលេខទាំងអស់ជាតម្លៃសាកល្បងសម្រាប់គំរូ hackathon។ | ☐ |
-| partners.chart.title | Exposure by risk level | ហានិភ័យប៉ះពាល់តាមកម្រិតហានិភ័យ | ☐ |
-| partners.chart.sub | Exposure this week, grouped by each district's current risk level. | ហានិភ័យប៉ះពាល់សប្តាហ៍នេះ ចាត់ក្រុមតាមកម្រិតហានិភ័យបច្ចុប្បន្នរបស់ស្រុកនីមួយៗ។ | ☐ |
-| partners.chart.exposure | Exposure | ហានិភ័យប៉ះពាល់ | ☐ |
-| partners.chart.districts | districts | ស្រុក | ☐ |
-| partners.chart.clients | clients | អតិថិជន | ☐ |
-| partners.method.title | How exposure is calculated | របៀបគណនាហានិភ័យប៉ះពាល់ | ☐ |
-| partners.method.body | Exposure this week = portfolio value in a district × the highest flood probability forecast for that district in the next 7 days. Only districts whose peak reaches Medium or above (≥ 35%) are counted. Summed across districts. | ហានិភ័យប៉ះពាល់សប្តាហ៍នេះ = តម្លៃផលប័ត្រក្នុងស្រុក × ប្រូបាប៊ីលីតេទឹកជំនន់ខ្ពស់បំផុតដែលបានព្យាករសម្រាប់ស្រុកនោះក្នុងរយៈពេល ៧ ថ្ងៃខាងមុខ។ គិតតែស្រុកដែលហានិភ័យខ្ពស់បំផុតឡើងដល់កម្រិតមធ្យម ឬខ្ពស់ជាងនេះ (≥ 35%) ប៉ុណ្ណោះ។ បូកបញ្ចូលគ្នាពីគ្រប់ស្រុក។ | ☐ |
+| partners.col.risk | Risk, next 7 days | ហានិភ័យ ៧ ថ្ងៃខាងមុខ | ☐ |
+| partners.method.title | Where the figures come from | ប្រភពនៃតួលេខ | ☐ |
+| partners.method.body | People, cropland and people in unusual flooding: FAO flood exposure estimates. “Unusual” leaves out normal seasonal water. Families hit: Open Development Cambodia, average of the communes in each district. | ចំនួនមនុស្ស ដីដាំដំណាំ និងមនុស្សរងទឹកជំនន់មិនធម្មតា៖ ការប៉ាន់ស្មានរបស់ FAO។ «មិនធម្មតា» មិនរាប់បញ្ចូលទឹកតាមរដូវធម្មតាទេ។ គ្រួសាររងគ្រោះ៖ Open Development Cambodia ជាមធ្យមភាគនៃឃុំក្នុងស្រុកនីមួយៗ។ | ☐ |
+
+## New headlines and labels (src/i18n/km.json)
+
+| Key | English | Khmer (draft) | OK? |
+| --- | --- | --- | --- |
+| alert.headline | What farmers in {district} receive | សារដែលកសិករនៅស្រុក{district}ទទួលបាន | ☐ |
+| partners.headline | {people} people live in districts at high risk of flooding | មនុស្ស {people} នាក់រស់នៅក្នុងស្រុកដែលមានហានិភ័យទឹកជំនន់ខ្ពស់ | ☐ |
+| partners.share.high | people in High-risk districts | នាក់ក្នុងស្រុកហានិភ័យខ្ពស់ | ☐ |
+| partners.share.medium | people in Medium-risk districts | នាក់ក្នុងស្រុកហានិភ័យមធ្យម | ☐ |
+| partners.share.total | people in all districts covered | នាក់ក្នុងស្រុកទាំងអស់ | ☐ |
+| bulletin.headline | {high} of {total} districts are at high risk of flooding | ស្រុក {high} ក្នុងចំណោម {total} មានហានិភ័យទឹកជំនន់ខ្ពស់ | ☐ |
+| bulletin.headline_one | 1 of {total} districts is at high risk of flooding | ស្រុក ១ ក្នុងចំណោម {total} មានហានិភ័យទឹកជំនន់ខ្ពស់ | ☐ |
+| bulletin.headline_none | No districts are at high risk of flooding | គ្មានស្រុកណាមានហានិភ័យទឹកជំនន់ខ្ពស់ទេ | ☐ |
+| bulletin.issued | Forecast issued | ព្យាករណ៍ចេញថ្ងៃទី | ☐ |
+| bulletin.district | District | ស្រុក | ☐ |
 
 ## Step 6: Date names (src/components/risk.js)
 
@@ -201,3 +183,95 @@ Chrome cannot format Khmer dates itself, so these names are hard-coded. Edit the
 | Key | English | Khmer (draft) | OK? |
 | --- | --- | --- | --- |
 | nav.menu | Menu | ម៉ឺនុយ | ☐ |
+
+## Real-data update (src/i18n/km.json)
+
+| Key | English | Khmer (draft) | OK? |
+| --- | --- | --- | --- |
+| replay.chart.flooded | Flooding observed | បានរកឃើញទឹកជំនន់ | ☐ |
+| replay.season | Flood season | រដូវទឹកជំនន់ | ☐ |
+| replay.score | {floods} new floods, August to October. Warned in advance: {high} at High, {medium} at Medium or High. | ទឹកជំនន់ថ្មីចំនួន {floods} ពីខែសីហា ដល់តុលា។ បានព្រមានជាមុន៖ {high} នៅកម្រិតខ្ពស់, {medium} នៅកម្រិតមធ្យម ឬខ្ពស់។ | ☐ |
+| partners.headline_none | No one lives in a district at high risk of flooding this week | សប្តាហ៍នេះ គ្មានអ្នករស់នៅក្នុងស្រុកដែលមានហានិភ័យទឹកជំនន់ខ្ពស់ទេ | ☐ |
+| partners.share.detail | {districts} districts · {cropland} ha of cropland | {districts} ស្រុក · ដីដាំដំណាំ {cropland} ហិកតា | ☐ |
+| partners.col.people | People | ចំនួនមនុស្ស | ☐ |
+| partners.col.cropland | Cropland (ha) | ដីដាំដំណាំ (ហិកតា) | ☐ |
+| partners.col.worst | Families hit per 1,000, worst year 2014–2019 | គ្រួសាររងគ្រោះក្នុង ១,០០០ ឆ្នាំធ្ងន់បំផុត ២០១៤–២០១៩ | ☐ |
+| partners.col.underWater | People in unusual flooding, {period} | មនុស្សរងទឹកជំនន់មិនធម្មតា {period} | ☐ |
+| partners.csv.worstYear | Worst year | ឆ្នាំធ្ងន់បំផុត | ☐ |
+| bulletin.latest | latest | ថ្មីបំផុត | ☐ |
+| bulletin.peak | peak of the 2026 season | ចំណុចកំពូលនៃរដូវ ២០២៦ | ☐ |
+| bulletin.week | 7 days | ៧ ថ្ងៃ | ☐ |
+
+## Portfolio check (src/i18n/km.json)
+
+`{...}` parts and the column titles district, clients and amount_usd must stay unchanged.
+
+| Key | English | Khmer (draft) | OK? |
+| --- | --- | --- | --- |
+| partners.everyone | Everyone in the area | មនុស្សទាំងអស់ក្នុងតំបន់ | ☐ |
+| partners.portfolio.title | Check your portfolio | ពិនិត្យផលប័ត្ររបស់អ្នក | ☐ |
+| partners.portfolio.intro | Load your client list as a CSV file with the columns district, clients and amount_usd. See how much of it is in districts at risk, and where to act first. | ផ្ទុកបញ្ជីអតិថិជនរបស់អ្នកជាឯកសារ CSV ដែលមានជួរឈរ district, clients និង amount_usd។ មើលថាតើប៉ុន្មានស្ថិតក្នុងស្រុកដែលមានហានិភ័យ និងកន្លែងណាត្រូវចាត់វិធានការមុនគេ។ | ☐ |
+| partners.portfolio.private | The file is read in your browser. It is not uploaded or saved. | ឯកសារត្រូវបានអានតែក្នុងកម្មវិធីរុករករបស់អ្នក។ វាមិនត្រូវបានបញ្ជូន ឬរក្សាទុកទេ។ | ☐ |
+| partners.portfolio.template | Download an example file | ទាញយកឯកសារគំរូ | ☐ |
+| partners.portfolio.choose | Choose CSV file | ជ្រើសរើសឯកសារ CSV | ☐ |
+| partners.portfolio.useSample | Use sample portfolio | ប្រើផលប័ត្រគំរូ | ☐ |
+| partners.portfolio.remove | Remove | ដកចេញ | ☐ |
+| partners.portfolio.sample | Sample portfolio | ផលប័ត្រគំរូ | ☐ |
+| partners.portfolio.sampleNote | Sample portfolio: invented figures, not a real institution | ផលប័ត្រគំរូ៖ តួលេខប្រឌិត មិនមែនជាស្ថាប័នពិតទេ | ☐ |
+| partners.portfolio.headline | {amount} of {total} is in districts at high risk of flooding | {amount} ក្នុងចំណោម {total} ស្ថិតក្នុងស្រុកដែលមានហានិភ័យទឹកជំនន់ខ្ពស់ | ☐ |
+| partners.portfolio.headline_none | None of the {total} is in a district at high risk of flooding | ក្នុងចំណោម {total} គ្មានចំនួនណាស្ថិតក្នុងស្រុកដែលមានហានិភ័យទឹកជំនន់ខ្ពស់ទេ | ☐ |
+| partners.portfolio.outside | Not counted, because we have no forecast for these places or do not recognise the spelling: {names} ({amount}). The table at the bottom of this page lists every district covered. | មិនបានរាប់បញ្ចូល ព្រោះគ្មានការព្យាករសម្រាប់ទីកន្លែងទាំងនេះ ឬមិនស្គាល់អក្ខរាវិរុទ្ធ៖ {names} ({amount})។ តារាងខាងក្រោមទំព័រនេះបង្ហាញស្រុកទាំងអស់ដែលមានការព្យាករ។ | ☐ |
+| partners.portfolio.unclear | Not counted, because the district or a number is missing or unclear. Rows in your file: {rows}. | មិនបានរាប់បញ្ចូល ព្រោះស្រុក ឬតួលេខបាត់ ឬមិនច្បាស់។ ជួរដេកក្នុងឯកសាររបស់អ្នក៖ {rows}។ | ☐ |
+| partners.portfolio.uncounted | The file has no clients column, so each row counts as one client. | ឯកសារនេះគ្មានជួរឈរ clients ទេ ដូច្នេះជួរដេកនីមួយៗរាប់ជាអតិថិជនម្នាក់។ | ☐ |
+| partners.portfolio.share.high | in High-risk districts | ក្នុងស្រុកហានិភ័យខ្ពស់ | ☐ |
+| partners.portfolio.share.medium | in Medium-risk districts | ក្នុងស្រុកហានិភ័យមធ្យម | ☐ |
+| partners.portfolio.share.total | in all districts counted | ក្នុងស្រុកទាំងអស់ដែលបានរាប់ | ☐ |
+| partners.portfolio.detail | {clients} clients · {districts} districts | អតិថិជន {clients} នាក់ · {districts} ស្រុក | ☐ |
+| partners.portfolio.actFirst | Where to act first | កន្លែងត្រូវចាត់វិធានការមុនគេ | ☐ |
+| partners.portfolio.stepsFor | Suggested steps for | ជំហានណែនាំសម្រាប់ | ☐ |
+| partners.portfolio.roles.lender | a lender | ស្ថាប័នឥណទាន | ☐ |
+| partners.portfolio.roles.insurer | an insurer | ក្រុមហ៊ុនធានារ៉ាប់រង | ☐ |
+| partners.portfolio.export | Export action list | នាំចេញបញ្ជីសកម្មភាព | ☐ |
+| partners.portfolio.col.district | District | ស្រុក | ☐ |
+| partners.portfolio.col.province | Province | ខេត្ត | ☐ |
+| partners.portfolio.col.risk | Risk, next 7 days | ហានិភ័យ ៧ ថ្ងៃខាងមុខ | ☐ |
+| partners.portfolio.col.chance | Chance of flooding in the next 7 days | ឱកាសលិចទឹកក្នុង ៧ ថ្ងៃខាងមុខ | ☐ |
+| partners.portfolio.col.flooded | District under floodwater (satellite) | ផ្ទៃស្រុកដែលលិចទឹក (ផ្កាយរណប) | ☐ |
+| partners.portfolio.col.clients | Clients | អតិថិជន | ☐ |
+| partners.portfolio.col.amount | Amount (USD) | ទឹកប្រាក់ (ដុល្លារ) | ☐ |
+| partners.portfolio.col.step | Suggested step | ជំហានណែនាំ | ☐ |
+| partners.portfolio.steps.lender.flooded | Flooding seen. Call clients now and offer to reschedule payments. | បានឃើញទឹកជំនន់។ ទូរសព្ទទៅអតិថិជនឥឡូវនេះ ហើយផ្តល់ជម្រើសរៀបចំកាលវិភាគសងប្រាក់ឡើងវិញ។ | ☐ |
+| partners.portfolio.steps.lender.high | Call clients this week. Ask about the harvest and upcoming payments. | ទូរសព្ទទៅអតិថិជនក្នុងសប្តាហ៍នេះ។ សួរអំពីការប្រមូលផល និងការសងប្រាក់ខាងមុខ។ | ☐ |
+| partners.portfolio.steps.lender.medium | Have client phone numbers ready. Check the next forecast. | រៀបចំលេខទូរសព្ទអតិថិជនឲ្យរួចរាល់។ ពិនិត្យការព្យាករបន្ទាប់។ | ☐ |
+| partners.portfolio.steps.lender.low | No step needed now. | មិនចាំបាច់ធ្វើអ្វីឥឡូវនេះទេ។ | ☐ |
+| partners.portfolio.steps.insurer.flooded | Flooding seen. Contact clients and plan field visits. | បានឃើញទឹកជំនន់។ ទាក់ទងអតិថិជន និងរៀបចំផែនការចុះពិនិត្យផ្ទាល់។ | ☐ |
+| partners.portfolio.steps.insurer.high | Put field assessors on standby. Remind clients how to report a loss. | ត្រៀមអ្នកវាយតម្លៃឲ្យរួចរាល់។ រំលឹកអតិថិជនអំពីរបៀបរាយការណ៍ការខាតបង់។ | ☐ |
+| partners.portfolio.steps.insurer.medium | Check client contact details. Check the next forecast. | ពិនិត្យព័ត៌មានទំនាក់ទំនងរបស់អតិថិជន។ ពិនិត្យការព្យាករបន្ទាប់។ | ☐ |
+| partners.portfolio.steps.insurer.low | No step needed now. | មិនចាំបាច់ធ្វើអ្វីឥឡូវនេះទេ។ | ☐ |
+| partners.portfolio.limits | Amounts are everything you have in a district, not the expected loss. Risk is for the whole district, so one farm can differ. Use this to reach clients early, not to refuse a loan or decide a claim. | ទឹកប្រាក់គឺជាចំនួនសរុបដែលអ្នកមានក្នុងស្រុក មិនមែនជាការខាតបង់ដែលរំពឹងទុកទេ។ ហានិភ័យគឺសម្រាប់ស្រុកទាំងមូល ដូច្នេះកសិដ្ឋាននីមួយៗអាចខុសគ្នា។ សូមប្រើវាដើម្បីទាក់ទងអតិថិជនឲ្យបានឆាប់ មិនមែនដើម្បីបដិសេធកម្ចី ឬសម្រេចលើសំណងទេ។ | ☐ |
+| partners.portfolio.errors.excel | This looks like an Excel file. In Excel, choose File, Save As, CSV UTF-8, then load that file. | ឯកសារនេះហាក់ដូចជាឯកសារ Excel។ ក្នុង Excel សូមជ្រើស File, Save As, CSV UTF-8 រួចផ្ទុកឯកសារនោះ។ | ☐ |
+| partners.portfolio.errors.columns | The first row needs the column titles district and amount_usd. | ជួរដេកទីមួយត្រូវមានឈ្មោះជួរឈរ district និង amount_usd។ | ☐ |
+| partners.portfolio.errors.empty | The file has no rows under the column titles. | ឯកសារនេះគ្មានទិន្នន័យនៅក្រោមឈ្មោះជួរឈរទេ។ | ☐ |
+| partners.portfolio.errors.nomatch | No row could be matched to a district we cover. | គ្មានជួរដេកណាត្រូវនឹងស្រុកដែលមានការព្យាករទេ។ | ☐ |
+| partners.portfolio.errors.unreadable | The file could not be read. Choose it again. | មិនអាចអានឯកសារបានទេ។ សូមជ្រើសរើសម្តងទៀត។ | ☐ |
+
+## Flood history (src/i18n/km.json)
+
+| Key | English | Khmer (draft) | OK? |
+| --- | --- | --- | --- |
+| partners.history.title | Flood history by district, {from}–{to} | ប្រវត្តិទឹកជំនន់តាមស្រុក {from}–{to} | ☐ |
+| partners.history.finding | In {count} of {total} districts, floodwater covered at least {level} of the district in more than half of the {years} years. | ក្នុងស្រុក {count} ក្នុងចំណោម {total} ទឹកជំនន់បានគ្របដណ្តប់យ៉ាងតិច {level} នៃផ្ទៃស្រុក ក្នុងរយៈពេលលើសពីពាក់កណ្តាលនៃ {years} ឆ្នាំ។ | ☐ |
+| partners.history.level | Count a year when floodwater covers | រាប់ឆ្នាំដែលទឹកជំនន់គ្របដណ្តប់ | ☐ |
+| partners.history.levelOption | at least {level} of the district | យ៉ាងតិច {level} នៃផ្ទៃស្រុក | ☐ |
+| partners.history.onlyMine | Only districts in the portfolio | តែស្រុកក្នុងផលប័ត្រប៉ុណ្ណោះ | ☐ |
+| partners.history.export | Export flood history | នាំចេញប្រវត្តិទឹកជំនន់ | ☐ |
+| partners.history.reached | Years reached | ចំនួនឆ្នាំដែលដល់កម្រិត | ☐ |
+| partners.history.of | {count} of {years} | {count} ក្នុង {years} | ☐ |
+| partners.history.method | Each figure is the largest share of the district that Sentinel-1 radar saw under floodwater between 1 July and 31 October, leaving out water that is normal for the season. | តួលេខនីមួយៗគឺជាភាគរយធំបំផុតនៃផ្ទៃស្រុកដែលរ៉ាដា Sentinel-1 បានឃើញលិចទឹក ពីថ្ងៃទី ១ កក្កដា ដល់ ៣១ តុលា ដោយមិនរាប់បញ្ចូលទឹកធម្មតាតាមរដូវ។ | ☐ |
+| partners.history.limits | The satellite passes every 6 to 12 days, so short floods can be missed. Flooded area is only a weak guide to losses. Use it as a starting point for pricing, together with your own claims and crop data. | ផ្កាយរណបឆ្លងកាត់រៀងរាល់ ៦ ទៅ ១២ ថ្ងៃម្តង ដូច្នេះទឹកជំនន់រយៈពេលខ្លីអាចមើលមិនឃើញ។ ផ្ទៃលិចទឹកគ្រាន់តែជាសូចនាករខ្សោយនៃការខាតបង់ប៉ុណ្ណោះ។ សូមប្រើវាជាចំណុចចាប់ផ្តើមសម្រាប់កំណត់តម្លៃ រួមជាមួយទិន្នន័យសំណង និងដំណាំរបស់អ្នក។ | ☐ |
+| partners.history.csv.code | District code | លេខកូដស្រុក | ☐ |
+| partners.history.csv.year | Year | ឆ្នាំ | ☐ |
+| partners.history.csv.share | Largest share under floodwater | ភាគធំបំផុតនៃផ្ទៃស្រុកដែលលិចទឹក | ☐ |
+| partners.history.csv.date | Date seen | កាលបរិច្ឆេទដែលបានឃើញ | ☐ |
+| partners.history.csv.passes | Satellite passes used | ចំនួនដងដែលផ្កាយរណបឆ្លងកាត់ | ☐ |
+| partners.history.csv.reached | Reached {level} (1 = yes) | ដល់ {level} (1 = បាទ/ចាស) | ☐ |

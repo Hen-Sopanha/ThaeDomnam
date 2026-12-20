@@ -5,7 +5,7 @@
   height: var(--nav-height);
   padding: 0 24px;
   background: var(--surface);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--text);
 }
 
 .brand {
@@ -20,7 +20,7 @@
   font-family: var(--font-latin);
   font-weight: 700;
   font-size: 22px;
-  color: var(--accent);
+  color: var(--text);
   letter-spacing: -0.01em;
 }
 
@@ -31,13 +31,16 @@
 
 .links {
   display: flex;
-  gap: 4px;
+  gap: 24px;
   flex: 1;
+  align-self: stretch;
 }
 
 .link {
-  padding: 8px 14px;
-  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  border-bottom: 3px solid transparent;
+  border-top: 3px solid transparent;
   text-decoration: none;
   color: var(--text-muted);
   font-weight: 500;
@@ -45,13 +48,12 @@
 
 .link:hover {
   color: var(--text);
-  background: var(--surface-muted);
 }
 
 .active,
 .active:hover {
-  color: var(--accent);
-  background: var(--accent-soft);
+  color: var(--text);
+  border-bottom-color: var(--text);
 }
 
 .menuBtn {

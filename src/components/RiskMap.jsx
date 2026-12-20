@@ -21,12 +21,68 @@ export function FloodHatchDefs() {
   );
 }
 
+const SCALE_HEIGHT = 76; // on phones the risk scale spans the map's width, so keep districts above it
+
 function FitBounds({ geojson }) {
   const map = useMap();
   useEffect(() => {
     const b = L.geoJSON(geojson).getBounds();
-    if (b.isValid()) map.fitBounds(b, { padding: [16, 16] });
+    if (b.isValid()) map.fitBounds(b, {
+        paddingTopLeft: [16, 16],
+        paddingBottomRight: [16, map.getSize().x < 500 ? SCALE_HEIGHT : 16],
+        animate: false,
+      });
   }, [geojson, map]);
+  return null;
+}
+
+// Leaflet 1.9 ends a zoom animation from a 250 ms timer that map.remove() does not cancel, so leaving
+// the page mid-zoom throws "_leaflet_pos of undefined". Clearing the flag makes that timer a no-op.
+function CancelZoomOnUnmount() {
+  const map = useMap();
+  useEffect(
+    () => () => {
+      map._animatingZoom = false;
+    },
+    [map]
+  );
+  return null;
+}
+
+// Names printed on the map itself, so the districts that matter need no hover or legend lookup.
+// Earlier labels win: a name that would overlap one already shown is hidden until there is room (zoom in).
+function MapLabels({ geojson, labels }) {
+  const map = useMap();
+  useEffect(() => {
+    const group = L.layerGroup().addTo(map);
+    for (const { id, text } of labels) {
+      const f = geojson.features.find((x) => x.properties.district_id === id);
+      if (!f) continue;
+      const el = document.createElement('span');
+      el.textContent = text;
+      L.tooltip({ permanent: true, direction: 'center', className: 'map-label', interactive: false, opacity: 1 })
+        .setLatLng(L.geoJSON(f).getBounds().getCenter())
+        .setContent(el)
+        .addTo(group);
+    }
+    const declutter = () => {
+      const shown = [];
+      group.eachLayer((l) => {
+        const el = l.getElement();
+        el.style.visibility = '';
+        const a = el.getBoundingClientRect();
+        const clash = shown.some((b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom);
+        if (clash) el.style.visibility = 'hidden';
+        else shown.push(a);
+      });
+    };
+    declutter();
+    map.on('zoomend resize', declutter);
+    return () => {
+      map.off('zoomend resize', declutter);
+      group.remove();
+    };
+  }, [geojson, labels, map]);
   return null;
 }
 
@@ -38,9 +94,10 @@ function FitBounds({ geojson }) {
  *   selectedId  highlighted district (thick outline)
  *   onSelect    (district_id) => void
  *   observedIds optional Set of district_ids with observed flooding: drawn as a hatched overlay
+ *   labels      optional [{ id, text }]: names written directly on those districts
  *   children    extra overlays (legend etc.), rendered over the map
  */
-export default function RiskMap({ geojson, riskById, selectedId, onSelect, observedIds, children }) {
+export default function RiskMap({ geojson, riskById, selectedId, onSelect, observedIds, labels, children }) {
   const { pick } = useI18n();
   const layerRef = useRef(null);
   const floodRef = useRef(null);
@@ -58,8 +115,8 @@ export default function RiskMap({ geojson, riskById, selectedId, onSelect, obser
       const selected = id === selectedId;
       return {
         fillColor: colors[riskById[id]] ?? NO_DATA,
-        fillOpacity: 0.72,
-        color: selected ? '#10242e' : '#ffffff',
+        fillOpacity: 0.85,
+        color: selected ? '#191c1a' : '#ffffff',
         weight: selected ? 3 : 1.2,
       };
     };
@@ -95,8 +152,8 @@ export default function RiskMap({ geojson, riskById, selectedId, onSelect, obser
     );
     layer.on({
       click: () => onSelectRef.current?.(p.district_id),
-      mouseover: () => layer.setStyle({ fillOpacity: 0.9 }),
-      mouseout: () => layer.setStyle({ fillOpacity: 0.72 }),
+      mouseover: () => layer.setStyle({ fillOpacity: 1 }),
+      mouseout: () => layer.setStyle({ fillOpacity: 0.85 }),
     });
   };
 
@@ -119,7 +176,9 @@ export default function RiskMap({ geojson, riskById, selectedId, onSelect, obser
         </Pane>
         <GeoJSON ref={layerRef} data={geojson} style={style} onEachFeature={onEachFeature} />
         {observedIds && <GeoJSON ref={floodRef} data={geojson} style={floodStyle} interactive={false} />}
+        {labels && <MapLabels geojson={geojson} labels={labels} />}
         <FitBounds geojson={geojson} />
+        <CancelZoomOnUnmount />
       </MapContainer>
       {observedIds && <FloodHatchDefs />}
       {children}
