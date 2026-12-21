@@ -217,7 +217,6 @@ Chrome cannot format Khmer dates itself, so these names are hard-coded. Edit the
 | --- | --- | --- | --- |
 | partners.everyone | Everyone in the area | មនុស្សទាំងអស់ក្នុងតំបន់ | ☐ |
 | partners.portfolio.title | Check your portfolio | ពិនិត្យផលប័ត្ររបស់អ្នក | ☐ |
-| partners.portfolio.intro | Load your client list as a CSV file with the columns district, clients and amount_usd. See how much of it is in districts at risk, and where to act first. | ផ្ទុកបញ្ជីអតិថិជនរបស់អ្នកជាឯកសារ CSV ដែលមានជួរឈរ district, clients និង amount_usd។ មើលថាតើប៉ុន្មានស្ថិតក្នុងស្រុកដែលមានហានិភ័យ និងកន្លែងណាត្រូវចាត់វិធានការមុនគេ។ | ☐ |
 | partners.portfolio.private | The file is read in your browser. It is not uploaded or saved. | ឯកសារត្រូវបានអានតែក្នុងកម្មវិធីរុករករបស់អ្នក។ វាមិនត្រូវបានបញ្ជូន ឬរក្សាទុកទេ។ | ☐ |
 | partners.portfolio.template | Download an example file | ទាញយកឯកសារគំរូ | ☐ |
 | partners.portfolio.choose | Choose CSV file | ជ្រើសរើសឯកសារ CSV | ☐ |
@@ -227,7 +226,6 @@ Chrome cannot format Khmer dates itself, so these names are hard-coded. Edit the
 | partners.portfolio.sampleNote | Sample portfolio: invented figures, not a real institution | ផលប័ត្រគំរូ៖ តួលេខប្រឌិត មិនមែនជាស្ថាប័នពិតទេ | ☐ |
 | partners.portfolio.headline | {amount} of {total} is in districts at high risk of flooding | {amount} ក្នុងចំណោម {total} ស្ថិតក្នុងស្រុកដែលមានហានិភ័យទឹកជំនន់ខ្ពស់ | ☐ |
 | partners.portfolio.headline_none | None of the {total} is in a district at high risk of flooding | ក្នុងចំណោម {total} គ្មានចំនួនណាស្ថិតក្នុងស្រុកដែលមានហានិភ័យទឹកជំនន់ខ្ពស់ទេ | ☐ |
-| partners.portfolio.outside | Not counted, because we have no forecast for these places or do not recognise the spelling: {names} ({amount}). The table at the bottom of this page lists every district with a forecast. | មិនបានរាប់បញ្ចូល ព្រោះគ្មានការព្យាករសម្រាប់ទីកន្លែងទាំងនេះ ឬមិនស្គាល់អក្ខរាវិរុទ្ធ៖ {names} ({amount})។ តារាងខាងក្រោមទំព័រនេះបង្ហាញស្រុកទាំងអស់ដែលមានការព្យាករ។ | ☐ |
 | partners.portfolio.unclear | Not counted, because the district or a number is missing or unclear. Rows in your file: {rows}. | មិនបានរាប់បញ្ចូល ព្រោះស្រុក ឬតួលេខបាត់ ឬមិនច្បាស់។ ជួរដេកក្នុងឯកសាររបស់អ្នក៖ {rows}។ | ☐ |
 | partners.portfolio.uncounted | The file has no clients column, so each row counts as one client. | ឯកសារនេះគ្មានជួរឈរ clients ទេ ដូច្នេះជួរដេកនីមួយៗរាប់ជាអតិថិជនម្នាក់។ | ☐ |
 | partners.portfolio.share.high | in High-risk districts | ក្នុងស្រុកហានិភ័យខ្ពស់ | ☐ |
@@ -245,7 +243,6 @@ Chrome cannot format Khmer dates itself, so these names are hard-coded. Edit the
 | partners.portfolio.col.chance | Chance of flooding in the next 7 days | ឱកាសលិចទឹកក្នុង ៧ ថ្ងៃខាងមុខ | ☐ |
 | partners.portfolio.col.flooded | District under floodwater (satellite) | ផ្ទៃស្រុកដែលលិចទឹក (ផ្កាយរណប) | ☐ |
 | partners.portfolio.col.clients | Clients | អតិថិជន | ☐ |
-| partners.portfolio.col.amount | Amount (USD) | ទឹកប្រាក់ (ដុល្លារ) | ☐ |
 | partners.portfolio.col.step | Suggested step | ជំហានណែនាំ | ☐ |
 | partners.portfolio.steps.lender.flooded | Flooding seen. Call clients now and offer to reschedule payments. | បានឃើញទឹកជំនន់។ ទូរសព្ទទៅអតិថិជនឥឡូវនេះ ហើយផ្តល់ជម្រើសរៀបចំកាលវិភាគសងប្រាក់ឡើងវិញ។ | ☐ |
 | partners.portfolio.steps.lender.high | Call clients this week. Ask about the harvest and upcoming payments. | ទូរសព្ទទៅអតិថិជនក្នុងសប្តាហ៍នេះ។ សួរអំពីការប្រមូលផល និងការសងប្រាក់ខាងមុខ។ | ☐ |
@@ -257,7 +254,6 @@ Chrome cannot format Khmer dates itself, so these names are hard-coded. Edit the
 | partners.portfolio.steps.insurer.low | No step needed now. | មិនចាំបាច់ធ្វើអ្វីឥឡូវនេះទេ។ | ☐ |
 | partners.portfolio.limits | Amounts are everything you have in a district, not the expected loss. Risk is for the whole district, so one farm can differ. Use this to reach clients early, not to refuse a loan or decide a claim. | ទឹកប្រាក់គឺជាចំនួនសរុបដែលអ្នកមានក្នុងស្រុក មិនមែនជាការខាតបង់ដែលរំពឹងទុកទេ។ ហានិភ័យគឺសម្រាប់ស្រុកទាំងមូល ដូច្នេះកសិដ្ឋាននីមួយៗអាចខុសគ្នា។ សូមប្រើវាដើម្បីទាក់ទងអតិថិជនឲ្យបានឆាប់ មិនមែនដើម្បីបដិសេធកម្ចី ឬសម្រេចលើសំណងទេ។ | ☐ |
 | partners.portfolio.errors.excel | This looks like an Excel file. In Excel, choose File, Save As, CSV UTF-8, then load that file. | ឯកសារនេះហាក់ដូចជាឯកសារ Excel។ ក្នុង Excel សូមជ្រើស File, Save As, CSV UTF-8 រួចផ្ទុកឯកសារនោះ។ | ☐ |
-| partners.portfolio.errors.columns | The first row needs the column titles district and amount_usd. | ជួរដេកទីមួយត្រូវមានឈ្មោះជួរឈរ district និង amount_usd។ | ☐ |
 | partners.portfolio.errors.empty | The file has no rows under the column titles. | ឯកសារនេះគ្មានទិន្នន័យនៅក្រោមឈ្មោះជួរឈរទេ។ | ☐ |
 | partners.portfolio.errors.nomatch | No row could be matched to a district we cover. | គ្មានជួរដេកណាត្រូវនឹងស្រុកដែលមានការព្យាករទេ។ | ☐ |
 | partners.portfolio.errors.unreadable | The file could not be read. Choose it again. | មិនអាចអានឯកសារបានទេ។ សូមជ្រើសរើសម្តងទៀត។ | ☐ |
@@ -375,3 +371,49 @@ Chrome cannot format Khmer dates itself, so these names are hard-coded. Edit the
 | insights.season.open | Select to open this day | ជ្រើសរើស ដើម្បីបើកថ្ងៃនេះ | ☐ |
 | insights.season.record | Track record, August–October {year}: {high} of {floods} new floods were warned at High in advance (typically {days} days ahead), and {watch} at Watch or High. {false} of {alerts} alerts were false. | លទ្ធផលកន្លងមក ខែសីហា–តុលា {year}៖ ទឹកជំនន់ថ្មី {high} ក្នុងចំណោម {floods} ត្រូវបានព្រមានជាមុននៅកម្រិតខ្ពស់ (ជាធម្មតា {days} ថ្ងៃមុន) និង {watch} នៅកម្រិតប្រុងប្រយ័ត្ន ឬខ្ពស់។ ការព្រមាន {false} ក្នុងចំណោម {alerts} មិនពិត។ | ☐ |
 | bulletin.mapTitle | Every district on {date} | ស្រុកនីមួយៗ នៅ {date} | ☐ |
+
+## Official-service fixes (Dec 2026)
+
+| Key | English | Khmer (draft) | OK? |
+| --- | --- | --- | --- |
+| disclaimer | This is a research prototype, not an official flood warning. For official warnings, follow the Ministry of Water Resources and Meteorology (MOWRAM) and the National Committee for Disaster Management (NCDM). | នេះជាគំរូសាកល្បងសម្រាប់ស្រាវជ្រាវ មិនមែនជាការព្រមានទឹកជំនន់ផ្លូវការទេ។ សម្រាប់ការព្រមានផ្លូវការ សូមតាមដានក្រសួងធនធានទឹក និងឧតុនិយម និងគណៈកម្មាធិការជាតិគ្រប់គ្រងគ្រោះមហន្តរាយ។ | ☐ |
+| bulletin.meta | Covers {from} to {to} · a new forecast is issued every day · model trained on floods from {trainFrom}–{trainTo} | គ្របដណ្តប់ពី {from} ដល់ {to} · ការព្យាករណ៍ថ្មីចេញរៀងរាល់ថ្ងៃ · ម៉ូដែលបានហ្វឹកហាត់លើទឹកជំនន់ឆ្នាំ {trainFrom}–{trainTo} | ☐ |
+| insights.stats.noneTitle | No people or cropland in districts at High risk | គ្មានប្រជាជន ឬដីដាំដុះនៅក្នុងស្រុកដែលមានហានិភ័យខ្ពស់ទេ | ☐ |
+| insights.stats.noneNote | No district is at High risk or on watch in this forecast. | គ្មានស្រុកណាមួយមានហានិភ័យខ្ពស់ ឬស្ថិតក្រោមការតាមដាននៅក្នុងការព្យាករណ៍នេះទេ។ | ☐ |
+
+## Portfolio check for real lenders (Dec 2026)
+
+| Key | English | Khmer (draft) | OK? |
+| --- | --- | --- | --- |
+| partners.portfolio.intro | Load your client list as a CSV file. It needs a place column (district or commune) and an amount column, in dollars (amount_usd) or riel (amount_khr). Optional: clients, province, currency, next_due_date and amount_due. See how much is in districts at risk, what falls due soon, and where to act first. | ផ្ទុកបញ្ជីអតិថិជនរបស់អ្នកជាឯកសារ CSV។ វាត្រូវមានជួរឈរទីកន្លែង (ស្រុក ឬឃុំ) និងជួរឈរទឹកប្រាក់ ជាដុល្លារ (amount_usd) ឬជារៀល (amount_khr)។ ជម្រើសបន្ថែម៖ clients, province, currency, next_due_date និង amount_due។ មើលថាតើប៉ុន្មាននៅក្នុងស្រុកដែលមានហានិភ័យ អ្វីដែលត្រូវបង់ឆាប់ៗ និងកន្លែងដែលត្រូវធ្វើសកម្មភាពមុន។ | ☐ |
+| partners.portfolio.outside | Not counted: {rows} ({amount}, {share} of your file) in places we have no forecast for yet: {places}. We cover the 34 districts listed in the table at the bottom of this page. | មិនបានរាប់៖ {rows} ({amount}, {share} នៃឯកសាររបស់អ្នក) នៅទីកន្លែងដែលយើងមិនទាន់មានការព្យាករណ៍៖ {places}។ យើងគ្របដណ្តប់ស្រុកទាំង ៣៤ ដែលមាននៅក្នុងតារាងខាងក្រោមនៃទំព័រនេះ។ | ☐ |
+| partners.portfolio.outsideNoShare | Not counted: {rows} ({amount}) in places we have no forecast for yet: {places}. We cover the 34 districts listed in the table at the bottom of this page. | មិនបានរាប់៖ {rows} ({amount}) នៅទីកន្លែងដែលយើងមិនទាន់មានការព្យាករណ៍៖ {places}។ យើងគ្របដណ្តប់ស្រុកទាំង ៣៤ ដែលមាននៅក្នុងតារាងខាងក្រោមនៃទំព័រនេះ។ | ☐ |
+| partners.portfolio.outsideRows | Not counted: {rows} in places we have no forecast for yet: {places}. We cover the 34 districts listed in the table at the bottom of this page. | មិនបានរាប់៖ {rows} នៅទីកន្លែងដែលយើងមិនទាន់មានការព្យាករណ៍៖ {places}។ យើងគ្របដណ្តប់ស្រុកទាំង ៣៤ ដែលមាននៅក្នុងតារាងខាងក្រោមនៃទំព័រនេះ។ | ☐ |
+| partners.portfolio.outsideProvince | {name} ({rows} rows) | {name} ({rows} ជួរ) | ☐ |
+| partners.portfolio.outsideProvince_one | {name} (1 row) | {name} (១ ជួរ) | ☐ |
+| partners.portfolio.rows | {count} rows | {count} ជួរ | ☐ |
+| partners.portfolio.rows_one | 1 row | ១ ជួរ | ☐ |
+| partners.portfolio.ambiguous | Not counted, because the commune name is used in more than one district. Add a district or province column, or use the commune code. Rows in your file: {rows}. | មិនបានរាប់ ដោយសារឈ្មោះឃុំនេះមាននៅក្នុងស្រុកច្រើនជាងមួយ។ សូមបន្ថែមជួរឈរស្រុក ឬខេត្ត ឬប្រើលេខកូដឃុំ។ ជួរក្នុងឯកសាររបស់អ្នក៖ {rows}។ | ☐ |
+| partners.portfolio.undated | Due dates we could not read, so these rows are not counted as due soon: {rows}. Write dates as 31/08/2026 or 2026-08-31. | ថ្ងៃត្រូវបង់ដែលយើងមិនអាចអានបាន ដូច្នេះជួរទាំងនេះមិនត្រូវបានរាប់ថាត្រូវបង់ឆាប់ៗទេ៖ {rows}។ សូមសរសេរកាលបរិច្ឆេទជា 31/08/2026 ឬ 2026-08-31។ | ☐ |
+| partners.portfolio.order | Order: districts where flooding is already seen, then High, Medium and Low risk. Within each, the largest amount first. | លំដាប់៖ ស្រុកដែលឃើញទឹកជំនន់រួចហើយ បន្ទាប់មកហានិភ័យខ្ពស់ មធ្យម និងទាប។ ក្នុងក្រុមនីមួយៗ ទឹកប្រាក់ច្រើនជាងគេមុន។ | ☐ |
+| partners.portfolio.units.usd | USD | ដុល្លារ | ☐ |
+| partners.portfolio.units.khr | KHR | រៀល | ☐ |
+| partners.portfolio.rate.title | Enter your exchange rate to add up riel and dollars | បញ្ចូលអត្រាប្តូរប្រាក់របស់អ្នក ដើម្បីបូកប្រាក់រៀល និងដុល្លារ | ☐ |
+| partners.portfolio.rate.intro | Your file has amounts in riel and in dollars. Type the rate you use, and the riel amounts are turned into dollars. Nothing is shown until then, so no total uses a rate you did not choose. | ឯកសាររបស់អ្នកមានទឹកប្រាក់ជារៀល និងជាដុល្លារ។ សូមវាយអត្រាដែលអ្នកប្រើ ហើយទឹកប្រាក់រៀលនឹងត្រូវប្តូរជាដុល្លារ។ គ្មានអ្វីត្រូវបានបង្ហាញរហូតដល់ពេលនោះទេ ដូច្នេះគ្មានសរុបណាមួយប្រើអត្រាដែលអ្នកមិនបានជ្រើសរើសទេ។ | ☐ |
+| partners.portfolio.rate.label | Your exchange rate: 1 US dollar = | អត្រាប្តូរប្រាក់របស់អ្នក៖ ១ ដុល្លារអាមេរិក = | ☐ |
+| partners.portfolio.rate.unit | riel | រៀល | ☐ |
+| partners.portfolio.rate.note | Riel turned into dollars at {rate} riel per dollar, the rate you entered. | ប្រាក់រៀលត្រូវបានប្តូរជាដុល្លារតាមអត្រា {rate} រៀលក្នុងមួយដុល្លារ ដែលជាអត្រាដែលអ្នកបានបញ្ចូល។ | ☐ |
+| partners.portfolio.due.line | Payments due {period}: {parts}. | ការបង់ប្រាក់ត្រូវបង់ {period}៖ {parts}។ | ☐ |
+| partners.portfolio.due.and | and | និង | ☐ |
+| partners.portfolio.due.amountPart.high | {amount} in High-risk districts ({clients}) | {amount} នៅក្នុងស្រុកហានិភ័យខ្ពស់ ({clients}) | ☐ |
+| partners.portfolio.due.amountPart.medium | {amount} in Medium-risk districts ({clients}) | {amount} នៅក្នុងស្រុកហានិភ័យមធ្យម ({clients}) | ☐ |
+| partners.portfolio.due.clientsPart.high | {clients} in High-risk districts | {clients} នៅក្នុងស្រុកហានិភ័យខ្ពស់ | ☐ |
+| partners.portfolio.due.clientsPart.medium | {clients} in Medium-risk districts | {clients} នៅក្នុងស្រុកហានិភ័យមធ្យម | ☐ |
+| partners.portfolio.due.clients | {count} clients | អតិថិជន {count} នាក់ | ☐ |
+| partners.portfolio.due.client_one | 1 client | អតិថិជន ១ នាក់ | ☐ |
+| partners.portfolio.due.none | No payments in your file fall due {period} in districts at High or Medium risk. | គ្មានការបង់ប្រាក់ណាមួយក្នុងឯកសាររបស់អ្នកត្រូវបង់ {period} នៅក្នុងស្រុកដែលមានហានិភ័យខ្ពស់ ឬមធ្យមទេ។ | ☐ |
+| partners.portfolio.errors.columns | The first row needs column titles for the place (district or commune) and the amount (amount_usd or amount_khr). | ជួរទីមួយត្រូវមានចំណងជើងជួរឈរសម្រាប់ទីកន្លែង (ស្រុក ឬឃុំ) និងទឹកប្រាក់ (amount_usd ឬ amount_khr)។ | ☐ |
+| partners.portfolio.col.amount | Amount ({unit}) | ទឹកប្រាក់ ({unit}) | ☐ |
+| partners.portfolio.col.due | Due {period} | ត្រូវបង់ {period} | ☐ |
+| partners.portfolio.col.dueClients | Clients with a payment due {period} | អតិថិជនដែលត្រូវបង់ប្រាក់ {period} | ☐ |
+| partners.portfolio.col.dueAmount | Amount due {period} ({unit}) | ទឹកប្រាក់ត្រូវបង់ {period} ({unit}) | ☐ |

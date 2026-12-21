@@ -13,6 +13,8 @@ import exposure from './exposure.json';
 import floodHistory from './flood_history.json';
 import floodMonths from './flood_months.json';
 import rivers from './rivers.json';
+import modelTest from './model_test.json';
+import communes from './communes.json';
 import samplePortfolio from './sample_portfolio.csv?raw';
 
 const districts = JSON.parse(districtsRaw);
@@ -125,6 +127,11 @@ export async function getFloodMonths() {
 }
 
 /** CSV text of an INVENTED client list, for demos and as a template. Never mix it with the open data above. */
+/** Communes in the districts we cover, so a client list can name a commune: [{ id, en, km, district_id }] */
+export async function getCommunes() {
+  return communes;
+}
+
 export async function getSamplePortfolio() {
   return samplePortfolio;
 }
@@ -135,4 +142,9 @@ export async function getSamplePortfolio() {
  */
 export function underWaterOn(row, date) {
   return row.under_water.findLast((u) => u.start <= date) ?? null;
+}
+
+/** What the model was trained on, e.g. { trained_on: '2015-2024' } (from scripts/real-data/, model_test.json) */
+export async function getModelInfo() {
+  return { trained_on: modelTest.trained_on };
 }

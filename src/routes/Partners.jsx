@@ -11,7 +11,7 @@ import { formatPeople } from '../components/format.js';
 import { useI18n } from '../i18n/I18nContext.jsx';
 import { useData, useForecast } from '../data/useData.js';
 import ForecastError from '../components/ForecastError.jsx';
-import { getDistricts, getExposure, getFloodHistory, getForecastIndex, underWaterOn } from '../data/api.js';
+import { getCommunes, getDistricts, getExposure, getFloodHistory, getForecastIndex, underWaterOn } from '../data/api.js';
 
 function buildRows(data, forecast, pick) {
   const props = Object.fromEntries(data.districts.features.map((f) => [f.properties.district_id, f.properties]));
@@ -56,7 +56,7 @@ function exportExposure(rows, period, t, generatedAt) {
 
 export default function Partners() {
   const { t, lang, pick } = useI18n();
-  const { data, error } = useData({ districts: getDistricts, forecastIndex: getForecastIndex, exposure: getExposure, history: getFloodHistory });
+  const { data, error } = useData({ districts: getDistricts, forecastIndex: getForecastIndex, exposure: getExposure, history: getFloodHistory, communes: getCommunes });
   const { forecast, error: forecastError, retry: retryForecast } = useForecast(data?.forecastIndex);
 
   const rows = useMemo(() => (data && forecast ? buildRows(data, forecast, pick) : []), [data, forecast, pick]);
@@ -94,7 +94,7 @@ export default function Partners() {
         </div>
       </div>
 
-      <PortfolioCheck districts={districts} forecast={forecast} />
+      <PortfolioCheck districts={districts} communes={data.communes} forecast={forecast} />
       <FloodHistory districts={districts} history={data.history} />
 
       <h2 className="partners__everyone">{t('partners.everyone')}</h2>

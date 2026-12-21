@@ -49,9 +49,19 @@ export default function InsightStats({ forecast, exposure }) {
     },
   ];
 
+  // Quiet day: one plain sentence instead of three zeros, the way official flood services say "no warnings"
+  const calm = high.length === 0 && watch === 0;
+  const shown = calm ? stats.filter((s) => s.key === 'flooded') : stats;
+
   return (
-    <dl className="kpis">
-      {stats.map((s) => (
+    <dl className={calm ? 'kpis kpis--calm' : 'kpis'}>
+      {calm && (
+        <div className="kpi kpi--none">
+          <dt>{t('insights.stats.noneTitle')}</dt>
+          <dd>{t('insights.stats.noneNote')}</dd>
+        </div>
+      )}
+      {shown.map((s) => (
         <div key={s.key} className={`kpi kpi--${s.level}`}>
           <dt>{t(`insights.stats.${s.key}`)}</dt>
           <dd>

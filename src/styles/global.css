@@ -98,6 +98,7 @@ html[lang='km'] h3 {
   border-top: 1px solid var(--border);
   text-align: center;
 }
+.app-footer p { margin: 0; }
 
 .page-message {
   padding: 48px 24px;
@@ -225,6 +226,9 @@ html[lang='km'] .bulletin__head h1 { font-size: 35px; line-height: 1.5; }
 .bulletin__intro { padding-top: 28px; max-width: 34em; }
 .bulletin__intro p { margin: 0; font-size: 18px; line-height: 1.5; color: #fff; }
 html[lang='km'] .bulletin__intro p { line-height: 1.8; }
+.bulletin__meta { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: var(--on-enamel); }
+.bulletin__intro p.bulletin__disclaimer { margin-top: 12px; padding-left: 12px; border-left: 3px solid var(--on-enamel); font-size: 14px; color: var(--on-enamel); }
+html[lang='km'] .bulletin__meta { line-height: 1.8; }
 .bulletin__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
 .btn--on-plate { border-color: #fff; background: #fff; color: var(--enamel); text-decoration: none; }
 .btn--on-plate:hover { background: var(--on-enamel); border-color: var(--on-enamel); }
@@ -456,6 +460,10 @@ html[lang='km'] .datepick { line-height: 1.6; }
 .kpi--high { border-top-color: var(--risk-high); }
 .kpi--flood { border-top-color: var(--accent); }
 .kpi--watch { border-top: 4px dashed var(--text); }
+/* quiet day: one sentence across three columns, then the satellite figure */
+.kpis--calm { grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); }
+.kpi.kpi--none dt { font-family: var(--font-display); font-size: 20px; font-weight: 600; line-height: 1.35; color: var(--enamel); }
+.kpi.kpi--none dd { margin: 6px 0 0; font-size: 14px; line-height: 1.4; color: var(--text-muted); }
 .kpi dt { font-size: 14px; line-height: 1.4; color: var(--text-muted); }
 .kpi dd { margin: 6px 0 0; }
 .kpi dd b { display: block; font-family: var(--font-display); font-size: 36px; font-weight: 600; line-height: 1.1; color: var(--enamel); }
@@ -553,6 +561,7 @@ html[lang='km'] .act__do { line-height: 1.7; }
 }
 @media (max-width: 640px) {
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpis--calm { grid-template-columns: minmax(0, 1fr); }
   .kpi { padding: 12px 16px 14px; }
   .kpi dd b { font-size: 30px; }
   .insights__grid { gap: 12px; padding: 12px 16px 0; }
@@ -771,6 +780,11 @@ html[lang='km'] .portfolio .sort { line-height: 1.7; }
 html[lang='km'] .check-portfolio__finding h3 { font-size: 28px; line-height: 1.6; }
 .check-portfolio__finding p { margin: 4px 0 0; }
 .check-portfolio .tag { display: inline-block; padding: 2px 8px; border: 1px dashed var(--text); font-weight: 600; font-size: 14px; color: var(--text); }
+.check-portfolio__due { font-size: 18px; color: var(--enamel); font-weight: 600; }
+.check-portfolio__rate { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 24px 18px; font-size: 16px; color: var(--text); }
+.check-portfolio__rate input { width: 8ch; padding: 6px 8px; border: 1px solid var(--enamel); border-radius: var(--radius); font: inherit; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--enamel); background: var(--bg); }
+.check-portfolio__rate input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.check-portfolio__order { margin: 2px 0 6px; font-size: 14px; color: var(--text-muted); }
 .check-portfolio__limits { margin: 14px 24px 0; max-width: 90ch; font-size: 14px; color: var(--text-muted); }
 .portfolio--plan th { padding: 10px 12px; font-size: 14px; line-height: 1.35; color: var(--text-muted); }
 html[lang='km'] .portfolio--plan th { line-height: 1.7; }

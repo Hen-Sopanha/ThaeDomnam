@@ -16,7 +16,7 @@ import { formatDate } from '../components/risk.js';
 import { useI18n } from '../i18n/I18nContext.jsx';
 import { useData, useForecast } from '../data/useData.js';
 import ForecastError from '../components/ForecastError.jsx';
-import { getActions, getDistricts, getDrivers, getExposure, getFloodMonths, getForecastIndex, getReplay, getRivers } from '../data/api.js';
+import { getActions, getDistricts, getDrivers, getExposure, getFloodMonths, getForecastIndex, getModelInfo, getReplay, getRivers } from '../data/api.js';
 
 const STACKED_QUERY = '(max-width: 1024px)'; // must match the breakpoint in global.css
 
@@ -31,6 +31,7 @@ export default function Dashboard() {
     exposure: getExposure,
     replay: getReplay,
     rivers: getRivers,
+    model: getModelInfo,
   });
   const { selectedId, setSelectedId } = useSelection(); // shared with the other forecast pages
   const { forecast, error: forecastError, retry: retryForecast } = useForecast(data?.forecastIndex);
@@ -85,6 +86,8 @@ export default function Dashboard() {
   const headline = high === 0 ? 'headline_none' : high === 1 ? 'headline_one' : 'headline';
   const date = forecast.generated_at;
   const propsById = Object.fromEntries(rows.map((r) => [r.district_id, r.props]));
+  const days = forecast.districts[0]?.forecast ?? [];
+  const [trainFrom, trainTo] = data.model.trained_on.split('-');
 
   return (
     <>
@@ -97,8 +100,19 @@ export default function Dashboard() {
             <p>{t(watchIds.size === 1 ? 'bulletin.watch_one' : 'bulletin.watch', { count: watchIds.size })}</p>
           )}
           <IssueSelect index={data.forecastIndex} />
+          {days.length > 0 && (
+            <p className="bulletin__meta">
+              {t('bulletin.meta', {
+                from: formatDate(days[0].date, lang, { day: 'numeric', month: 'short' }),
+                to: formatDate(days[days.length - 1].date, lang, { day: 'numeric', month: 'short', year: 'numeric' }),
+                trainFrom,
+                trainTo,
+              })}
+            </p>
+          )}
           <div className="bulletin__intro">
             <p>{t('bulletin.intro', { total: rows.length })}</p>
+            <p className="bulletin__disclaimer">{t('disclaimer')}</p>
             <div className="bulletin__actions">
               <Link to="/replay" className="btn btn--on-plate">{t('bulletin.toReplay')}</Link>
               <Link to="/alert" className="btn btn--on-plate-plain">{t('bulletin.toAlert')}</Link>

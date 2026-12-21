@@ -113,13 +113,28 @@ There is no open data on loans or insurance per district, so money only appears 
 
 ### Portfolio check
 
-The CSV needs the columns `district` and `amount_usd`; `clients` and `province` are optional (without `clients`, each row is one
-client). Districts match by code, English name or Khmer name. Other columns, such as client names, are ignored.
-The file is read in the browser, never uploaded, and gone after a refresh. Rows that cannot be used are listed, not dropped silently.
+The CSV needs a place column and an amount column. Everything else is optional. Other columns, such as client names, are ignored.
 
-Districts are ordered by: floodwater already on 10% or more of the district, then risk level, then amount. The suggested step comes
-from a fixed list per situation, for lenders and for insurers (`partners.portfolio.steps` in `src/i18n/`). We wrote these steps;
-no lender or insurer has reviewed them yet. The logic is in `src/components/portfolio.js`.
+| Column | Accepted titles (examples) | Notes |
+| --- | --- | --- |
+| Place | `district`, `commune` (`khum`, `sangkat`, ឃុំ) | District by code, English or Khmer name. Commune by code (KH030101) or name, from `src/data/communes.json`. A commune name used in more than one district needs a `province` column or the code, otherwise the row is listed, not guessed |
+| Amount | `amount_usd`, `loan_balance`, `outstanding`, `amount_khr` | Currency from the cell (`$`, `៛`, `KHR`), then a `currency` column, then the title (`_khr` means riel); dollars otherwise |
+| `clients` | `borrowers`, `policies` | Without it each row is one client |
+| `province` | | Tells apart places with the same name, and groups the rows we don't cover |
+| `next_due_date` | `due_date`, `next_payment_date` | 2026-08-31 or 31/08/2026. For x/y/z dates the whole column decides the order: day first unless a second number above 12 says month first |
+| `amount_due` | `installment`, `repayment_amount` | Without it, "due soon" counts clients only |
+
+Riel only: results in riel. Dollars only: in dollars. Both: nothing is added up until the user types their own exchange rate;
+the app has no built-in rate. "Due soon" is the forecast's issue date and the 7 days after it, the same days as the risk level.
+
+The file is read in the browser, never uploaded, and gone after a refresh. Rows that cannot be used are listed, not dropped silently.
+Rows in places we don't cover are counted and grouped by province.
+
+Districts are ordered by: floodwater already on 10% or more of the district, then risk level, then amount; the page says so. The
+suggested step comes from a fixed list per situation, for lenders and for insurers (`partners.portfolio.steps` in `src/i18n/`). We wrote
+these steps; no lender or insurer has reviewed them yet. The logic is in `src/components/portfolio.js`.
+`src/data/communes.json` is made by `python3 scripts/real-data/communes.py` from `data/clean_families_affected.csv`
+(Open Development Cambodia commune codes and names; there is no open village list, so villages are not matched).
 
 ### Flood history
 
