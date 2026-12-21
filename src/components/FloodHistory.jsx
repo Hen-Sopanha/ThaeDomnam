@@ -13,7 +13,7 @@ const formatShare = (s) => (s < 0.01 ? '<1%' : `${Math.floor(s * 100 + 1e-6)}%`)
  * Props: districts [GeoJSON properties], history (getFloodHistory())
  */
 export default function FloodHistory({ districts, history }) {
-  const { t, lang, pick } = useI18n();
+  const { t, lang, num, pick } = useI18n();
   const { portfolio } = useSelection();
   const [level, setLevel] = useState(LEVELS[0]);
   const [onlyMine, setOnlyMine] = useState(false);
@@ -78,7 +78,7 @@ export default function FloodHistory({ districts, history }) {
               <th>{t('partners.col.district')}</th>
               <th>{t('partners.col.province')}</th>
               <th className="num">{h('reached')}</th>
-              {years.map((y) => <th key={y} className="year">{y}</th>)}
+              {years.map((y) => <th key={y} className="year">{num(y)}</th>)}
             </tr>
           </thead>
           <tbody>
@@ -89,7 +89,7 @@ export default function FloodHistory({ districts, history }) {
                 <td className="num strong">{h('of', { count: r.reached, years: years.length })}</td>
                 {r.peaks.map((p, i) => (
                   <td key={years[i]} className={p.share >= level ? 'year is-reached' : 'year'} title={formatDate(p.date, lang)}>
-                    {formatShare(p.share)}
+                    {num(formatShare(p.share))}
                   </td>
                 ))}
               </tr>

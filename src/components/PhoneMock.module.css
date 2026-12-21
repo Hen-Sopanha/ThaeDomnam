@@ -14,7 +14,7 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  background: #ecece7;
+  background: var(--rain);
 }
 
 .status {
@@ -56,7 +56,7 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: var(--text);
+  background: var(--enamel);
   color: #fff;
   font-family: var(--font-latin);
   font-weight: 700;
@@ -108,7 +108,7 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: var(--text);
+  background: var(--enamel);
   color: #fff;
 }
 

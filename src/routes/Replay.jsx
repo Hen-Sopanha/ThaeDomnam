@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import PageHeader from '../components/PageHeader.jsx';
 import RiskMap from '../components/RiskMap.jsx';
-import RiskScale from '../components/RiskScale.jsx';
+import RiskGauge from '../components/RiskGauge.jsx';
 import ReplayTimeline from '../components/ReplayTimeline.jsx';
 import { formatDate, levelOf } from '../components/risk.js';
 import { useI18n } from '../i18n/I18nContext.jsx';
@@ -13,7 +13,7 @@ const TICKS = ['08-01', '09-01', '10-01', '10-31'];
 const LOOKAHEAD_DAYS = 10; // how far ahead the caption looks for a flood that follows a warning
 
 export default function Replay() {
-  const { t, lang } = useI18n();
+  const { t, lang, num, pick } = useI18n();
   const { data, error } = useData({ districts: getDistricts, replay: getReplay });
   const [seasonIdx, setSeasonIdx] = useState(0); // 0 = most recent season
   const season = data?.replay[seasonIdx];
@@ -30,10 +30,10 @@ export default function Replay() {
     const dates = season.districts[0].probability.map((_, i) => new Date(start + i * 864e5).toISOString().slice(0, 10));
     const byDay = dates.map(() => ({})); // byDay[i][district_id] = row
     const byDistrict = {}; // byDistrict[id] = rows sorted by date
-    for (const { district_id, probability, flooded } of season.districts) {
+    for (const { district_id, probability, watch, flooded } of season.districts) {
       byDistrict[district_id] = dates.map((date, i) => {
         const p = probability[i];
-        return (byDay[i][district_id] = { date, district_id, probability: p, risk_level: levelOf(p), observed_flood: !!flooded[i] });
+        return (byDay[i][district_id] = { date, district_id, probability: p, risk_level: levelOf(p), watch: !!watch[i], observed_flood: !!flooded[i] });
       });
     }
     const rows = data.districts.features.map((f) => ({
@@ -76,6 +76,11 @@ export default function Replay() {
     return new Set(Object.values(today).filter((r) => r.observed_flood).map((r) => r.district_id));
   }, [today, showObserved]);
 
+  const watchIds = useMemo(
+    () => new Set(Object.values(today ?? {}).filter((r) => r.watch).map((r) => r.district_id)),
+    [today]
+  );
+
   if (error) return <p className="page-message">{String(error)}</p>;
   if (!data || !model) return <p className="page-message">{t('common.loading')}</p>;
 
@@ -102,25 +107,35 @@ export default function Replay() {
     }
   }
 
-  const plural = (key, n, vars) => t(n === 1 ? `${key}_one` : key, vars);
-  const captionParts = [
-    highNow ? plural('replay.caption.high', highNow, { count: highNow }) : t('replay.caption.none'),
+  const marks = rows.map((r) => ({ id: r.district_id, probability: r.probability, level: r.risk_level }));
+  const open = selectedId && model.rows.find((r) => r.district_id === selectedId);
+
+  const short = (d) => formatDate(d, lang, { day: 'numeric', month: 'long' });
+  // the day shown: fixed tiles, so nothing jumps while the replay plays
+  const todayStats = [
+    { key: 'high', value: highNow, mark: <i className="stats__mark stats__mark--high" aria-hidden /> },
+    { key: 'watch', value: watchIds.size, mark: <i className="watch-swatch" aria-hidden /> },
+    { key: 'flooded', value: floodedNow, mark: <i className="flood-swatch" aria-hidden /> },
+    { key: 'lead', value: lead, text: lead == null ? '–' : t(lead === 1 ? 'replay.today.days_one' : 'replay.today.days', { days: lead }) },
   ];
-  if (lead != null) captionParts.push(plural('replay.caption.lead', lead, { days: lead }));
-  if (floodedNow && showObserved) captionParts.push(plural('replay.caption.flooded', floodedNow, { count: floodedNow }));
+  const record = [
+    { key: 'floods', value: score.new_floods },
+    { key: 'high', value: score.warned_high },
+    { key: 'watch', value: score.warned_watch_or_high },
+    { key: 'false', value: t('replay.record.falseValue', { false: score.false_alerts, alerts: score.alerts }) },
+  ];
 
   return (
     <section className="bulletin replay">
       <PageHeader title={formatDate(model.dates[index], lang, { day: 'numeric', month: 'long', year: 'numeric' })}>
-        <p>{t('replay.score', { floods: score.new_floods, high: score.warned_high, medium: score.warned_medium_or_high })}</p>
-        <p className="replay__caption" aria-live={playing ? 'off' : 'polite'}>
-          {captionParts.map((part, i) => (
-            <span key={i}>
-              {part}
-              {i < captionParts.length - 1 && '\u00a0·\u00a0'}
-            </span>
+        <dl className="stats" aria-live={playing ? 'off' : 'polite'}>
+          {todayStats.map((st) => (
+            <div key={st.key} className={st.value ? undefined : 'is-zero'}>
+              <dt>{st.mark}{t(`replay.today.${st.key}`)}</dt>
+              <dd>{st.text ?? num(st.value)}</dd>
+            </div>
           ))}
-        </p>
+        </dl>
         <div className="replay__controls">
           <label className="issue">
             {t('replay.season')}{' '}
@@ -132,7 +147,7 @@ export default function Replay() {
                 setSeasonIdx(Number(e.target.value));
               }}
             >
-              {data.replay.map((s, i) => <option key={s.year} value={i}>{s.year}</option>)}
+              {data.replay.map((s, i) => <option key={s.year} value={i}>{num(s.year)}</option>)}
             </select>
           </label>
           <button type="button" className="btn" onClick={togglePlay}>
@@ -147,6 +162,19 @@ export default function Replay() {
             {t('replay.observedToggle')}
           </label>
         </div>
+        <section className="record" aria-labelledby="record-title">
+          <h2 id="record-title">
+            {t('replay.record.title', { year: season.year, from: short(model.dates[0]), to: short(model.dates.at(-1)) })}
+          </h2>
+          <dl>
+            {record.map((r) => (
+              <div key={r.key}>
+                <dt>{t(`replay.record.${r.key}`)}</dt>
+                <dd>{num(r.value)}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
       </PageHeader>
       <RiskMap
         geojson={data.districts}
@@ -154,8 +182,13 @@ export default function Replay() {
         selectedId={selectedId}
         onSelect={setSelectedId}
         observedIds={observedIds}
+        watchIds={watchIds}
       >
-        <RiskScale />
+        <RiskGauge
+          marks={marks}
+          selected={open && { name: pick(open.props, 'name'), probability: today[selectedId].probability }}
+          caption={t('bulletin.gauge')}
+        />
       </RiskMap>
       <ReplayTimeline
         rows={model.rows}

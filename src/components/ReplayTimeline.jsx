@@ -1,7 +1,7 @@
 import { memo, useEffect, useMemo, useRef } from 'react';
 import { useI18n } from '../i18n/I18nContext.jsx';
 import ReplayChart from './ReplayChart.jsx';
-import { formatDate } from './risk.js';
+import { RISK_LEVELS, formatDate } from './risk.js';
 
 // Collapse a daily series into runs of equal value: [{ value, days }]
 function runs(series, valueOf) {
@@ -15,18 +15,20 @@ function runs(series, valueOf) {
   return out;
 }
 
-// One district's predicted risk by day, with observed flooding as a blue band along the bottom
+// One district's chance of flooding by day (height and colour), with a band underneath: dashed = on watch, blue = observed flooding
 const Strip = memo(function Strip({ series, showObserved }) {
   return (
-    <span className="strip-stack" aria-hidden>
-      <span className="strip">
-        {runs(series, (r) => r.risk_level).map((r, i) => <i key={i} className={r.value} style={{ flex: r.days }} />)}
+    <span className="strip" aria-hidden>
+      <svg viewBox={`0 0 ${series.length} 1`} preserveAspectRatio="none">
+        {RISK_LEVELS.map((l) => (
+          <path key={l} className={l} d={series.map((r, i) => (r.risk_level === l ? `M${i} 1v${-r.probability}h1.02V1z` : '')).join('')} />
+        ))}
+      </svg>
+      <span className="strip__flood">
+        {runs(series, (r) => (r.watch ? 'watch' : r.observed_flood && showObserved ? 'flood' : undefined)).map((r, i) => (
+          <i key={i} className={r.value} style={{ flex: r.days }} />
+        ))}
       </span>
-      {showObserved && (
-        <span className="strip">
-          {runs(series, (r) => r.observed_flood).map((r, i) => <i key={i} className={r.value ? 'flood' : undefined} style={{ flex: r.days }} />)}
-        </span>
-      )}
     </span>
   );
 });

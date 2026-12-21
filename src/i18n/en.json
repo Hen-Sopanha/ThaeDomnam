@@ -17,6 +17,10 @@
     "medium": "Medium",
     "high": "High"
   },
+  "watch": {
+    "tag": "Watch",
+    "key": "On watch: a new flood may start within 7 days"
+  },
   "panel": {
     "riskNow": "Chance of flooding in the next 7 days",
     "why": "Why",
@@ -27,14 +31,13 @@
     "pause": "Pause",
     "dateLabel": "Replay date",
     "observedToggle": "Actual flooding (satellite)",
-    "caption": {
-      "high": "{count} districts at High risk",
-      "high_one": "1 district at High risk",
-      "none": "No districts at High risk",
-      "lead": "first warned {days} days before flooding",
-      "lead_one": "first warned 1 day before flooding",
-      "flooded": "{count} districts flooded",
-      "flooded_one": "1 district flooded"
+    "today": {
+      "high": "Districts at High risk",
+      "watch": "Districts on watch",
+      "flooded": "Districts flooded",
+      "lead": "First warned before flooding",
+      "days": "{days} days",
+      "days_one": "1 day"
     },
     "chart": {
       "title": "Chance of flooding within 7 days",
@@ -42,7 +45,14 @@
       "flooded": "Flooding observed"
     },
     "season": "Flood season",
-    "score": "{floods} new floods, August to October. Warned in advance: {high} at High, {medium} at Medium or High."
+    "record": {
+      "title": "{year} season, {from} – {to}",
+      "floods": "New floods",
+      "high": "Warned ahead at High",
+      "watch": "Warned ahead at Watch or High",
+      "false": "False alerts",
+      "falseValue": "{false} of {alerts}"
+    }
   },
   "alert": {
     "headline": "What farmers in {district} receive",
@@ -55,6 +65,7 @@
       "title": "How it works",
       "step1": "Every day the model forecasts flood risk for each district.",
       "step2": "Farmers get a free alert in Khmer, with the reason and what to do.",
+      "levels": "Watch means get ready: a flood is possible, not certain. High means act now.",
       "step3": "Advice is only ever picked from a fixed list of safe actions."
     }
   },
@@ -64,8 +75,13 @@
       "question": "Should I harvest now?",
       "reply": "{harvest_early} {move_inputs} We will message you again if the risk changes."
     },
+    "watch": {
+      "alert": "🔔 FLOOD WATCH: {district}, {province}\nA flood may start within the next 7 days. It is not certain, but get ready now.\nWhy: {driver}.\nWhat to do: {action}",
+      "question": "Will it flood for sure?",
+      "reply": "Not for sure. Some of these alerts are not followed by a flood. {action} We will message you again if the risk turns High."
+    },
     "medium": {
-      "alert": "🔔 FLOOD WATCH: {district}, {province}\nFlood risk is MEDIUM ({pct}). Highest on {peakDate} ({peakPct}).\nWhy: {driver}.\nSuggested: {action}",
+      "alert": "🔔 FLOOD UPDATE: {district}, {province}\nFlood risk is MEDIUM ({pct}). Highest on {peakDate} ({peakPct}).\nWhy: {driver}.\nSuggested: {action}",
       "question": "Do I need to do anything now?",
       "reply": "It is not urgent yet. {action} We will message you again if the risk turns High."
     },
@@ -117,7 +133,7 @@
       "sampleNote": "Sample portfolio: invented figures, not a real institution",
       "headline": "{amount} of {total} is in districts at high risk of flooding",
       "headline_none": "None of the {total} is in a district at high risk of flooding",
-      "outside": "Not counted, because we have no forecast for these places or do not recognise the spelling: {names} ({amount}). The table at the bottom of this page lists every district covered.",
+      "outside": "Not counted, because we have no forecast for these places or do not recognise the spelling: {names} ({amount}). The table at the bottom of this page lists every district with a forecast.",
       "unclear": "Not counted, because the district or a number is missing or unclear. Rows in your file: {rows}.",
       "uncounted": "The file has no clients column, so each row counts as one client.",
       "share": {
@@ -185,19 +201,93 @@
         "passes": "Satellite passes used",
         "reached": "Reached {level} (1 = yes)"
       }
-    }
+    },
+    "noFao": "no FAO figures before {date}"
+  },
+  "provinceMap": {
+    "label": "Districts at high risk of flooding, by province:",
+    "count": "{high} of {total} at High",
+    "phnomPenh": "Phnom Penh",
+    "mekong": "Mekong"
   },
   "common": {
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "forecastFailed": "Couldn't load this forecast. Check your connection and try again.",
+    "retry": "Try again"
   },
   "bulletin": {
+    "intro": "Flood risk for the next 10 days in the {total} districts of Kampong Cham, Kandal and Prey Veng, worked out from open satellite, river and rain data.",
+    "toReplay": "Replay past floods",
+    "toAlert": "See a farmer's alert",
     "headline": "{high} of {total} districts are at high risk of flooding",
     "headline_one": "1 of {total} districts is at high risk of flooding",
     "headline_none": "No districts are at high risk of flooding",
+    "watch": "{count} districts are on watch: a new flood may start within 7 days",
+    "watch_one": "1 district is on watch: a new flood may start within 7 days",
     "issued": "Forecast issued",
     "district": "District",
     "latest": "latest",
-    "peak": "peak of the 2026 season",
-    "week": "7 days"
+    "peak": "peak of the {year} season",
+    "week": "7 days",
+    "gauge": "Each line is one district",
+    "months": {
+      "peak": "Peak month",
+      "low": "Low month",
+      "note": "Average share of a district under floodwater, {first}–{last}, {from}–{to}"
+    },
+    "mapTitle": "Every district on {date}"
+  },
+  "picker": {
+    "title": "Pick a forecast date",
+    "latest": "Latest",
+    "peak": "Peak {year}",
+    "prev": "Previous month",
+    "next": "Next month",
+    "high": "{count} districts at High risk",
+    "high_one": "1 district at High risk",
+    "high_none": "No districts at High risk",
+    "key": "Longer red line: more districts at High risk that day"
+  },
+  "insights": {
+    "label": "Flood risk summary",
+    "table": "Show as table",
+    "day": "Day",
+    "toMap": "Map and all {total} districts",
+    "stats": {
+      "people": "People in districts at High risk",
+      "inDistricts": "in {count} districts",
+      "inDistricts_one": "in 1 district",
+      "cropland": "Cropland in districts at High risk",
+      "hectares": "hectares",
+      "flooded": "People in unusual flooding now",
+      "faoPeriod": "FAO satellite estimate, {period}",
+      "watch": "Districts on watch",
+      "watchNote": "a new flood may start within 7 days"
+    },
+    "next": {
+      "title": "Risk peaks on {date}: {count} districts at High",
+      "title_one": "Risk peaks on {date}: 1 district at High",
+      "titleMedium": "No district reaches High in the next 10 days; most at Medium on {date} ({count})",
+      "titleNone": "Every district stays at Low risk for the next 10 days",
+      "sub": "Districts at each risk level, day by day, for the next 10 days"
+    },
+    "act": {
+      "title": "Where to act first",
+      "sub": "Districts most likely to flood within 7 days, and what farmers there should do. Select one to see it on the map.",
+      "none": "No district is at Medium or High risk or on watch. The highest chances of flooding:",
+      "people": "{people} people",
+      "more": "{count} more districts need attention: see the full list below",
+      "more_one": "1 more district needs attention: see the full list below"
+    },
+    "season": {
+      "title": "{year} season: High risk peaked on {date}, with {count} districts",
+      "titleNone": "{year} season: no district has reached High risk",
+      "sub": "Districts at High risk on each day of the season. Select a day to open its forecast.",
+      "peak": "Peak",
+      "shown": "Shown",
+      "districtsHigh": "districts at High risk",
+      "open": "Select to open this day",
+      "record": "Track record, August–October {year}: {high} of {floods} new floods were warned at High in advance (typically {days} days ahead), and {watch} at Watch or High. {false} of {alerts} alerts were false."
+    }
   }
 }

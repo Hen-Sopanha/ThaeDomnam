@@ -6,7 +6,7 @@ const SelectionContext = createContext(null);
 
 export function SelectionProvider({ children }) {
   const [selectedId, setSelectedId] = useState(null);
-  const [issue, setIssue] = useState(0); // index into getForecasts(); 0 = latest
+  const [issue, setIssue] = useState(null); // forecast issue date (YYYY-MM-DD); null = the latest one
   const [portfolio, setPortfolio] = useState(null); // { name, sample, ...readPortfolio() }
   const [role, setRole] = useState('lender'); // 'lender' | 'insurer'
   const value = useMemo(

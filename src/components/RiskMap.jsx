@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { MapContainer, TileLayer, GeoJSON, Pane, useMap } from 'react-leaflet';
+import { MapContainer, TileLayer, GeoJSON, Pane, ZoomControl, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import { useI18n } from '../i18n/I18nContext.jsx';
 import { riskColors } from './risk.js';
 
 const NO_DATA = '#c9d1d6';
-export const FLOOD_COLOR = '#1f4f8f'; // deep water blue, distinct from all three risk colours
+export const FLOOD_COLOR = '#1f66b8'; // same as --accent: water blue, distinct from all three risk colours
 
 // SVG pattern referenced as fill="url(#flood-hatch)" by Leaflet paths (same document, so ids resolve)
 export function FloodHatchDefs() {
@@ -21,17 +21,16 @@ export function FloodHatchDefs() {
   );
 }
 
-const SCALE_HEIGHT = 76; // on phones the risk scale spans the map's width, so keep districts above it
-
 function FitBounds({ geojson }) {
   const map = useMap();
   useEffect(() => {
     const b = L.geoJSON(geojson).getBounds();
     if (b.isValid()) map.fitBounds(b, {
-        paddingTopLeft: [16, 16],
-        paddingBottomRight: [16, map.getSize().x < 500 ? SCALE_HEIGHT : 16],
-        animate: false,
-      });
+      // the gauge covers the left edge of the map
+      paddingTopLeft: [(document.querySelector('.risk-map .gauge')?.offsetWidth ?? 0) + 16, 16],
+      paddingBottomRight: [16, 24],
+      animate: false,
+    });
   }, [geojson, map]);
   return null;
 }
@@ -94,33 +93,40 @@ function MapLabels({ geojson, labels }) {
  *   selectedId  highlighted district (thick outline)
  *   onSelect    (district_id) => void
  *   observedIds optional Set of district_ids with observed flooding: drawn as a hatched overlay
+ *   watchIds    optional Set of district_ids on watch: dashed outline, explained in a key on the map
  *   labels      optional [{ id, text }]: names written directly on those districts
  *   children    extra overlays (legend etc.), rendered over the map
  */
-export default function RiskMap({ geojson, riskById, selectedId, onSelect, observedIds, labels, children }) {
-  const { pick } = useI18n();
+export default function RiskMap({ geojson, riskById, selectedId, onSelect, observedIds, watchIds, labels, children }) {
+  const { t, pick } = useI18n();
   const layerRef = useRef(null);
   const floodRef = useRef(null);
 
   // Keep latest props in refs: Leaflet binds handlers once per feature.
   const onSelectRef = useRef(onSelect);
   const pickRef = useRef(pick);
+  const tRef = useRef(t);
+  const watchRef = useRef(watchIds);
   onSelectRef.current = onSelect;
   pickRef.current = pick;
+  tRef.current = t;
+  watchRef.current = watchIds;
 
   const style = useMemo(() => {
     const colors = riskColors();
     return (feature) => {
       const id = feature.properties.district_id;
       const selected = id === selectedId;
+      const watch = !selected && watchIds?.has(id);
       return {
         fillColor: colors[riskById[id]] ?? NO_DATA,
         fillOpacity: 0.85,
-        color: selected ? '#191c1a' : '#ffffff',
-        weight: selected ? 3 : 1.2,
+        color: selected || watch ? '#14233d' : '#ffffff',
+        weight: selected ? 3 : watch ? 2.5 : 1.2,
+        dashArray: watch ? '6 4' : null,
       };
     };
-  }, [riskById, selectedId]);
+  }, [riskById, selectedId, watchIds]);
 
   const floodStyle = useMemo(
     () => (feature) =>
@@ -135,19 +141,21 @@ export default function RiskMap({ geojson, riskById, selectedId, onSelect, obser
     const layer = layerRef.current;
     if (!layer) return;
     layer.setStyle(style);
-    layer.eachLayer((l) => {
-      if (l.feature.properties.district_id === selectedId) l.bringToFront();
-    });
+    // neighbours share borders: outlines that mean something go on top, the selected one last
+    const top = (test) => layer.eachLayer((l) => test(l.feature.properties.district_id) && l.bringToFront());
+    top((id) => watchIds?.has(id));
+    top((id) => id === selectedId);
     if (floodRef.current) {
       floodRef.current.setStyle(floodStyle);
       floodRef.current.bringToFront(); // hatch always sits above the risk fill
     }
-  }, [style, selectedId, floodStyle]);
+  }, [style, selectedId, watchIds, floodStyle]);
 
   const onEachFeature = (feature, layer) => {
     const p = feature.properties;
+    const note = () => (watchRef.current?.has(p.district_id) ? `<br/>${tRef.current('watch.key')}` : '');
     layer.bindTooltip(
-      () => `<strong>${pickRef.current(p, 'name')}</strong><br/>${pickRef.current(p, 'province')}`,
+      () => `<strong>${pickRef.current(p, 'name')}</strong><br/>${pickRef.current(p, 'province')}${note()}`,
       { sticky: true, className: 'district-tooltip' }
     );
     layer.on({
@@ -159,7 +167,8 @@ export default function RiskMap({ geojson, riskById, selectedId, onSelect, obser
 
   return (
     <div className="risk-map">
-      <MapContainer center={[11.9, 105.2]} zoom={9} zoomSnap={0.25} scrollWheelZoom className="risk-map__leaflet">
+      <MapContainer center={[11.9, 105.2]} zoom={9} zoomSnap={0.25} scrollWheelZoom zoomControl={false} className="risk-map__leaflet">
+        <ZoomControl position="topright" />
         {/* Esri Light Gray Canvas (no API key needed). CARTO now requires a key. */}
         <TileLayer
           url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"
@@ -181,6 +190,7 @@ export default function RiskMap({ geojson, riskById, selectedId, onSelect, obser
         <CancelZoomOnUnmount />
       </MapContainer>
       {observedIds && <FloodHatchDefs />}
+      {watchIds && <div className="map-note"><i className="watch-swatch" aria-hidden />{t('watch.key')}</div>}
       {children}
     </div>
   );

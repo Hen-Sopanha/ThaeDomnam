@@ -6,7 +6,7 @@ import { formatInt, formatPeople } from './format.js';
  * Props: groups { high|medium: { people, cropland_ha, districts } }, total { people, cropland_ha, districts }
  */
 export default function ExposureShare({ groups, total }) {
-  const { t } = useI18n();
+  const { t, num } = useI18n();
   const detail = (g) => t('partners.share.detail', { districts: g.districts, cropland: formatInt(g.cropland_ha) });
   const parts = ['high', 'medium']
     .filter((l) => groups[l].districts > 0)
@@ -20,14 +20,14 @@ export default function ExposureShare({ groups, total }) {
       <div className="share__labels">
         {parts.map((p) => (
           <div key={p.level} className={p.level} style={{ flexBasis: p.width }}>
-            <b>{formatPeople(p.people)}</b>
+            <b>{num(formatPeople(p.people))}</b>
             {t(`partners.share.${p.level}`)}
             <br />
             {detail(p)}
           </div>
         ))}
         <div>
-          <b>{formatPeople(total.people)}</b>
+          <b>{num(formatPeople(total.people))}</b>
           {t('partners.share.total')}
           <br />
           {detail(total)}

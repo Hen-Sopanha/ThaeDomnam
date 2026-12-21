@@ -16,7 +16,7 @@ import { FLOOD_COLOR } from './RiskMap.jsx';
 
 /**
  * One district's daily risk probability over the replay window.
- * Props: rows [{date, probability, risk_level, observed_flood}], currentDate, ticks[]
+ * Props: rows [{date, probability, risk_level, watch, observed_flood}], currentDate, ticks[]
  */
 export default function ReplayChart({ rows, currentDate, ticks }) {
   const { t, lang } = useI18n();
@@ -91,6 +91,7 @@ export default function ReplayChart({ rows, currentDate, ticks }) {
                 <div>
                   {t(`risk.${r.risk_level}`)} · {r.pct}%
                 </div>
+                {r.watch && <div>{t('watch.key')}</div>}
                 {r.observed_flood && <div className="chart-tooltip__flood">{t('replay.chart.flooded')}</div>}
               </div>
             );

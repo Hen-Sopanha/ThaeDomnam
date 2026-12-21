@@ -6,10 +6,10 @@ import { formatInt } from './format.js';
 /**
  * Sortable table of who and what is in each district.
  * Props: rows [{ district_id, district, province, risk_level, probability, people, cropland_ha, worst, worst_year, under_water }],
- *        period: the dates the under_water figures cover
+ *        period: the dates the under_water figures cover. under_water is null where FAO has no figure for that date
  */
 export default function ExposureTable({ rows, period }) {
-  const { t } = useI18n();
+  const { t, num } = useI18n();
   const [sort, setSort] = useState({ key: 'risk_level', dir: -1 });
 
   const columns = [
@@ -23,7 +23,7 @@ export default function ExposureTable({ rows, period }) {
   ];
 
   const sorted = useMemo(() => {
-    const val = (r) => (sort.key === 'risk_level' ? r.probability : r[sort.key]);
+    const val = (r) => (sort.key === 'risk_level' ? r.probability : r[sort.key] ?? -1);
     return [...rows].sort((a, b) => {
       const va = val(a);
       const vb = val(b);
@@ -33,7 +33,7 @@ export default function ExposureTable({ rows, period }) {
 
   const onSort = (key) => setSort((s) => (s.key === key ? { key, dir: -s.dir } : { key, dir: key === 'district' || key === 'province' ? 1 : -1 }));
 
-  const most = Math.max(1, ...rows.map((r) => r.under_water));
+  const most = Math.max(1, ...rows.map((r) => r.under_water ?? 0));
 
   return (
     <div className="portfolio-wrap">
@@ -58,15 +58,15 @@ export default function ExposureTable({ rows, period }) {
               <td>
                 <RiskBadge level={r.risk_level} probability={r.probability} />
               </td>
-              <td className="num">{formatInt(r.people)}</td>
-              <td className="num">{formatInt(r.cropland_ha)}</td>
+              <td className="num">{num(formatInt(r.people))}</td>
+              <td className="num">{num(formatInt(r.cropland_ha))}</td>
               <td className="num">
-                {r.worst.toFixed(1)} {r.worst_year && <span className="muted">({r.worst_year})</span>}
+                {num(r.worst.toFixed(1))} {r.worst_year && <span className="muted">({num(r.worst_year)})</span>}
               </td>
               <td className="meter" aria-hidden>
-                <i className={r.risk_level} style={{ width: `${(r.under_water / most) * 100}%` }} />
+                <i className={r.risk_level} style={{ width: `${((r.under_water ?? 0) / most) * 100}%` }} />
               </td>
-              <td className="num strong">{formatInt(r.under_water)}</td>
+              <td className="num strong">{r.under_water === null ? '–' : num(formatInt(r.under_water))}</td>
             </tr>
           ))}
         </tbody>

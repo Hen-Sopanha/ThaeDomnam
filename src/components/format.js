@@ -1,4 +1,5 @@
-// Number formatting. Latin digits in both languages so figures stay comparable.
+// Number formatting with Latin digits and comma grouping. In Khmer, pass the result through num() from useI18n()
+// to show Khmer digits.
 const int = new Intl.NumberFormat('en-US');
 
 export const formatInt = (n) => int.format(n);

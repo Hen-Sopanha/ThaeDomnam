@@ -37,17 +37,19 @@ Internet is needed while running: fonts come from Google Fonts and the map backg
 ## Data
 
 All components read data only through [`src/data/api.js`](src/data/api.js):
-`getDistricts()`, `getForecasts()`, `getReplay()`, `getActions()`, `getDrivers()`, `getExposure()`, `getFloodHistory()`, `getSamplePortfolio()`.
+`getDistricts()`, `getForecasts()`, `getReplay()`, `getActions()`, `getDrivers()`, `getExposure()`, `getFloodHistory()`, `getFloodMonths()`, `getSamplePortfolio()`.
 To use a live API, replace the bodies of those functions and keep the same return shapes
 (documented in the file).
 
 | File | Content |
 | --- | --- |
 | `src/data/districts.geojson` | 34 district boundaries, ids are official codes (e.g. `KH1407`) |
-| `src/data/risk_forecast.json` | Two forecasts: the latest date with data, and the day of the 2026 season with most districts at High |
+| `src/data/forecasts/` | One forecast per day of the 2025 and 2026 seasons (1 July to the latest date with data), loaded only when picked; `index.json` lists the days, each season's peak and how many districts were at High each day |
 | `src/data/replay.json` | Daily predicted risk + observed flooding, 1 Aug – 31 Oct, 2026 and 2025 |
 | `src/data/exposure.json` | People, cropland, people in unusual flooding and past flood impact per district |
 | `src/data/flood_history.json` | Largest flood seen in each district each season, 2016–2026, with its date and number of satellite passes |
+| `src/data/flood_months.json` | Average flooded share of a district in each month, July–December 2016–2025, for the month chart on the Dashboard |
+| `src/data/rivers.json` | The Mekong, Bassac and Tonle Sap around the 34 districts, for the province map at the top of the Dashboard |
 | `src/data/model_test.json` | Full test results of the model (not shown in the app) |
 | `src/data/drivers.json` | Explanation of each risk driver (EN + KM) with its data source |
 | `src/data/actions.json` | Fixed list of farmer actions (EN + KM), written by us |
@@ -55,14 +57,57 @@ To use a live API, replace the bodies of those functions and keep the same retur
 
 ### Where the data comes from
 
-| Data | Source | Licence (check before wider use) |
-| --- | --- | --- |
-| Observed flooding, 2015–2026 | Copernicus Global Flood Monitoring (Sentinel-1 radar, 7,515 scenes) | Copernicus, free with attribution |
-| Mekong flow at Kratie | GloFAS (Copernicus) through Open-Meteo | CC BY 4.0 |
-| Daily rainfall per district | Open-Meteo weather reanalysis | CC BY 4.0 |
-| People and cropland exposed | FAO EVE flood exposure, on HDX | CC BY |
-| Families affected by floods, 2014–2019 | Open Development Cambodia | CC BY-SA |
-| District boundaries | HDX COD-AB (2018) | see HDX |
+All of it is public data. We did not measure anything ourselves. Check each licence before wider use.
+
+#### Observed flooding, 2015–2026
+
+- **Source:** Copernicus Global Flood Monitoring (Sentinel-1 radar), stored by EODC. Free with attribution.
+- **How we got it:** `fetch_satellite.py` lists every flood map over our provinces for July–December of each year in EODC's public
+  catalogue. It reads each map online, counts the readable and the flooded pixels in each district, and saves only those counts, the
+  image ID and the time. It reads every 4th pixel in each direction (one per 80 m) to save time.
+- **Amount:** 7,515 maps checked, of which 2,686 had readable data over our districts.
+- **Good to know:** Copernicus marks the floodwater, not us. Water that is normal for the season is not counted.
+
+#### Mekong flow at Kratie
+
+- **Source:** GloFAS (Copernicus) through the Open-Meteo Flood API. CC BY 4.0.
+- **How we got it:** `fetch_weather.py` sends one point on the river (12.525, 105.925) and the dates to the API, and gets back the flow for
+  each day since 1 June 2015, in m³/s. Kratie is upstream of all our districts, so they all use the same value.
+- **Good to know:** this is a river model estimate, not a station reading.
+
+#### Rivers on the province map
+
+- **Source:** Natural Earth 1:10m rivers and lake centrelines. Public domain.
+- **How we got it:** download https://naciscdn.org/naturalearth/10m/physical/ne_10m_rivers_lake_centerlines.zip, unzip it into
+  `raw/real/natural_earth/`, then run `scripts/real-data/rivers.py`. It keeps the lines near our districts and writes `src/data/rivers.json`.
+- **Good to know:** Natural Earth names the Bassac "Mekong"; the script renames it. The lines are drawn for orientation only and play no part in the forecast.
+
+#### Daily rainfall per district
+
+- **Source:** Open-Meteo Historical Weather API (weather reanalysis). CC BY 4.0.
+- **How we got it:** `fetch_weather.py` picks one point inside each district, sends the coordinates to the API, and gets back the rain for each
+  day in mm, June–December of each year since 2015, in Cambodian time.
+- **Good to know:** this is a weather model estimate, not a rain gauge, and one point cannot show differences inside a district.
+
+#### People and cropland exposed
+
+- **Source:** FAO EVE flood exposure, on HDX. CC BY.
+- **How we got it:** `fetch_exposure.py` asks HDX for the latest district file for Cambodia and downloads it (CSV). It has one row per district
+  for about every 10 days since August 2025. We match it by official district code.
+- **Good to know:** people in unusual flooding come straight from the file. The total people and cropland of a district are
+  worked out by us from FAO's "number affected" and "% affected".
+
+#### Families affected by floods, 2014–2019
+
+- **Source:** Commune Database, on Open Development Cambodia. CC BY-SA.
+- **How we got it:** `fetch_exposure.py` downloads six Excel files, one per year. They give the families affected per 1,000 families in each
+  commune. The first four digits of the commune code are the district, so we take the average of the communes in each district.
+
+#### District boundaries
+
+- **Source:** HDX COD-AB, Cambodia ADM2 (2018). See HDX for the licence.
+- **How we got it:** one map file downloaded from HDX. `build-districts.mjs` keeps our three provinces and simplifies the lines so the app's map
+  loads fast. The flood counts use the original, full-detail lines.
 
 There is no open data on loans or insurance per district, so money only appears when a partner loads its own list.
 
@@ -109,10 +154,30 @@ Results on seasons it was never trained on (full list in `model_test.json`):
 
 "New flood" = a district that had not been flooded for 7 days.
 
+### Watch: an earlier, less certain alert
+
+The main model mostly learns that floods continue, so it is late for new ones. A second model with the same inputs is trained only on
+districts that are not flooded. A district is **on watch** when it is not flooded, not already High, and this model gives at least a 22%
+chance that a flood starts within 7 days. Watch means "get ready"; High means "act now".
+
+In the app, Watch is a dashed outline on the map, a tag in the district list, a dashed line under the replay timeline and its own farmer
+message. It does not change the risk level or colour, so a district can be Low and on watch. Its advice is always to move seed and
+fertiliser: cheap and safe if the alert turns out false. The Partners page does not use Watch yet.
+
+| | 2015–2024 | 2025 | 2026 |
+| --- | --- | --- | --- |
+| New floods with High in the 10 days before | 24 of 150 | 5 of 35 | 13 of 21 |
+| New floods with Watch or High in the 10 days before | 89 of 150 | 25 of 35 | 20 of 21 |
+| False alerts, High only | 8 of 35 | 0 of 7 | 4 of 21 |
+| False alerts, Watch or High | 105 of 210 | 11 of 47 | 18 of 44 |
+
+An alert is false if no flood is seen during it or in the 10 days after. For 2015–2024 each season was predicted by models trained on the
+other nine. The 22% level was chosen on those years, so 2025 and 2026 are the fairer test. Full numbers: `watch` in `model_test.json`.
+
 ### Limits
 
 - The model is good at saying that flooding will continue and weaker at catching the start of it. In early October 2025
-  about a dozen districts flooded together with no High warning.
+  about a dozen districts flooded together with no High warning. Watch catches more, but about half of its alerts were false in 2015–2024.
 - The satellite passes every 6–12 days, so a flood may begin before it is first seen. A pass counts for up to 12 days.
 - Radar cannot tell harmful flooding from water let into rice fields, so some November–December "floods" may be farming.
 - No weather forecast is used yet.
@@ -134,6 +199,7 @@ python3 -m venv .venv && .venv/bin/pip install -r scripts/real-data/requirements
 .venv/bin/python scripts/real-data/fetch_exposure.py
 .venv/bin/python scripts/real-data/build.py
 .venv/bin/python scripts/real-data/flood_history.py
+.venv/bin/python scripts/real-data/flood_months.py
 ```
 
 Boundary source: HDX "Cambodia – Subnational Administrative Boundaries" (COD-AB).
@@ -155,7 +221,7 @@ node scripts/check-khmer.mjs
 ```
 src/
   routes/      Dashboard, Replay, AlertPreview, Partners
-  components/  Navbar, LanguageToggle, RiskMap, RiskScale, DistrictLedger, ReplayTimeline, ReplayChart,
+  components/  Navbar, LanguageToggle, RiskMap, RiskGauge, DistrictLedger, ReplayTimeline, ReplayChart,
                PhoneMock, ChatBubble, PortfolioCheck, FloodHistory, ExposureShare, ExposureTable, IssueSelect, ...
   data/        JSON / GeoJSON built by scripts/real-data, api.js, useData.js
   i18n/        en.json, km.json, I18nContext.jsx

@@ -3,7 +3,7 @@
 
 export const RISK_LEVELS = ['low', 'medium', 'high'];
 
-const FALLBACK = { low: '#ccd5c1', medium: '#eda73c', high: '#b3211b' };
+const FALLBACK = { low: '#b4ccb0', medium: '#f0a62f', high: '#c42e22' };
 let cache = null;
 
 /** Same thresholds as scripts/real-data/build.py */

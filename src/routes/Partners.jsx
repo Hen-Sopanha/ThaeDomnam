@@ -9,9 +9,9 @@ import { downloadCsv } from '../components/csv.js';
 import { formatDate } from '../components/risk.js';
 import { formatPeople } from '../components/format.js';
 import { useI18n } from '../i18n/I18nContext.jsx';
-import { useSelection } from '../state/SelectionContext.jsx';
-import { useData } from '../data/useData.js';
-import { getDistricts, getExposure, getFloodHistory, getForecasts } from '../data/api.js';
+import { useData, useForecast } from '../data/useData.js';
+import ForecastError from '../components/ForecastError.jsx';
+import { getDistricts, getExposure, getFloodHistory, getForecastIndex, underWaterOn } from '../data/api.js';
 
 function buildRows(data, forecast, pick) {
   const props = Object.fromEntries(data.districts.features.map((f) => [f.properties.district_id, f.properties]));
@@ -26,7 +26,7 @@ function buildRows(data, forecast, pick) {
     cropland_ha: e.cropland_ha,
     worst: e.families_affected_per_1000.worst,
     worst_year: e.families_affected_per_1000.worst_year,
-    under_water: e.under_water.find((u) => u.issue === forecast.generated_at).people,
+    under_water: underWaterOn(e, forecast.generated_at)?.people ?? null, // null before FAO's record begins
   }));
 }
 
@@ -56,15 +56,15 @@ function exportExposure(rows, period, t, generatedAt) {
 
 export default function Partners() {
   const { t, lang, pick } = useI18n();
-  const { issue } = useSelection();
-  const { data, error } = useData({ districts: getDistricts, forecasts: getForecasts, exposure: getExposure, history: getFloodHistory });
-  const forecast = data?.forecasts[issue];
+  const { data, error } = useData({ districts: getDistricts, forecastIndex: getForecastIndex, exposure: getExposure, history: getFloodHistory });
+  const { forecast, error: forecastError, retry: retryForecast } = useForecast(data?.forecastIndex);
 
-  const rows = useMemo(() => (data ? buildRows(data, forecast, pick) : []), [data, forecast, pick]);
+  const rows = useMemo(() => (data && forecast ? buildRows(data, forecast, pick) : []), [data, forecast, pick]);
   const districts = useMemo(() => data?.districts.features.map((f) => f.properties) ?? [], [data]);
 
   if (error) return <p className="page-message">{String(error)}</p>;
-  if (!data) return <p className="page-message">{t('common.loading')}</p>;
+  if (forecastError) return <ForecastError error={forecastError} onRetry={retryForecast} />;
+  if (!data || !forecast) return <p className="page-message">{t('common.loading')}</p>;
 
   const total = (list) => ({
     people: list.reduce((s, r) => s + r.people, 0),
@@ -75,8 +75,10 @@ export default function Partners() {
   const medium = total(rows.filter((r) => r.risk_level === 'medium'));
 
   // the same 10-day FAO period for every district
-  const { start, end } = data.exposure[0].under_water.find((u) => u.issue === forecast.generated_at);
-  const period = `${Number(start.slice(8))}–${formatDate(end, lang, { day: 'numeric', month: 'short' })}`;
+  const fao = underWaterOn(data.exposure[0], forecast.generated_at);
+  const period = fao
+    ? `${Number(fao.start.slice(8))}–${formatDate(fao.end, lang, { day: 'numeric', month: 'short' })}`
+    : t('partners.noFao', { date: formatDate(data.exposure[0].under_water[0].start, lang) });
 
   return (
     <section className="partners">
@@ -84,7 +86,7 @@ export default function Partners() {
         <PageHeader
           title={high.districts ? t('partners.headline', { people: formatPeople(high.people) }) : t('partners.headline_none')}
         >
-          <IssueSelect forecasts={data.forecasts} />
+          <IssueSelect index={data.forecastIndex} />
         </PageHeader>
         <div className="partners__method">
           <h2>{t('partners.method.title')}</h2>

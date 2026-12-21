@@ -9,5 +9,7 @@
   { "id": "no_flooding_seen", "source": "Sentinel-1 radar (Copernicus GFM)", "en": "Little or no floodwater in the district", "km": "ស្ទើរតែគ្មានទឹកជំនន់ក្នុងស្រុក", "_review": true },
   { "id": "river_levels_falling", "source": "GloFAS river model, Mekong at Kratie", "en": "Mekong flow upstream, falling over 7 days", "km": "លំហូរទន្លេមេគង្គខាងលើ ថយចុះក្នុង ៧ ថ្ងៃ", "_review": true },
   { "id": "little_rain", "source": "Open-Meteo rainfall record", "en": "Little rain in the last 7 days", "km": "មានភ្លៀងតិចក្នុងរយៈពេល ៧ ថ្ងៃចុងក្រោយ", "_review": true },
-  { "id": "rarely_floods", "source": "Sentinel-1 radar (Copernicus GFM)", "en": "Rarely flooded at this time of year, 2015–2024", "km": "កម្រលិចទឹកនៅពេលនេះនៃឆ្នាំ ២០១៥–២០២៤", "_review": true }
+  { "id": "rarely_floods", "source": "Sentinel-1 radar (Copernicus GFM)", "en": "Rarely flooded at this time of year, 2015–2024", "km": "កម្រលិចទឹកនៅពេលនេះនៃឆ្នាំ ២០១៥–២០២៤", "_review": true },
+  { "id": "some_floodwater", "source": "Sentinel-1 radar (Copernicus GFM)", "en": "Some floodwater already in the district", "km": "មានទឹកជំនន់ខ្លះនៅក្នុងស្រុករួចហើយ", "_review": true },
+  { "id": "floods_some_years", "source": "Sentinel-1 radar (Copernicus GFM)", "en": "How often it floods at this time of year, 2015–2024", "km": "ភាពញឹកញាប់នៃទឹកជំនន់នៅពេលនេះនៃឆ្នាំ ២០១៥–២០២៤", "_review": true }
 ]

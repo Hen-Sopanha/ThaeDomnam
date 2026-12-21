@@ -14,10 +14,10 @@ const ROLES = ['lender', 'insurer'];
 /**
  * A lender or insurer loads its own client list and sees how much of it is in districts at risk, and what to do first.
  * The file is read in the browser and kept in memory only.
- * Props: districts [GeoJSON properties], forecast (one entry of getForecasts())
+ * Props: districts [GeoJSON properties], forecast (getForecast(date))
  */
 export default function PortfolioCheck({ districts, forecast }) {
-  const { t, lang, pick } = useI18n();
+  const { t, lang, num, pick } = useI18n();
   const { portfolio, setPortfolio, role, setRole } = useSelection();
   const [problem, setProblem] = useState(null);
   const fileInput = useRef(null);
@@ -135,14 +135,14 @@ export default function PortfolioCheck({ districts, forecast }) {
             <div className="share__labels">
               {parts.map((p) => (
                 <div key={p.level} className={p.level} style={{ flexBasis: p.width }}>
-                  <b>{usd(p.amount)}</b>
+                  <b>{num(usd(p.amount))}</b>
                   {k(`share.${p.level}`)}
                   <br />
                   {detail(p)}
                 </div>
               ))}
               <div>
-                <b>{usd(total.amount)}</b>
+                <b>{num(usd(total.amount))}</b>
                 {k('share.total')}
                 <br />
                 {detail(total)}
@@ -181,9 +181,9 @@ export default function PortfolioCheck({ districts, forecast }) {
                     <td className="strong">{pick(props[r.district_id], 'name')}</td>
                     <td className="muted">{pick(props[r.district_id], 'province')}</td>
                     <td><RiskBadge level={r.risk_level} probability={r.probability} /></td>
-                    <td className="num">{formatPct(r.flooded_share)}</td>
-                    <td className="num">{formatInt(r.clients)}</td>
-                    <td className="num strong">{usd(r.amount)}</td>
+                    <td className="num">{num(formatPct(r.flooded_share))}</td>
+                    <td className="num">{num(formatInt(r.clients))}</td>
+                    <td className="num strong">{num(usd(r.amount))}</td>
                     <td className={r.situation === 'low' ? 'step muted' : 'step'}>{step(r)}</td>
                   </tr>
                 ))}

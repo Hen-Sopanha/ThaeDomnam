@@ -35,5 +35,55 @@
    "median_lead_days": 6,
    "warned_medium_or_high": 18
   }
- ]
+ ],
+ "watch": {
+  "watch_means": "district not flooded, at least 22% chance that a flood starts within 7 days",
+  "seasons": [
+   {
+    "season": "2015-2024",
+    "high_only": {
+     "new_floods": 150,
+     "alerted": 24,
+     "alerts": 35,
+     "false_alerts": 8
+    },
+    "watch_or_high": {
+     "new_floods": 150,
+     "alerted": 89,
+     "alerts": 210,
+     "false_alerts": 105
+    }
+   },
+   {
+    "season": "2025",
+    "high_only": {
+     "new_floods": 35,
+     "alerted": 5,
+     "alerts": 7,
+     "false_alerts": 0
+    },
+    "watch_or_high": {
+     "new_floods": 35,
+     "alerted": 25,
+     "alerts": 47,
+     "false_alerts": 11
+    }
+   },
+   {
+    "season": "2026",
+    "high_only": {
+     "new_floods": 21,
+     "alerted": 13,
+     "alerts": 21,
+     "false_alerts": 4
+    },
+    "watch_or_high": {
+     "new_floods": 21,
+     "alerted": 20,
+     "alerts": 44,
+     "false_alerts": 18
+    }
+   }
+  ]
+ }
 }

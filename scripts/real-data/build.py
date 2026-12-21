@@ -1,12 +1,13 @@
 """Train the flood-risk model, test it on seasons it has never seen, and write the app's data files.
 
-Reads raw/real/ (see the fetch_*.py scripts). Writes src/data/risk_forecast.json, replay.json, exposure.json
-and model_test.json.
+Reads raw/real/ (see the fetch_*.py scripts). Writes src/data/forecasts/ (one file per day of each test
+season, with index.json listing them), replay.json, exposure.json and model_test.json.
 
 Rules that keep the test honest
 - "Flooded" = Sentinel-1 saw floodwater on at least 10% of the district (water that is not normally there).
 - The forecast for a day uses only data dated that day or earlier. No weather forecast is used.
 - Training: July-December 2015-2024. 2025 and 2026 are only used for testing and display.
+- The Watch model is also tested on 2015-2024, each season predicted by a model trained on the other nine.
 """
 import collections
 import csv
@@ -28,6 +29,8 @@ warnings.filterwarnings('ignore', category=FutureWarning)  # scikit-learn 1.10 r
 
 FLOODED = 0.10  # share of the district under floodwater
 MEDIUM, HIGH = 0.35, 0.65  # same thresholds as the app's risk scale
+WATCH = 0.22  # chosen on 2015-2024 only: about 0.3 false alerts per district and season
+NOTICE = 10  # days: an alert counts for a flood first seen up to this many days later
 MAX_AGE = 12  # days a satellite pass stays valid (Sentinel-1 repeat cycle)
 WEEK, LEADS = 7, range(1, 11)
 TRAIN = range(2015, 2025)
@@ -129,23 +132,41 @@ def flooded_on_day(obs, k):
     return t
 
 
-def samples(years, target):
+def dry(y):
+    """[day, district]: True unless the latest valid pass shows the district flooded"""
+    return np.nan_to_num(ALL[y][2]) < FLOODED
+
+
+def samples(years, target, only_dry=False):
     xs, ts = [], []
     for y in years:
         _, obs, seen, x, _ = ALL[y]
         t = target(obs)
         m = ~np.isnan(t) & ~np.isnan(seen)
+        if only_dry:
+            m &= dry(y)
         xs.append(x[m])
         ts.append(t[m])
     return np.concatenate(xs), np.concatenate(ts)
 
 
-def fit(target):
-    return make_pipeline(StandardScaler(), LogisticRegression(C=0.3, max_iter=2000)).fit(*samples(TRAIN, target))
+def fit(target, years=TRAIN, only_dry=False):
+    model = make_pipeline(StandardScaler(), LogisticRegression(C=0.3, max_iter=2000))
+    return model.fit(*samples(years, target, only_dry))
 
 
 week_model = fit(flooded_within_week)
 day_models = [fit(lambda obs, k=k: flooded_on_day(obs, k)) for k in LEADS]
+
+
+def chance(model, y):
+    x = ALL[y][3]
+    return model.predict_proba(x.reshape(-1, x.shape[-1]))[:, 1].reshape(x.shape[:2]).clip(0, 0.99)
+
+
+# Watch: the chance that a flood STARTS within 7 days. Trained only on districts that are not flooded, because the main
+# model mostly learns that floods continue and so reacts late to new ones.
+watch_model = fit(flooded_within_week, only_dry=True)
 
 
 def predict(y):
@@ -159,6 +180,15 @@ def predict(y):
 
 
 PRED = {y: predict(y) for y in (2025, 2026) if y in ALL}
+WATCH_CHANCE = {y: chance(watch_model, y) for y in PRED}
+
+
+def on_watch(watch_chance, week, y):
+    """Early alert: not flooded, not already High, and a new flood is likely enough to get ready for"""
+    return dry(y) & (np.round(watch_chance, 2) >= WATCH) & (np.round(week, 2) < HIGH)
+
+
+ON_WATCH = {y: on_watch(WATCH_CHANCE[y], PRED[y][0], y) for y in PRED}
 level = lambda p: 'high' if round(p, 2) >= HIGH else 'medium' if round(p, 2) >= MEDIUM else 'low'
 
 
@@ -199,8 +229,47 @@ def test(y):
     }
 
 
+def alert_score(alerts, part=None):
+    """alerts: {year: [day, district] bool}. New floods with an alert in the NOTICE days before, and false alerts.
+
+    One alert = days in a row (gaps of up to 3 days allowed) while the district is dry. It is false if no flood is seen
+    during it or in the NOTICE days after. Alerts starting in the last NOTICE days of the data cannot be judged: left out.
+    part: optional (first, last) date, to count only floods and alerts that start in that part of the season.
+    """
+    floods = caught = count = false = 0
+    for y, on in alerts.items():
+        wet = ~dry(y)
+        counts = [not part or part[0] <= d <= part[1] for d in ALL[y][0]]
+        for j in range(N):
+            for i in range(WEEK, len(wet)):
+                if counts[i] and wet[i, j] and not wet[i - WEEK:i, j].any():
+                    floods += 1
+                    caught += on[max(0, i - NOTICE):i, j].any()
+            days = np.flatnonzero(on[:, j] & ~wet[:, j])
+            for run in np.split(days, np.flatnonzero(np.diff(days) > 4) + 1):
+                if len(run) and counts[run[0]] and run[0] < len(wet) - NOTICE:
+                    count += 1
+                    false += not wet[run[0]:run[-1] + NOTICE + 1, j].any()
+    return {'new_floods': floods, 'alerted': int(caught), 'alerts': count, 'false_alerts': int(false)}
+
+
+def watch_report():
+    """High alone against Watch or High"""
+    chances = {y: (PRED[y][0], WATCH_CHANCE[y]) for y in PRED}
+    for y in TRAIN:  # each training season, predicted by models that never saw it
+        others = [z for z in TRAIN if z != y]
+        chances[y] = (chance(fit(flooded_within_week, others), y), chance(fit(flooded_within_week, others, True), y))
+    high = {y: np.round(week, 2) >= HIGH for y, (week, _) in chances.items()}
+    either = {y: high[y] | on_watch(watch, week, y) for y, (week, watch) in chances.items()}
+    groups = {f'{TRAIN[0]}-{TRAIN[-1]}': list(TRAIN), **{str(y): [y] for y in PRED}}
+    return {'watch_means': f'district not flooded, at least {WATCH:.0%} chance that a flood starts within 7 days',
+            'seasons': [{'season': k, 'high_only': alert_score({y: high[y] for y in ys}),
+                         'watch_or_high': alert_score({y: either[y] for y in ys})} for k, ys in groups.items()]}
+
+
 report = {'trained_on': f'{TRAIN[0]}-{TRAIN[-1]}', 'flooded_means': 'at least 10% of the district under floodwater (Sentinel-1)',
-          'high_means': 'at least 65% chance of flooding within 7 days', 'tests': [test(y) for y in PRED]}
+          'high_means': 'at least 65% chance of flooding within 7 days', 'tests': [test(y) for y in PRED],
+          'watch': watch_report()}
 
 # ---------- why, and what to do ----------
 norms = collections.defaultdict(list)
@@ -211,8 +280,8 @@ for y in TRAIN:
 unusual = {k: np.percentile(v, 80) for k, v in norms.items()}
 
 
-def drivers(y, i, j, lvl):
-    """Up to three facts behind the forecast, each with its measured value. Flood-risk facts first for Medium and High."""
+def drivers(y, i, j, lvl, watch):
+    """Up to three facts behind the forecast, each with its measured value. Flood-risk facts first for Medium, High and Watch."""
     v, b = ALL[y][4][i, j], half_month(ALL[y][0][i])
     pct = lambda f: f'{round(f * 100)}%'
     up, down = [], []
@@ -238,13 +307,17 @@ def drivers(y, i, j, lvl):
         down.append(('little_rain', f"{v['r7']:.0f} mm"))
     if v['usual'] < 0.05:
         down.append(('rarely_floods', pct(v['usual'])))
-    ordered = down + up if lvl == 'low' else up + down
+    if not up and (watch or not down):  # nothing stands out: say what is true, so every alert has a reason
+        up.append(('some_floodwater', pct(v['last'])) if v['last'] >= 0.04 else ('floods_some_years', pct(v['usual'])))
+    ordered = down + up if lvl == 'low' and not watch else up + down
     assert ordered, f'no reason found for {IDS[j]}'  # the app always shows at least one
     return [{'id': k, 'value': x} for k, x in ordered[:3]]
 
 
-def action(lvl, month, flooded_now):
+def action(lvl, month, flooded_now, watch):
     """Fixed rules that pick from actions.json"""
+    if watch:
+        return 'move_inputs'  # cheap and safe: about half of the Watch alerts are false
     if lvl == 'low':
         return 'monitor'
     if month in (7, 8):
@@ -260,11 +333,13 @@ def issue(d):
     week, daily = PRED[y]
     rows = []
     for j, district in enumerate(IDS):
-        lvl = level(week[i, j])
+        lvl, watch = level(week[i, j]), bool(ON_WATCH[y][i, j])
         seen = float(np.nan_to_num(ALL[y][2][i, j]))
         rows.append({
             'district_id': district, 'risk_level': lvl, 'probability': round(float(week[i, j]), 2),
-            'flooded_share': round(seen, 3), 'drivers': drivers(y, i, j, lvl), 'action_id': action(lvl, d.month, seen >= FLOODED),
+            'watch': watch,
+            'flooded_share': round(seen, 3), 'drivers': drivers(y, i, j, lvl, watch),
+            'action_id': action(lvl, d.month, seen >= FLOODED, watch),
             'forecast': [{'date': (d + day(k)).isoformat(), 'risk_level': level(daily[k - 1, i, j]),
                           'probability': round(float(daily[k - 1, i, j]), 2)} for k in LEADS],
         })
@@ -278,13 +353,16 @@ def peak_day(y):
 
 
 # ---------- exposure ----------
-def exposure(issue_dates):
+def exposure(first, last):
     num = lambda r, k: float(r[k] or 0)
 
-    def current(rows, d):
-        """FAO's latest 10-day period that had started by the issue date: people in exceptional (not seasonal) flooding"""
-        r = max((r for r in rows if r['dekad_start'] <= d), key=lambda r: r['dekad_start'])
-        return {'issue': d, 'start': r['dekad_start'], 'end': r['dekad_end'], 'people': round(num(r, 'flooded_pop_n_exceptional'))}
+    def periods(rows):
+        """FAO's 10-day periods that any issue date from `first` to `last` can fall in: people in exceptional
+        (not seasonal) flooding. The app shows the latest period that had started by the issue date."""
+        rows = sorted(rows, key=lambda r: r['dekad_start'])
+        begun = [r['dekad_start'] for r in rows if r['dekad_start'] <= first]
+        return [{'start': r['dekad_start'], 'end': r['dekad_end'], 'people': round(num(r, 'flooded_pop_n_exceptional'))}
+                for r in rows if r['dekad_start'] >= max(begun, default='') and r['dekad_start'] <= last]
 
     eve = collections.defaultdict(list)
     for r in csv.DictReader((RAW / 'fao_eve_khm_adm2.csv').open(encoding='utf-8-sig')):
@@ -314,35 +392,65 @@ def exposure(issue_dates):
             'cropland_ha': round(whole(rows, 'flooded_cropland_sqkm_total', 'flooded_cropland_perc_total') * 100, -1),
             'families_affected_per_1000': {'mean_2014_2019': round(statistics.mean(v for v, _ in families[d]), 1),
                                            'worst': round(worst, 1), 'worst_year': year if worst else None},
-            'under_water': [current(rows, d) for d in issue_dates],
+            'under_water': periods(rows),
         })
     return out
 
 
 # ---------- write ----------
-def write(name, value, compact=False):
+def write(name, value, compact=False, quiet=False):
     text = json.dumps(value, ensure_ascii=False, **({'separators': (',', ':')} if compact else {'indent': 1}))
     (DATA / name).write_text(text + '\n')
-    print(f'{name}: {len(text) // 1024} kB')
+    if not quiet:
+        print(f'{name}: {len(text) // 1024} kB')
+    return len(text)
+
+
+def forecasts():
+    """Every day of each test season, one file each so the app loads only the day it shows.
+    index.json: { latest, seasons: [{ year, from, to, peak, high: [districts at High, one per day from `from`] }] }"""
+    folder = DATA / 'forecasts'
+    folder.mkdir(exist_ok=True)
+    for old in folder.glob('*.json'):
+        old.unlink()
+    seasons, size, shown = [], 0, []
+    for y in sorted(PRED, reverse=True):
+        dates = ALL[y][0]
+        high = []
+        for d in dates:
+            s = issue(d)
+            size += write(f'forecasts/{d.isoformat()}.json', s, compact=True, quiet=True)
+            high.append(sum(r['risk_level'] == 'high' for r in s['districts']))
+            if d in (LAST, peak_day(y)):
+                shown.append(s)
+        seasons.append({'year': y, 'from': dates[0].isoformat(), 'to': dates[-1].isoformat(),
+                        'peak': peak_day(y).isoformat(), 'high': high})
+    write('forecasts/index.json', {'latest': LAST.isoformat(), 'seasons': seasons}, compact=True)
+    print(f'forecasts/: {sum(len(s["high"]) for s in seasons)} days, {size // 1024} kB in all')
+    return seasons, shown
 
 
 def replay(y):
     dates, _, seen, _, _ = ALL[y]
     a, b = dt.date(y, *REPLAY[0]), dt.date(y, *REPLAY[1])
     days = [i for i, d in enumerate(dates) if a <= d <= b]
-    return {'year': y, 'start': a.isoformat(), 'score': score(lead_times(y, a, b)), 'districts': [
+    alerts = alert_score({y: ON_WATCH[y] | (np.round(PRED[y][0], 2) >= HIGH)}, (a, b))
+    totals = {**score(lead_times(y, a, b)), 'warned_watch_or_high': alerts['alerted'],
+              'alerts': alerts['alerts'], 'false_alerts': alerts['false_alerts']}
+    return {'year': y, 'start': a.isoformat(), 'score': totals, 'districts': [
         {'district_id': IDS[j], 'probability': [round(float(PRED[y][0][i, j]), 2) for i in days],
+         'watch': [int(ON_WATCH[y][i, j]) for i in days],
          'flooded': [int(np.nan_to_num(seen[i, j]) >= FLOODED) for i in days]} for j in range(N)]}
 
 
 if __name__ == '__main__':
-    issues = [issue(LAST), issue(peak_day(LAST.year))]
-    write('risk_forecast.json', {'issues': issues}, compact=True)
+    seasons, issues = forecasts()
     write('replay.json', {'seasons': [replay(y) for y in sorted(PRED, reverse=True)]}, compact=True)
-    write('exposure.json', exposure([i['generated_at'] for i in issues]), compact=True)
+    write('exposure.json', exposure(seasons[-1]['from'], LAST.isoformat()), compact=True)
     write('model_test.json', report)
     print(json.dumps(report, indent=1))
     for y in PRED:
         print(y, 'replay window', score(lead_times(y, dt.date(y, *REPLAY[0]), dt.date(y, *REPLAY[1]))))
     for s in issues:
-        print(s['generated_at'], dict(collections.Counter(d['risk_level'] for d in s['districts'])))
+        print(s['generated_at'], dict(collections.Counter(d['risk_level'] for d in s['districts'])),
+              'on watch:', sum(d['watch'] for d in s['districts']))
