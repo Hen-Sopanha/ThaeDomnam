@@ -46,6 +46,8 @@ FACTS
   chemicals, medicines, specific products, loans or insurance products.
 - If the crop is "other" or the growth stage is unknown, say you can't give crop-specific advice and give
   general preparation advice instead.
+- A forecast is a chance, not a certainty: never promise that a flood will or will not happen. The model uses
+  satellite flood maps, Mekong river flow and recent rain; it does not use a weather forecast.
 - If you are not sure, say so honestly and suggest asking the local agriculture office.
 
 STYLE
@@ -81,13 +83,19 @@ def farmer_context(sub: Subscriber, risk: DistrictRisk | None, today: date,
         level = risk.risk_level
         lines += [
             f"District: {d.name_en} ({d.name_km}), {d.province_en} province",
-            f"Flood risk today: {LEVEL_EN[level]} ({round(risk.probability * 100)}%) "
-            f"[Low < 35% <= Medium < 65% <= High]",
-            "Reasons: " + "; ".join(drivers[x]["en"] for x in risk.drivers if x in drivers),
+            f"Forecast issued: {en_date(risk.issued_on, year=True)}",
+            f"Flood risk: {LEVEL_EN[level]}; {round(risk.probability * 100)}% chance the district is flooded "
+            f"(at least 10% of it under water) within the next 7 days [Low < 35% <= Medium < 65% <= High]",
+            "Flood watch: " + ("YES - not flooded yet, but a new flood may start within 7 days; suggest only "
+                               "cheap, safe steps" if risk.watch else "no"),
+            "Share of the district under floodwater on the latest satellite image: "
+            + (f"{round(risk.flooded_share * 100)}%" if risk.flooded_share is not None else "unknown"),
+            "Reasons: " + "; ".join(drivers[x.id]["en"] + (f" ({x.value})" if x.value else "")
+                                    for x in risk.drivers if x.id in drivers),
             "Next days: " + ", ".join(
                 f"{en_date(x.date)} {LEVEL_EN[x.risk_level]} {round(x.probability * 100)}%" for x in risk.days),
         ]
-    recommended = choose_actions(level or "low", sub.crop, stage)
+    recommended = choose_actions(level or "low", sub.crop, stage, watch=bool(risk and risk.watch))
     lines.append("Recommended actions right now: " + "; ".join(actions[a]["en"] for a in recommended))
     allowed = "\n".join(f"- {a['en']} (Khmer: {a['km']})" for a in actions.values())
     return (f"FARMER CONTEXT\n" + "\n".join(lines) +

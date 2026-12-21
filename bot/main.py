@@ -54,12 +54,8 @@ class Deps:
         self.districts = load_districts()
         self.actions = load_actions()
         self.drivers = load_drivers()
-        self.forecasts = Forecasts(config.forecast_file, self.districts)
+        self.forecasts = Forecasts(config.forecast_dir, self.districts)
         self.chat = GeminiChat(config.gemini_api_key, config.gemini_model)
-
-    @property
-    def show_demo(self) -> bool:
-        return self.forecasts.is_mock if self.config.demo_label is None else self.config.demo_label
 
     def today(self) -> date:
         return self.storage.demo_date() or datetime.now(CAMBODIA_TZ).date()
@@ -107,7 +103,7 @@ async def send_forecast_or_alert(update: Update, context: ContextTypes.DEFAULT_T
     """After subscribing: send an alert right away if the district is High, otherwise the forecast."""
     d = deps(context)
     today = d.today()
-    alerts = plan_alerts(d.storage, d.forecasts, today, d.actions, d.drivers, d.show_demo, only=[sub])
+    alerts = plan_alerts(d.storage, d.forecasts, today, d.actions, d.drivers, only=[sub])
     if alerts:
         await reply(update, alerts[0].text, reply_markup=main_keyboard())
     else:
@@ -122,8 +118,8 @@ async def send_forecast(update: Update, context: ContextTypes.DEFAULT_TYPE, sub:
         await reply(update, M.no_forecast(today), reply_markup=main_keyboard())
         return
     stage, _ = growth_stage(sub.crop, sub.planting_date, today)
-    action_ids = choose_actions(risk.risk_level, sub.crop, stage)
-    await reply(update, M.forecast_message(risk, today, action_ids, d.actions, d.drivers, d.show_demo),
+    action_ids = choose_actions(risk.risk_level, sub.crop, stage, watch=risk.watch)
+    await reply(update, M.forecast_message(risk, today, action_ids, d.actions, d.drivers),
                 reply_markup=main_keyboard())
 
 
@@ -298,7 +294,7 @@ async def harvest_btn(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     risk = d.forecasts.risk(sub.district_id, today)
     stage, days = growth_stage(sub.crop, sub.planting_date, today)
     case = harvest_case(risk.risk_level if risk else "low", sub.crop, stage)
-    text = M.harvest_answer(case, risk, sub.crop, days, d.actions) + M.demo_footer(d.show_demo and risk is not None)
+    text = M.harvest_answer(case, risk, sub.crop, days, d.actions)
     await reply(update, text, reply_markup=main_keyboard())
 
 
@@ -384,12 +380,13 @@ async def setdate_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
             return
         d.storage.set_setting("demo_date", new_date.isoformat())
     today = d.today()
-    planned = plan_alerts(d.storage, d.forecasts, today, d.actions, d.drivers, d.show_demo)
+    planned = plan_alerts(d.storage, d.forecasts, today, d.actions, d.drivers)
     sent = await send_planned(context, planned)
     has_forecast = d.forecasts.issue_for(today) is not None
     await reply(update, f"🗓 Bot date: <b>{M.en_date(today, year=True)}</b>"
                         f"{'' if d.storage.demo_date() else ' (real date)'}.\n"
-                        f"Forecast available: {'yes' if has_forecast else 'NO'}. Alerts sent: {sent}.")
+                        f"Forecast available: {'yes' if has_forecast else 'NO'}. Alerts sent: {sent}"
+                        f" (Watch {sum(p.kind == 'watch' for p in planned)}, High {sum(p.kind == 'high' for p in planned)}).")
 
 
 async def date_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -405,7 +402,7 @@ async def sendalerts_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
     if not is_admin(update, context):
         return
     d = deps(context)
-    planned = plan_alerts(d.storage, d.forecasts, d.today(), d.actions, d.drivers, d.show_demo, force=True)
+    planned = plan_alerts(d.storage, d.forecasts, d.today(), d.actions, d.drivers, force=True)
     sent = await send_planned(context, planned)
     await reply(update, f"Alerts sent: {sent}.")
 
@@ -416,9 +413,10 @@ async def stats_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     d = deps(context)
     subs = d.storage.subscribers()
     today = d.today()
-    high = [s for s in subs if (r := d.forecasts.risk(s.district_id, today)) and r.risk_level == "high"]
-    await reply(update, f"Subscribers: {len(subs)}. In High-risk districts today: {len(high)}.\n"
-                        f"Forecast source: {d.forecasts.source}. AI chat: {'on' if d.chat.enabled else 'off (no key)'}.")
+    states = [r.alert_state if (r := d.forecasts.risk(s.district_id, today)) else None for s in subs]
+    await reply(update, f"Subscribers: {len(subs)}. Today: {states.count('high')} in High, "
+                        f"{states.count('watch')} on Watch.\n"
+                        f"Forecasts: {M.en_date(d.forecasts.first, False, True)} – {M.en_date(d.forecasts.latest, False, True)}. AI chat: {'on' if d.chat.enabled else 'off (no key)'}.")
 
 
 async def on_error(update: object, context: ContextTypes.DEFAULT_TYPE) -> None:

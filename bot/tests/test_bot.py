@@ -28,8 +28,9 @@ from storage import Storage, Subscriber  # noqa: E402
 DISTRICTS = load_districts()
 ACTIONS = load_actions()
 DRIVERS = load_drivers()
-FORECASTS = Forecasts(BOT_DIR / "data" / "forecasts.json", DISTRICTS)
+FORECASTS = Forecasts(BOT_DIR.parent / "src" / "data" / "forecasts", DISTRICTS)
 PEAM_RO = "KH1407"
+LVEA_AEM = "KH0806"  # 2026: Low until 11 Aug, Watch 12-17 Aug, High from 18 Aug
 
 
 class TagChecker(HTMLParser):
@@ -56,32 +57,32 @@ def assert_valid_html(text: str) -> None:
 
 
 class ForecastTests(unittest.TestCase):
-    def test_flood_season(self):
-        risk = FORECASTS.risk(PEAM_RO, date(2025, 9, 15))
-        self.assertEqual(risk.risk_level, "high")
-        self.assertTrue(all(d.date > date(2025, 9, 15) for d in risk.days))
-        self.assertEqual(len(risk.days), 10)
+    def test_lvea_aem_2026_story(self):
+        self.assertIsNone(FORECASTS.risk(LVEA_AEM, date(2026, 8, 11)).alert_state)
+        watch = FORECASTS.risk(LVEA_AEM, date(2026, 8, 12))
+        self.assertEqual(watch.alert_state, "watch")
+        high = FORECASTS.risk(LVEA_AEM, date(2026, 8, 18))
+        self.assertEqual(high.alert_state, "high")
+        self.assertEqual(len(high.days), 10)
+        self.assertTrue(all(d.date > date(2026, 8, 18) for d in high.days))
+        self.assertTrue(any(d.value for d in high.drivers))
 
-    def test_before_high(self):
-        self.assertNotEqual(FORECASTS.risk(PEAM_RO, date(2025, 9, 13)).risk_level, "high")
-
-    def test_dry_season_low_everywhere(self):
+    def test_calm_december_2026(self):
         for district_id in DISTRICTS:
-            self.assertEqual(FORECASTS.risk(district_id, date(2026, 2, 10)).risk_level, "low")
+            risk = FORECASTS.risk(district_id, date(2026, 12, 10))
+            self.assertEqual(risk.risk_level, "low")
+            self.assertIsNone(risk.alert_state)
 
-    def test_gap_has_no_forecast(self):
-        self.assertIsNone(FORECASTS.risk(PEAM_RO, date(2025, 12, 1)))
-
-    def test_website_current_forecast_included(self):
-        self.assertEqual(FORECASTS.risk(PEAM_RO, date(2026, 11, 23)).risk_level, "high")
+    def test_off_season_has_no_forecast(self):
+        self.assertIsNone(FORECASTS.risk(PEAM_RO, date(2026, 3, 1)))
+        self.assertIn("July to December", M.no_forecast(date(2026, 3, 1)))
 
     def test_every_district_and_driver_known(self):
-        raw = json.loads((BOT_DIR / "data" / "forecasts.json").read_text(encoding="utf-8"))
-        for issue in raw["issues"]:
-            for row in issue["districts"]:
-                self.assertIn(row["district_id"], DISTRICTS)
+        for issued_on, rows in FORECASTS._issues:
+            for district_id, row in rows.items():
+                self.assertIn(district_id, DISTRICTS)
                 for drv in row["drivers"]:
-                    self.assertIn(drv, DRIVERS)
+                    self.assertIn(drv["id"], DRIVERS)
 
 
 class MatchingTests(unittest.TestCase):
@@ -130,6 +131,10 @@ class AdviceTests(unittest.TestCase):
                     self.assertTrue(1 <= len(ids) <= 2)
                     self.assertTrue(all(a in ACTIONS for a in ids))
 
+    def test_watch_only_cheap_steps(self):
+        self.assertEqual(choose_actions("medium", "wet_rice", MATURE, watch=True), ["move_inputs"])
+        self.assertEqual(choose_actions("high", "wet_rice", MATURE, watch=True)[0], "harvest_early")
+
     def test_high_mature_harvests(self):
         self.assertEqual(choose_actions("high", "wet_rice", MATURE)[0], "harvest_early")
         self.assertEqual(choose_actions("high", "wet_rice", NOT_PLANTED)[0], "delay_transplant")
@@ -137,15 +142,19 @@ class AdviceTests(unittest.TestCase):
 
 class MessageTests(unittest.TestCase):
     def test_all_forecasts_and_alerts_render(self):
-        for today in (date(2025, 9, 1), date(2025, 9, 16), date(2025, 10, 15), date(2026, 2, 10), date(2026, 11, 23)):
+        for today in (date(2025, 9, 1), date(2025, 10, 9), date(2026, 8, 12), date(2026, 8, 18),
+                      date(2026, 9, 4), date(2026, 12, 10)):
             for district_id in DISTRICTS:
                 risk = FORECASTS.risk(district_id, today)
-                actions = choose_actions(risk.risk_level, "wet_rice", MATURE)
-                assert_valid_html(M.forecast_message(risk, today, actions, ACTIONS, DRIVERS, True))
-                assert_valid_html(M.alert_message(risk, today, actions, ACTIONS, DRIVERS, True))
+                actions = choose_actions(risk.risk_level, "wet_rice", MATURE, watch=risk.watch)
+                text = M.forecast_message(risk, today, actions, ACTIONS, DRIVERS)
+                assert_valid_html(text)
+                self.assertIn("chance of flooding in the next 7 days", text)
+                if risk.alert_state:
+                    assert_valid_html(M.alert_message(risk, today, actions, ACTIONS, DRIVERS))
 
     def test_harvest_answers(self):
-        risk = FORECASTS.risk(PEAM_RO, date(2025, 9, 15))
+        risk = FORECASTS.risk(LVEA_AEM, date(2026, 8, 18))
         for case in ("other_crop", "unknown_stage", "not_planted_high", "not_planted", "mature_high",
                      "mature_low", "immature_high", "immature_low"):
             assert_valid_html(M.harvest_answer(case, risk, "wet_rice", 100, ACTIONS))
@@ -163,32 +172,44 @@ class MessageTests(unittest.TestCase):
     def test_khmer_formatting(self):
         self.assertEqual(M.km_num(83), "៨៣")
         self.assertEqual(M.km_date(date(2025, 9, 17)), "ពុធ ១៧ កញ្ញា")
+        self.assertEqual(M.km_num("50,233 m³/s"), "៥០,២៣៣ m³/s")
 
 
 class AlertTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.storage = Storage(Path(self.tmp.name) / "t.db")
-        self.storage.save(Subscriber(1, PEAM_RO, "wet_rice", None, date(2025, 5, 20), True))
-        self.storage.save(Subscriber(2, "KH0301", "wet_rice", None, None, True))  # Batheay: stays low
-        self.storage.save(Subscriber(3, PEAM_RO, "wet_rice", None, None, False))  # unsubscribed
+        self.storage.save(Subscriber(1, LVEA_AEM, "wet_rice", None, date(2026, 4, 20), True))
+        self.storage.save(Subscriber(2, "KH0302", "wet_rice", None, None, True))  # Chamkar Leu: stays low
+        self.storage.save(Subscriber(3, LVEA_AEM, "wet_rice", None, None, False))  # unsubscribed
 
     def tearDown(self):
         self.storage.conn.close()
         self.tmp.cleanup()
 
     def plan(self, day, force=False):
-        return plan_alerts(self.storage, FORECASTS, day, ACTIONS, DRIVERS, True, force=force)
+        return plan_alerts(self.storage, FORECASTS, day, ACTIONS, DRIVERS, force=force)
 
-    def test_alert_once_per_high_period(self):
-        self.assertEqual(self.plan(date(2025, 9, 13)), [])
-        first = self.plan(date(2025, 9, 15))
-        self.assertEqual([a.subscriber.chat_id for a in first], [1])
-        self.assertIn("ប្រមូលផល", first[0].text)  # mature rice -> harvest early
-        self.assertEqual(self.plan(date(2025, 9, 16)), [])          # still High: no repeat
-        self.assertEqual(len(self.plan(date(2025, 9, 16), force=True)), 1)
-        self.assertEqual(self.plan(date(2026, 2, 10)), [])          # dry season resets state
-        self.assertEqual(len(self.plan(date(2025, 9, 15))), 1)      # High again -> alert again
+    def kinds(self, day, force=False):
+        return [(a.subscriber.chat_id, a.kind) for a in self.plan(day, force)]
+
+    def test_watch_then_high_once_each(self):
+        self.assertEqual(self.kinds(date(2026, 8, 11)), [])
+        watch = self.plan(date(2026, 8, 12))
+        self.assertEqual([(a.subscriber.chat_id, a.kind) for a in watch], [(1, "watch")])
+        self.assertIn("FLOOD WATCH", watch[0].text)
+        self.assertIn("not certain", watch[0].text)
+        self.assertNotIn("Harvest early", watch[0].text)                 # Watch: cheap, safe steps only
+        self.assertEqual(self.kinds(date(2026, 8, 13)), [])                # still Watch: no repeat
+        high = self.plan(date(2026, 8, 18))
+        self.assertEqual([(a.subscriber.chat_id, a.kind) for a in high], [(1, "high")])
+        self.assertIn("FLOOD WARNING", high[0].text)
+        self.assertIn("Harvest early", high[0].text)                      # rice planted 20 Apr is mature
+        self.assertIn("chance of flooding in the next 7 days", high[0].text)
+        self.assertEqual(self.kinds(date(2026, 8, 19)), [])                # still High: no repeat
+        self.assertEqual(self.kinds(date(2026, 8, 19), force=True), [(1, "high")])
+        self.assertEqual(self.kinds(date(2026, 12, 10)), [])               # calm: state resets, no message
+        self.assertEqual(self.kinds(date(2026, 8, 12)), [(1, "watch")])    # rises again -> alert again
 
 
 # ---------- end-to-end conversation with Telegram faked out ----------
@@ -237,8 +258,8 @@ class ConversationTests(unittest.TestCase):
 
         self.bot_main = bot_main
         self.tmp = tempfile.TemporaryDirectory()
-        config = Config("123:TEST", "", "gemini-test", {42}, BOT_DIR / "data" / "forecasts.json",
-                        Path(self.tmp.name) / "t.db", None)
+        config = Config("123:TEST", "", "gemini-test", {42}, BOT_DIR.parent / "src" / "data" / "forecasts",
+                        Path(self.tmp.name) / "t.db")
         self.fake = FakeTelegram()
         from telegram.ext import ApplicationBuilder
 
@@ -292,35 +313,47 @@ class ConversationTests(unittest.TestCase):
 
     def test_full_flow_flood_and_dry_season(self):
         self.run_steps([
-            ("text", "/setdate 2025-09-16", 42),       # admin sets flood season (not subscribed yet)
+            ("text", "/setdate 2026-08-11", 42),       # admin: calm day before the Watch
             ("text", "/start"),
             ("text", "Kandal"),                         # province -> suggestions
-            ("button", "d:KH0804"),                     # Kaoh Thum
+            ("button", "d:KH0806"),                     # Lvea Aem
             ("button", "c:wet_rice"),
             ("text", "abc"),                            # bad date
-            ("text", "២០/០៥/២០២៥"),                     # Khmer digits
+            ("text", "២០/០៤/២០២៦"),                     # Khmer digits
         ])
         texts = self.texts()
         self.assertTrue(any("Did you mean" in t for t in texts))
         self.assertTrue(any("didn't understand that date" in t for t in texts))
-        self.assertTrue(any("FLOOD WARNING: Kaoh Thum" in t for t in texts), texts[-1])
+        self.assertIn("Flood risk: Lvea Aem", texts[-1])
         for t in texts:
             assert_valid_html(t)
 
         n = len(self.texts())
         self.run_steps([
+            ("text", "/setdate 2026-08-12", 42),       # Watch alert arrives by itself
+            ("text", "/setdate 2026-08-18", 42),       # High alert arrives by itself
             ("text", M.BTN_HARVEST),
             ("text", M.BTN_PREPARE),
             ("text", "What should I do with my fertiliser?"),  # no Gemini key -> polite fallback
-            ("text", "/setdate 2026-02-10", 42),              # dry season
+            ("text", "/setdate 2026-12-10", 42),              # calm season
+            ("text", M.BTN_FORECAST),
+            ("text", "/setdate 2026-03-01", 42),              # off season
             ("text", M.BTN_FORECAST),
         ])
         later = self.texts()[n:]
-        self.assertIn("Yes", later[0])
-        self.assertIn("How to prepare", later[1])
-        self.assertIn("can't answer", later[2])
-        self.assertIn("Alerts sent: 0", later[3])
-        self.assertIn("Low", later[4])
+        self.assertIn("FLOOD WATCH: Lvea Aem", later[0])
+        self.assertIn("Alerts sent: 1 (Watch 1, High 0)", later[1])
+        self.assertIn("FLOOD WARNING: Lvea Aem", later[2])
+        self.assertIn("Alerts sent: 1 (Watch 0, High 1)", later[3])
+        self.assertIn("Yes", later[4])
+        self.assertIn("How to prepare", later[5])
+        self.assertIn("can't answer", later[6])
+        self.assertIn("Alerts sent: 0", later[7])
+        self.assertIn("Low", later[8])
+        self.assertIn("1% chance of flooding", later[8])
+        self.assertIn("July to December", later[10])
+        for t in later:
+            assert_valid_html(t)
 
     def test_admin_commands_need_admin(self):
         self.run_steps([("text", "/setdate 2025-09-16", 7)])
@@ -328,13 +361,13 @@ class ConversationTests(unittest.TestCase):
 
     def test_alert_sent_on_setdate(self):
         self.run_steps([
-            ("text", "/setdate 2026-02-10", 42),
-            ("text", "/start"), ("text", "Peam Ro"), ("button", "c:other"), ("text", "Mango"),
-            ("text", "/setdate 2025-09-15", 42),
+            ("text", "/setdate 2026-12-10", 42),
+            ("text", "/start"), ("text", "Lvea Aem"), ("button", "c:other"), ("text", "Mango"),
+            ("text", "/setdate 2026-08-18", 42),
         ])
         texts = self.texts()
         self.assertTrue(any("can't give crop-specific advice" in t for t in texts))
-        self.assertTrue(any("FLOOD WARNING: Peam Ro" in t for t in texts))
+        self.assertTrue(any("FLOOD WARNING: Lvea Aem" in t for t in texts))
         self.assertIn("Alerts sent: 1", texts[-1])
 
     def test_unknown_district_and_none(self):
@@ -344,11 +377,12 @@ class ConversationTests(unittest.TestCase):
 
 class GeminiTests(unittest.TestCase):
     def test_context_and_fake_client(self):
-        sub = Subscriber(1, PEAM_RO, "wet_rice", None, date(2025, 5, 20), True)
-        today = date(2025, 9, 15)
-        ctx = farmer_context(sub, FORECASTS.risk(PEAM_RO, today), today, ACTIONS, DRIVERS)
-        self.assertIn("Peam Ro", ctx)
-        self.assertIn("High", ctx)
+        sub = Subscriber(1, LVEA_AEM, "wet_rice", None, date(2026, 4, 20), True)
+        today = date(2026, 8, 12)
+        ctx = farmer_context(sub, FORECASTS.risk(LVEA_AEM, today), today, ACTIONS, DRIVERS)
+        self.assertIn("Lvea Aem", ctx)
+        self.assertIn("Flood watch: YES", ctx)
+        self.assertIn("+73%", ctx)
         self.assertIn("mature", ctx)
 
         class FakeModels:

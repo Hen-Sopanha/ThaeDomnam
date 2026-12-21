@@ -420,7 +420,7 @@ Chrome cannot format Khmer dates itself, so these names are hard-coded. Edit the
 
 ## Telegram bot (bot/messages.py)
 
-Edit the Khmer in `bot/messages.py` (buttons and labels are near the top). Answers to typed questions are written by Gemini and can't be reviewed in advance; test them with real questions before recording.
+Edit the Khmer in `bot/messages.py` (buttons and labels are near the top). Reasons and actions come from `src/data/drivers.json` and `src/data/actions.json`, listed above. Answers to typed questions are written by Gemini and can't be reviewed in advance; test them with real questions before recording.
 
 ### Buttons and labels
 
@@ -438,10 +438,12 @@ Edit the Khmer in `bot/messages.py` (buttons and labels are near the top). Answe
 | Low (risk) | ទាប | ☐ |
 | Medium (risk) | មធ្យម | ☐ |
 | High (risk) | ខ្ពស់ | ☐ |
-| Demo data | ទិន្នន័យសាកល្បង | ☐ |
+| Watch (alert level) | ប្រុងប្រយ័ត្ន | ☐ |
+| X% chance of flooding in the next 7 days | ឱកាសកើតទឹកជំនន់ X% ក្នុង ៧ ថ្ងៃខាងមុខ | ☐ |
+| Issued: (date) | ចេញផ្សាយ៖ | ☐ |
 | Ask a question (typing box) | សួរសំណួរ | ☐ |
 | Weekdays (Mon → Sun) | ច័ន្ទ, អង្គារ, ពុធ, ព្រហស្បតិ៍, សុក្រ, សៅរ៍, អាទិត្យ | ☐ |
-| Menu: Subscribe / Change district / Change crop / Help / Stop alerts | ចុះឈ្មោះ / ប្តូរស្រុក / ប្តូរដំណាំ / ជំនួយ / ឈប់ទទួលការព្រមាន | ☐ |
+| Menu: Subscribe / My forecast / Change district / Change crop / Help / Stop alerts | ចុះឈ្មោះ / ការព្យាករ / ប្តូរស្រុក / ប្តូរដំណាំ / ជំនួយ / ឈប់ទទួលការព្រមាន | ☐ |
 
 ### Messages
 
@@ -449,11 +451,11 @@ Edit the Khmer in `bot/messages.py` (buttons and labels are near the top). Answe
 
 Khmer:
 ```
-សួស្តី! 👋 ខ្ញុំជា <b>ThaeDomnam</b> ជំនួយការព្រមានទឹកជំនន់សម្រាប់កសិករ។ ខ្ញុំនឹងផ្ញើការព្រមានមកអ្នក នៅពេលហានិភ័យទឹកជំនន់នៅស្រុករបស់អ្នកខ្ពស់ ហើយអ្នកអាចសួរខ្ញុំពីរបៀបត្រៀមខ្លួន និងការពារដំណាំ។
+សួស្តី! 👋 ខ្ញុំជា <b>ThaeDomnam</b> ជំនួយការព្រមានទឹកជំនន់សម្រាប់កសិករ។ ខ្ញុំនឹងផ្ញើការព្រមានមកអ្នក នៅពេលទឹកជំនន់អាចនឹងកើតឡើង ឬហានិភ័យទឹកជំនន់នៅស្រុករបស់អ្នកខ្ពស់ ហើយអ្នកអាចសួរខ្ញុំពីរបៀបត្រៀមខ្លួន និងការពារដំណាំ។
 ```
 English:
 ```
-Hello! 👋 I'm <b>ThaeDomnam</b>, a flood early-warning assistant for farmers. I'll alert you when flood risk in your district is high, and you can ask me how to prepare and protect your crop.
+Hello! 👋 I'm <b>ThaeDomnam</b>, a flood early-warning assistant for farmers. I'll alert you when a flood is possible or flood risk in your district is high, and you can ask me how to prepare and protect your crop.
 ```
 
 #### Ask district ☐
@@ -495,11 +497,11 @@ Sorry, that district isn't covered by our pilot yet. For now we cover Prey Veng,
 
 Khmer:
 ```
-✅ បានកំណត់៖ ស្រុកពាមរក៍ ខេត្តព្រៃវែង។
+✅ បានកំណត់៖ ស្រុកល្វាឯម ខេត្តកណ្ដាល។
 ```
 English:
 ```
-✅ Set: Peam Ro district, Prey Veng.
+✅ Set: Lvea Aem district, Kandal.
 ```
 
 #### Ask crop ☐
@@ -561,11 +563,11 @@ I didn't understand that date. Please type it as day/month/year, e.g. 15/07/2025
 
 Khmer:
 ```
-🎉 រួចរាល់! អ្នកបានចុះឈ្មោះទទួលការព្រមានសម្រាប់ស្រុកពាមរក៍ ខេត្តព្រៃវែង។ ខ្ញុំនឹងផ្ញើសារមកអ្នក នៅពេលហានិភ័យទឹកជំនន់ខ្ពស់។ ប្រើប៊ូតុងខាងក្រោម ឬសួរខ្ញុំដោយផ្ទាល់ពីការត្រៀមខ្លួនសម្រាប់ទឹកជំនន់។
+🎉 រួចរាល់! អ្នកបានចុះឈ្មោះទទួលការព្រមានសម្រាប់ស្រុកល្វាឯម ខេត្តកណ្ដាល។ ខ្ញុំនឹងផ្ញើសារមកអ្នក នៅពេលទឹកជំនន់អាចនឹងកើតឡើង (🟠 ប្រុងប្រយ័ត្ន) និងនៅពេលហានិភ័យខ្ពស់ (🔴)។ ប្រើប៊ូតុងខាងក្រោម ឬសួរខ្ញុំដោយផ្ទាល់ពីការត្រៀមខ្លួនសម្រាប់ទឹកជំនន់។
 ```
 English:
 ```
-🎉 All set! You're subscribed to alerts for Peam Ro district, Prey Veng. I'll message you when flood risk is high. Use the buttons below, or ask me anything about preparing for floods.
+🎉 All set! You're subscribed to alerts for Lvea Aem district, Kandal. I'll message you when a flood is possible (🟠 Watch) and when the risk is high (🔴). Use the buttons below, or ask me anything about preparing for floods.
 ```
 
 #### Not subscribed ☐
@@ -630,15 +632,26 @@ English:
 • Charge your phone and follow warnings from local authorities
 ```
 
-#### No forecast ☐
+#### No forecast (off season) ☐
 
 Khmer:
 ```
-មិនទាន់មានការព្យាករសម្រាប់ថ្ងៃច័ន្ទ ១ ធ្នូ ២០២៥ នៅឡើយទេ។
+មិនមានការព្យាករសម្រាប់ថ្ងៃអាទិត្យ ១ មីនា ២០២៦ ទេ។ យើងចេញការព្យាករតែក្នុងរដូវទឹកជំនន់ ពីខែកក្កដា ដល់ខែធ្នូ។
 ```
 English:
 ```
-No forecast is available for Monday 1 Dec 2025 yet.
+There is no forecast for Sunday 1 Mar 2026. Forecasts are issued during the flood season, July to December.
+```
+
+#### No forecast (other dates) ☐
+
+Khmer:
+```
+មិនទាន់មានការព្យាករសម្រាប់ថ្ងៃពុធ ៣០ ធ្នូ ២០២៦ នៅឡើយទេ។
+```
+English:
+```
+No forecast is available for Wednesday 30 Dec 2026 yet.
 ```
 
 #### AI unavailable ☐
@@ -652,90 +665,141 @@ English:
 Sorry, I can't answer that right now. Please try the buttons below.
 ```
 
-#### Alert (example: Peam Ro, 15 Sep 2025, mature rice) ☐
+#### Watch alert (example: Lvea Aem, 12 Aug 2026) ☐
 
 Khmer:
 ```
-⚠️ <b>ការព្រមានទឹកជំនន់៖ ស្រុកពាមរក៍ ខេត្តព្រៃវែង</b>
-ហានិភ័យទឹកជំនន់ 🔴 <b>ខ្ពស់</b> (៧៥%)។ ខ្ពស់បំផុតនៅថ្ងៃសៅរ៍ ២០ កញ្ញា (៨៥%)។
+🟠 <b>ការប្រុងប្រយ័ត្នទឹកជំនន់៖ ស្រុកល្វាឯម ខេត្តកណ្ដាល</b>
+ទឹកជំនន់អាចនឹងចាប់ផ្តើមក្នុង ៧ ថ្ងៃខាងមុខ ប៉ុន្តែមិនទាន់ប្រាកដទេ។ សូមត្រៀមខ្លួនជាមុន។
 
 <b>មូលហេតុ</b>
-• លំហូរទឹកទន្លេពីខាងលើកំពុងកើនឡើង
-• រូបភាពផ្កាយរណបបង្ហាញថាផ្ទៃទឹកកំពុងរីកធំ
-• តំបន់ទំនាបដែលធ្លាប់លិចទឹកក្នុងឆ្នាំមុនៗ
+• លំហូរទន្លេមេគង្គខាងលើ កើនឡើងក្នុង ៧ ថ្ងៃ (+៧៣%)
+• លំហូរទន្លេមេគង្គខាងលើ ខ្ពស់សម្រាប់រដូវនេះ (៥០,២៣៣ m³/s)
+• ស្ទើរតែគ្មានទឹកជំនន់ក្នុងស្រុក (៣%)
+
+<b>ជំហានងាយៗ ដែលអាចធ្វើបានឥឡូវ</b>
+• រើគ្រាប់ពូជ និងជី ទៅទុកនៅកន្លែងខ្ពស់។
+
+សួរខ្ញុំបាន ប្រសិនបើអ្នកមានសំណួរ។
+
+🗓 <b>ឱកាសកើតទឹកជំនន់ ៣២% ក្នុង ៧ ថ្ងៃខាងមុខ</b>
+ចេញផ្សាយ៖ ១២ សីហា ២០២៦
+```
+English:
+```
+🟠 <b>FLOOD WATCH: Lvea Aem district, Kandal</b>
+A flood may start in the next 7 days, but it is not certain. Get ready early.
+
+<b>Why</b>
+• Mekong flow upstream, rising over 7 days (+73%)
+• Mekong flow upstream, high for the season (50,233 m³/s)
+• Little or no floodwater in the district (3%)
+
+<b>Simple steps you can take now</b>
+• Move seed and fertiliser to higher ground.
+
+Ask me if you have any questions.
+
+🗓 <b>32% chance of flooding in the next 7 days</b>
+Issued: 12 Aug 2026
+```
+
+#### High alert (example: Lvea Aem, 18 Aug 2026, mature rice) ☐
+
+Khmer:
+```
+⚠️ <b>ការព្រមានទឹកជំនន់៖ ស្រុកល្វាឯម ខេត្តកណ្ដាល</b>
+ហានិភ័យទឹកជំនន់ 🔴 <b>ខ្ពស់</b>។
+
+<b>មូលហេតុ</b>
+• ផ្ទៃលិចទឹកកំពុងរីកធំ (៣% → ១០%)
+• លំហូរទន្លេមេគង្គខាងលើ ខ្ពស់សម្រាប់រដូវនេះ (៤១,០១៩ m³/s)
+• ជាញឹកញាប់លិចទឹកនៅពេលនេះនៃឆ្នាំ ២០១៥–២០២៤ (៣៣%)
 
 <b>អ្វីដែលត្រូវធ្វើឥឡូវនេះ</b>
 • ប្រមូលផលឲ្យបានឆាប់ ប្រសិនបើគ្រាប់ស្រូវទុំហើយ។
 • រើគ្រាប់ពូជ និងជី ទៅទុកនៅកន្លែងខ្ពស់។
 
 សួរខ្ញុំបាន ប្រសិនបើអ្នកមានសំណួរ។
+
+🗓 <b>ឱកាសកើតទឹកជំនន់ ៧៩% ក្នុង ៧ ថ្ងៃខាងមុខ</b>
+ចេញផ្សាយ៖ ១៨ សីហា ២០២៦
 ```
 English:
 ```
-⚠️ <b>FLOOD WARNING: Peam Ro district, Prey Veng</b>
-Flood risk is 🔴 <b>HIGH</b> (75%). Highest on Saturday 20 Sep (85%).
+⚠️ <b>FLOOD WARNING: Lvea Aem district, Kandal</b>
+Flood risk is 🔴 <b>HIGH</b>.
 
 <b>Why</b>
-• Upstream river discharge rising
-• Satellite shows standing water expanding
-• Low-lying area that flooded in past years
+• Flooded area growing (3% → 10%)
+• Mekong flow upstream, high for the season (41,019 m³/s)
+• Often flooded at this time of year, 2015–2024 (33%)
 
 <b>What to do now</b>
 • Harvest early if the grain is mature.
 • Move seed and fertiliser to higher ground.
 
 Ask me if you have any questions.
+
+🗓 <b>79% chance of flooding in the next 7 days</b>
+Issued: 18 Aug 2026
 ```
 
-#### Forecast (example) ☐
+#### Forecast (example: Lvea Aem, 12 Aug 2026, on Watch) ☐
 
 Khmer:
 ```
-🌊 <b>ហានិភ័យទឹកជំនន់៖ ស្រុកពាមរក៍ ខេត្តព្រៃវែង</b>
-ថ្ងៃនេះ (ច័ន្ទ ១៥ កញ្ញា)៖ 🔴 <b>ខ្ពស់</b> (៧៥%)
+🌊 <b>ហានិភ័យទឹកជំនន់៖ ស្រុកល្វាឯម ខេត្តកណ្ដាល</b>
+ថ្ងៃនេះ (ពុធ ១២ សីហា)៖ 🟢 <b>ទាប</b>
+🟠 <b>ប្រុងប្រយ័ត្ន</b>៖ ទឹកជំនន់អាចចាប់ផ្តើមក្នុង ៧ ថ្ងៃខាងមុខ
 
-<b>១០ ថ្ងៃខាងមុខ</b> (១៦ កញ្ញា – ២៥ កញ្ញា)
-🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴
-ខ្ពស់បំផុត៖ សៅរ៍ ២០ កញ្ញា — ខ្ពស់ (៨៥%)
+<b>១០ ថ្ងៃខាងមុខ</b> (១៣ សីហា – ២២ សីហា)
+🟢🟢🟢🟢🟢🟢🟢🟡🟡🟡
+ខ្ពស់បំផុត៖ សៅរ៍ ២២ សីហា — មធ្យម (៥៣%)
 
 <b>មូលហេតុ</b>
-• លំហូរទឹកទន្លេពីខាងលើកំពុងកើនឡើង
-• រូបភាពផ្កាយរណបបង្ហាញថាផ្ទៃទឹកកំពុងរីកធំ
-• តំបន់ទំនាបដែលធ្លាប់លិចទឹកក្នុងឆ្នាំមុនៗ
+• លំហូរទន្លេមេគង្គខាងលើ កើនឡើងក្នុង ៧ ថ្ងៃ (+៧៣%)
+• លំហូរទន្លេមេគង្គខាងលើ ខ្ពស់សម្រាប់រដូវនេះ (៥០,២៣៣ m³/s)
+• ស្ទើរតែគ្មានទឹកជំនន់ក្នុងស្រុក (៣%)
 
 <b>អ្វីដែលត្រូវធ្វើ</b>
-• ប្រមូលផលឲ្យបានឆាប់ ប្រសិនបើគ្រាប់ស្រូវទុំហើយ។
 • រើគ្រាប់ពូជ និងជី ទៅទុកនៅកន្លែងខ្ពស់។
+
+🗓 <b>ឱកាសកើតទឹកជំនន់ ៣២% ក្នុង ៧ ថ្ងៃខាងមុខ</b>
+ចេញផ្សាយ៖ ១២ សីហា ២០២៦
 ```
 English:
 ```
-🌊 <b>Flood risk: Peam Ro district, Prey Veng</b>
-Today (Monday 15 Sep): 🔴 <b>High</b> (75%)
+🌊 <b>Flood risk: Lvea Aem district, Kandal</b>
+Today (Wednesday 12 Aug): 🟢 <b>Low</b>
+🟠 <b>Watch</b>: a flood may start in the next 7 days
 
-<b>Next 10 days</b> (16 Sep – 25 Sep)
-🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴
-Highest: Saturday 20 Sep — High (85%)
+<b>Next 10 days</b> (13 Aug – 22 Aug)
+🟢🟢🟢🟢🟢🟢🟢🟡🟡🟡
+Highest: Saturday 22 Aug — Medium (53%)
 
 <b>Why</b>
-• Upstream river discharge rising
-• Satellite shows standing water expanding
-• Low-lying area that flooded in past years
+• Mekong flow upstream, rising over 7 days (+73%)
+• Mekong flow upstream, high for the season (50,233 m³/s)
+• Little or no floodwater in the district (3%)
 
 <b>What to do</b>
-• Harvest early if the grain is mature.
 • Move seed and fertiliser to higher ground.
+
+🗓 <b>32% chance of flooding in the next 7 days</b>
+Issued: 12 Aug 2026
 ```
 
 #### Harvest answer: other_crop ☐
 
 Khmer:
 ```
-🌾 ហានិភ័យទឹកជំនន់នៅស្រុកពាមរក៍ ខេត្តព្រៃវែង៖ 🔴 ខ្ពស់ (៧៥%)។
+🌾 ហានិភ័យទឹកជំនន់នៅស្រុកល្វាឯម ខេត្តកណ្ដាល៖ 🔴 ខ្ពស់ (៧៩%)។
 សូមអភ័យទោស យើងមិនទាន់អាចផ្តល់ដំបូន្មានអំពីការប្រមូលផលសម្រាប់ដំណាំនេះបានទេ។ សូមមើល «ត្រៀមខ្លួន» សម្រាប់ដំបូន្មានទូទៅ។
 ```
 English:
 ```
-🌾 Flood risk in Peam Ro district, Prey Veng: 🔴 High (75%).
+🌾 Flood risk in Lvea Aem district, Kandal: 🔴 High (79%).
 Sorry, we can't advise on harvesting for this crop yet. See “How to prepare” for general advice.
 ```
 
@@ -743,12 +807,12 @@ Sorry, we can't advise on harvesting for this crop yet. See “How to prepare”
 
 Khmer:
 ```
-🌾 ហានិភ័យទឹកជំនន់នៅស្រុកពាមរក៍ ខេត្តព្រៃវែង៖ 🔴 ខ្ពស់ (៧៥%)។
+🌾 ហានិភ័យទឹកជំនន់នៅស្រុកល្វាឯម ខេត្តកណ្ដាល៖ 🔴 ខ្ពស់ (៧៩%)។
 វាអាស្រ័យលើថាតើគ្រាប់ស្រូវទុំហើយឬនៅ។ ប្រមូលផលឲ្យបានឆាប់ ប្រសិនបើគ្រាប់ស្រូវទុំហើយ។ ប្រសិនបើមិនទាន់ទុំ ការប្រមូលផលមុនពេលនឹងធ្វើឲ្យខាតទិន្នផល។ វាយ /crop ដើម្បីបញ្ចូលថ្ងៃដាំ ដើម្បីទទួលបានដំបូន្មានច្បាស់ជាងនេះ។
 ```
 English:
 ```
-🌾 Flood risk in Peam Ro district, Prey Veng: 🔴 High (75%).
+🌾 Flood risk in Lvea Aem district, Kandal: 🔴 High (79%).
 It depends on whether the grain is mature. Harvest early if the grain is mature. If it isn't mature, harvesting early loses yield. Type /crop to add your planting date for clearer advice.
 ```
 
@@ -756,12 +820,12 @@ It depends on whether the grain is mature. Harvest early if the grain is mature.
 
 Khmer:
 ```
-🌾 ហានិភ័យទឹកជំនន់នៅស្រុកពាមរក៍ ខេត្តព្រៃវែង៖ 🔴 ខ្ពស់ (៧៥%)។
+🌾 ហានិភ័យទឹកជំនន់នៅស្រុកល្វាឯម ខេត្តកណ្ដាល៖ 🔴 ខ្ពស់ (៧៩%)។
 អ្នកមិនទាន់បានដាំនៅឡើយទេ។ ពន្យារពេលស្ទូងប្រហែលមួយសប្តាហ៍។ រហូតដល់ហានិភ័យធ្លាក់ចុះ។
 ```
 English:
 ```
-🌾 Flood risk in Peam Ro district, Prey Veng: 🔴 High (75%).
+🌾 Flood risk in Lvea Aem district, Kandal: 🔴 High (79%).
 You haven't planted yet. Delay transplanting by about one week. Wait until the risk goes down.
 ```
 
@@ -769,12 +833,12 @@ You haven't planted yet. Delay transplanting by about one week. Wait until the r
 
 Khmer:
 ```
-🌾 ហានិភ័យទឹកជំនន់នៅស្រុកពាមរក៍ ខេត្តព្រៃវែង៖ 🔴 ខ្ពស់ (៧៥%)។
+🌾 ហានិភ័យទឹកជំនន់នៅស្រុកល្វាឯម ខេត្តកណ្ដាល៖ 🔴 ខ្ពស់ (៧៩%)។
 អ្នកមិនទាន់បានដាំនៅឡើយទេ ដូច្នេះមិនទាន់មានអ្វីត្រូវប្រមូលផលទេ។ សូមបន្តតាមដានការព្យាករ មុនពេលស្ទូង។
 ```
 English:
 ```
-🌾 Flood risk in Peam Ro district, Prey Veng: 🔴 High (75%).
+🌾 Flood risk in Lvea Aem district, Kandal: 🔴 High (79%).
 You haven't planted yet, so there is nothing to harvest. Keep checking the forecast before you transplant.
 ```
 
@@ -782,41 +846,41 @@ You haven't planted yet, so there is nothing to harvest. Keep checking the forec
 
 Khmer:
 ```
-🌾 ហានិភ័យទឹកជំនន់នៅស្រុកពាមរក៍ ខេត្តព្រៃវែង៖ 🔴 ខ្ពស់ (៧៥%)។
-ស្រូវវស្សារបស់អ្នកមានអាយុប្រហែល ១១៨ ថ្ងៃ។ <b>បាទ/ចាស</b> ប្រសិនបើគ្រាប់ស្រូវទុំហើយ សូមប្រមូលផលឲ្យបានឆាប់ មុនថ្ងៃសៅរ៍ ២០ កញ្ញា ហើយរើផលទៅទុកនៅកន្លែងខ្ពស់។
+🌾 ហានិភ័យទឹកជំនន់នៅស្រុកល្វាឯម ខេត្តកណ្ដាល៖ 🔴 ខ្ពស់ (៧៩%)។
+ស្រូវវស្សារបស់អ្នកមានអាយុប្រហែល ១០៩ ថ្ងៃ។ <b>បាទ/ចាស</b> ប្រសិនបើគ្រាប់ស្រូវទុំហើយ សូមប្រមូលផលឲ្យបានឆាប់ មុនថ្ងៃពុធ ២៦ សីហា ហើយរើផលទៅទុកនៅកន្លែងខ្ពស់។
 ```
 English:
 ```
-🌾 Flood risk in Peam Ro district, Prey Veng: 🔴 High (75%).
-Your wet-season rice is about 118 days old. <b>Yes</b>, if the grain is mature, harvest early before Saturday 20 Sep and store the harvest on higher ground.
+🌾 Flood risk in Lvea Aem district, Kandal: 🔴 High (79%).
+Your wet-season rice is about 109 days old. <b>Yes</b>, if the grain is mature, harvest early before Wednesday 26 Aug and store the harvest on higher ground.
 ```
 
 #### Harvest answer: mature_low ☐
 
 Khmer:
 ```
-🌾 ហានិភ័យទឹកជំនន់នៅស្រុកពាមរក៍ ខេត្តព្រៃវែង៖ 🔴 ខ្ពស់ (៧៥%)។
-ស្រូវវស្សារបស់អ្នកមានអាយុប្រហែល ១១៨ ថ្ងៃ។ មិនមានហានិភ័យទឹកជំនន់ខ្ពស់ក្នុង ១០ ថ្ងៃខាងមុខទេ។ អ្នកអាចប្រមូលផលតាមពេលធម្មតា ហើយបន្តតាមដានការព្រមាន។
+🌾 ហានិភ័យទឹកជំនន់នៅស្រុកល្វាឯម ខេត្តកណ្ដាល៖ 🔴 ខ្ពស់ (៧៩%)។
+ស្រូវវស្សារបស់អ្នកមានអាយុប្រហែល ១០៩ ថ្ងៃ។ មិនមានហានិភ័យទឹកជំនន់ខ្ពស់ក្នុង ១០ ថ្ងៃខាងមុខទេ។ អ្នកអាចប្រមូលផលតាមពេលធម្មតា ហើយបន្តតាមដានការព្រមាន។
 ```
 English:
 ```
-🌾 Flood risk in Peam Ro district, Prey Veng: 🔴 High (75%).
-Your wet-season rice is about 118 days old. No high flood risk is expected in the next 10 days. You can harvest at the normal time and keep watching for alerts.
+🌾 Flood risk in Lvea Aem district, Kandal: 🔴 High (79%).
+Your wet-season rice is about 109 days old. No high flood risk is expected in the next 10 days. You can harvest at the normal time and keep watching for alerts.
 ```
 
 #### Harvest answer: immature_high ☐
 
 Khmer:
 ```
-🌾 ហានិភ័យទឹកជំនន់នៅស្រុកពាមរក៍ ខេត្តព្រៃវែង៖ 🔴 ខ្ពស់ (៧៥%)។
-ស្រូវវស្សារបស់អ្នកមានអាយុប្រហែល ១១៨ ថ្ងៃ។ <b>មិនទាន់ទេ</b>។ ដំណាំរបស់អ្នកប្រហែលជាមិនទាន់ទុំ ការប្រមូលផលឥឡូវនឹងខាតទិន្នផលច្រើន។ ជំនួសវិញ៖
+🌾 ហានិភ័យទឹកជំនន់នៅស្រុកល្វាឯម ខេត្តកណ្ដាល៖ 🔴 ខ្ពស់ (៧៩%)។
+ស្រូវវស្សារបស់អ្នកមានអាយុប្រហែល ១០៩ ថ្ងៃ។ <b>មិនទាន់ទេ</b>។ ដំណាំរបស់អ្នកប្រហែលជាមិនទាន់ទុំ ការប្រមូលផលឥឡូវនឹងខាតទិន្នផលច្រើន។ ជំនួសវិញ៖
 • រើគ្រាប់ពូជ និងជី ទៅទុកនៅកន្លែងខ្ពស់។
 • ទាក់ទងស្ថាប័នឥណទានរបស់អ្នកឲ្យបានឆាប់ ប្រសិនបើអ្នករំពឹងថានឹងខាតបង់។
 ```
 English:
 ```
-🌾 Flood risk in Peam Ro district, Prey Veng: 🔴 High (75%).
-Your wet-season rice is about 118 days old. <b>Not yet.</b> Your crop is probably not mature, so harvesting now would lose much of the yield. Instead:
+🌾 Flood risk in Lvea Aem district, Kandal: 🔴 High (79%).
+Your wet-season rice is about 109 days old. <b>Not yet.</b> Your crop is probably not mature, so harvesting now would lose much of the yield. Instead:
 • Move seed and fertiliser to higher ground.
 • Contact your lender early if you expect losses.
 ```
@@ -825,11 +889,11 @@ Your wet-season rice is about 118 days old. <b>Not yet.</b> Your crop is probabl
 
 Khmer:
 ```
-🌾 ហានិភ័យទឹកជំនន់នៅស្រុកពាមរក៍ ខេត្តព្រៃវែង៖ 🔴 ខ្ពស់ (៧៥%)។
-ស្រូវវស្សារបស់អ្នកមានអាយុប្រហែល ១១៨ ថ្ងៃ។ <b>មិនទាន់ទេ</b>។ ដំណាំរបស់អ្នកមិនទាន់ទុំ ហើយហានិភ័យទឹកជំនន់មិនខ្ពស់។ សូមបន្តថែទាំធម្មតា។
+🌾 ហានិភ័យទឹកជំនន់នៅស្រុកល្វាឯម ខេត្តកណ្ដាល៖ 🔴 ខ្ពស់ (៧៩%)។
+ស្រូវវស្សារបស់អ្នកមានអាយុប្រហែល ១០៩ ថ្ងៃ។ <b>មិនទាន់ទេ</b>។ ដំណាំរបស់អ្នកមិនទាន់ទុំ ហើយហានិភ័យទឹកជំនន់មិនខ្ពស់។ សូមបន្តថែទាំធម្មតា។
 ```
 English:
 ```
-🌾 Flood risk in Peam Ro district, Prey Veng: 🔴 High (75%).
-Your wet-season rice is about 118 days old. <b>Not yet.</b> Your crop isn't mature and flood risk isn't high. Keep caring for it as usual.
+🌾 Flood risk in Lvea Aem district, Kandal: 🔴 High (79%).
+Your wet-season rice is about 109 days old. <b>Not yet.</b> Your crop isn't mature and flood risk isn't high. Keep caring for it as usual.
 ```

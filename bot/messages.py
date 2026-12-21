@@ -21,6 +21,7 @@ EN_WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday
 LEVEL_EMOJI = {"low": "🟢", "medium": "🟡", "high": "🔴"}
 LEVEL_KM = {"low": "ទាប", "medium": "មធ្យម", "high": "ខ្ពស់"}
 LEVEL_EN = {"low": "Low", "medium": "Medium", "high": "High"}
+WATCH_EMOJI, WATCH_KM, WATCH_EN = "🟠", "ប្រុងប្រយ័ត្ន", "Watch"
 
 CROP_KM = {"wet_rice": "ស្រូវវស្សា", "dry_rice": "ស្រូវប្រាំង", "vegetables": "បន្លែ", "other": "ផ្សេងៗ"}
 CROP_EN = {"wet_rice": "Wet-season rice", "dry_rice": "Dry-season rice", "vegetables": "Vegetables", "other": "Other"}
@@ -36,7 +37,7 @@ BTN_NONE = "មិនមែនទេ · None of these"
 # ---------- helpers ----------
 
 def km_num(value) -> str:
-    return "".join(KM_DIGITS[int(c)] if c.isdigit() else c for c in str(value))
+    return "".join(KM_DIGITS[int(c)] if c in "0123456789" else c for c in str(value))
 
 
 def pct(p: float) -> int:
@@ -73,8 +74,13 @@ def place_en(d: District) -> str:
     return f"{d.name_en} district, {d.province_en}"
 
 
-def demo_footer(show: bool) -> str:
-    return "\n\n<code>ទិន្នន័យសាកល្បង · Demo data</code>" if show else ""
+def issued_footer(risk: DistrictRisk) -> tuple[str, str]:
+    """Bottom lines, worded like a weather forecast: chance in the next 7 days + issue date."""
+    p = pct(risk.probability)
+    return (f"\n\n🗓 <b>ឱកាសកើតទឹកជំនន់ {km_num(p)}% ក្នុង ៧ ថ្ងៃខាងមុខ</b>\n"
+            f"ចេញផ្សាយ៖ {km_date(risk.issued_on, weekday=False, year=True)}",
+            f"\n\n🗓 <b>{p}% chance of flooding in the next 7 days</b>\n"
+            f"Issued: {en_date(risk.issued_on, weekday=False, year=True)}")
 
 
 COVERAGE = ("បច្ចុប្បន្ន យើងគ្របដណ្តប់តែខេត្តព្រៃវែង កណ្តាល និងកំពង់ចាម។",
@@ -86,10 +92,10 @@ COVERAGE = ("បច្ចុប្បន្ន យើងគ្របដណ្ត
 def welcome() -> str:
     return bi(
         "សួស្តី! 👋 ខ្ញុំជា <b>ThaeDomnam</b> ជំនួយការព្រមានទឹកជំនន់សម្រាប់កសិករ។ "
-        "ខ្ញុំនឹងផ្ញើការព្រមានមកអ្នក នៅពេលហានិភ័យទឹកជំនន់នៅស្រុករបស់អ្នកខ្ពស់ "
+        "ខ្ញុំនឹងផ្ញើការព្រមានមកអ្នក នៅពេលទឹកជំនន់អាចនឹងកើតឡើង ឬហានិភ័យទឹកជំនន់នៅស្រុករបស់អ្នកខ្ពស់ "
         "ហើយអ្នកអាចសួរខ្ញុំពីរបៀបត្រៀមខ្លួន និងការពារដំណាំ។",
         "Hello! 👋 I'm <b>ThaeDomnam</b>, a flood early-warning assistant for farmers. "
-        "I'll alert you when flood risk in your district is high, and you can ask me how to prepare "
+        "I'll alert you when a flood is possible or flood risk in your district is high, and you can ask me how to prepare "
         "and protect your crop.",
     )
 
@@ -155,10 +161,10 @@ def planting_bad() -> str:
 def subscribed(d: District) -> str:
     return bi(
         f"🎉 រួចរាល់! អ្នកបានចុះឈ្មោះទទួលការព្រមានសម្រាប់{place_km(d)}។ "
-        "ខ្ញុំនឹងផ្ញើសារមកអ្នក នៅពេលហានិភ័យទឹកជំនន់ខ្ពស់។ "
+        "ខ្ញុំនឹងផ្ញើសារមកអ្នក នៅពេលទឹកជំនន់អាចនឹងកើតឡើង (🟠 ប្រុងប្រយ័ត្ន) និងនៅពេលហានិភ័យខ្ពស់ (🔴)។ "
         "ប្រើប៊ូតុងខាងក្រោម ឬសួរខ្ញុំដោយផ្ទាល់ពីការត្រៀមខ្លួនសម្រាប់ទឹកជំនន់។",
         f"🎉 All set! You're subscribed to alerts for {place_en(d)}. "
-        "I'll message you when flood risk is high. "
+        "I'll message you when a flood is possible (🟠 Watch) and when the risk is high (🔴). "
         "Use the buttons below, or ask me anything about preparing for floods.",
     )
 
@@ -188,8 +194,10 @@ def help_text() -> str:
 # ---------- forecast and alerts ----------
 
 def _drivers(risk: DistrictRisk, drivers: dict) -> tuple[str, str]:
-    known = [drivers[d] for d in risk.drivers if d in drivers][:3]
-    return "\n".join(f"• {d['km']}" for d in known), "\n".join(f"• {d['en']}" for d in known)
+    known = [(drivers[d.id], d.value) for d in risk.drivers if d.id in drivers][:3]
+    km = "\n".join(f"• {info['km']}" + (f" ({km_num(e(v))})" if v else "") for info, v in known)
+    en = "\n".join(f"• {info['en']}" + (f" ({e(v)})" if v else "") for info, v in known)
+    return km, en
 
 
 def _actions(action_ids: list[str], actions: dict) -> tuple[str, str]:
@@ -201,17 +209,23 @@ def _strip(risk: DistrictRisk) -> str:
     return "".join(LEVEL_EMOJI[d.risk_level] for d in risk.days)
 
 
-def forecast_message(risk: DistrictRisk, today: date, action_ids: list[str],
-                     actions: dict, drivers: dict, show_demo: bool) -> str:
-    d, lvl, p = risk.district, risk.risk_level, pct(risk.probability)
+def _level(risk: DistrictRisk) -> tuple[str, str]:
+    lvl = risk.risk_level
+    return f"{LEVEL_EMOJI[lvl]} <b>{LEVEL_KM[lvl]}</b>", f"{LEVEL_EMOJI[lvl]} <b>{LEVEL_EN[lvl]}</b>"
+
+
+def forecast_message(risk: DistrictRisk, today: date, action_ids: list[str], actions: dict, drivers: dict) -> str:
+    d = risk.district
     drv_km, drv_en = _drivers(risk, drivers)
     act_km, act_en = _actions(action_ids, actions)
+    lvl_km, lvl_en = _level(risk)
     peak = risk.peak
 
-    km = [f"🌊 <b>ហានិភ័យទឹកជំនន់៖ {place_km(d)}</b>",
-          f"ថ្ងៃនេះ ({km_date(today)})៖ {LEVEL_EMOJI[lvl]} <b>{LEVEL_KM[lvl]}</b> ({km_num(p)}%)"]
-    en = [f"🌊 <b>Flood risk: {place_en(d)}</b>",
-          f"Today ({en_date(today)}): {LEVEL_EMOJI[lvl]} <b>{LEVEL_EN[lvl]}</b> ({p}%)"]
+    km = [f"🌊 <b>ហានិភ័យទឹកជំនន់៖ {place_km(d)}</b>", f"ថ្ងៃនេះ ({km_date(today)})៖ {lvl_km}"]
+    en = [f"🌊 <b>Flood risk: {place_en(d)}</b>", f"Today ({en_date(today)}): {lvl_en}"]
+    if risk.watch:
+        km.append(f"{WATCH_EMOJI} <b>{WATCH_KM}</b>៖ ទឹកជំនន់អាចចាប់ផ្តើមក្នុង ៧ ថ្ងៃខាងមុខ")
+        en.append(f"{WATCH_EMOJI} <b>{WATCH_EN}</b>: a flood may start in the next 7 days")
     if risk.days:
         first, last = risk.days[0].date, risk.days[-1].date
         km.append(f"\n<b>{km_num(len(risk.days))} ថ្ងៃខាងមុខ</b> ({km_date(first, False)} – {km_date(last, False)})\n{_strip(risk)}")
@@ -225,34 +239,49 @@ def forecast_message(risk: DistrictRisk, today: date, action_ids: list[str],
     if act_km:
         km.append(f"\n<b>អ្វីដែលត្រូវធ្វើ</b>\n{act_km}")
         en.append(f"\n<b>What to do</b>\n{act_en}")
-    return bi("\n".join(km), "\n".join(en)) + demo_footer(show_demo)
+    foot_km, foot_en = issued_footer(risk)
+    return bi("\n".join(km) + foot_km, "\n".join(en) + foot_en)
 
 
-def alert_message(risk: DistrictRisk, today: date, action_ids: list[str],
-                  actions: dict, drivers: dict, show_demo: bool) -> str:
-    d, p = risk.district, pct(risk.probability)
+def alert_message(risk: DistrictRisk, today: date, action_ids: list[str], actions: dict, drivers: dict) -> str:
+    """High alert ("act now") or Watch alert ("a flood is possible, take cheap, safe steps")."""
+    d = risk.district
     drv_km, drv_en = _drivers(risk, drivers)
     act_km, act_en = _actions(action_ids, actions)
     peak = risk.peak
 
-    km = [f"⚠️ <b>ការព្រមានទឹកជំនន់៖ {place_km(d)}</b>",
-          f"ហានិភ័យទឹកជំនន់ {LEVEL_EMOJI['high']} <b>ខ្ពស់</b> ({km_num(p)}%)។"]
-    en = [f"⚠️ <b>FLOOD WARNING: {place_en(d)}</b>",
-          f"Flood risk is {LEVEL_EMOJI['high']} <b>HIGH</b> ({p}%)."]
-    if peak and peak.probability >= risk.probability:
-        km[-1] += f" ខ្ពស់បំផុតនៅថ្ងៃ{km_date(peak.date)} ({km_num(pct(peak.probability))}%)។"
-        en[-1] += f" Highest on {en_date(peak.date)} ({pct(peak.probability)}%)."
+    if risk.alert_state == "high":
+        km = [f"⚠️ <b>ការព្រមានទឹកជំនន់៖ {place_km(d)}</b>",
+              f"ហានិភ័យទឹកជំនន់ {LEVEL_EMOJI['high']} <b>ខ្ពស់</b>។"]
+        en = [f"⚠️ <b>FLOOD WARNING: {place_en(d)}</b>",
+              f"Flood risk is {LEVEL_EMOJI['high']} <b>HIGH</b>."]
+        if peak and peak.probability >= risk.probability:
+            km[-1] += f" ខ្ពស់បំផុតនៅថ្ងៃ{km_date(peak.date)} ({km_num(pct(peak.probability))}%)។"
+            en[-1] += f" Highest on {en_date(peak.date)} ({pct(peak.probability)}%)."
+        todo_km, todo_en = "អ្វីដែលត្រូវធ្វើឥឡូវនេះ", "What to do now"
+    else:
+        km = [f"{WATCH_EMOJI} <b>ការប្រុងប្រយ័ត្នទឹកជំនន់៖ {place_km(d)}</b>",
+              "ទឹកជំនន់អាចនឹងចាប់ផ្តើមក្នុង ៧ ថ្ងៃខាងមុខ ប៉ុន្តែមិនទាន់ប្រាកដទេ។ សូមត្រៀមខ្លួនជាមុន។"]
+        en = [f"{WATCH_EMOJI} <b>FLOOD WATCH: {place_en(d)}</b>",
+              "A flood may start in the next 7 days, but it is not certain. Get ready early."]
+        todo_km, todo_en = "ជំហានងាយៗ ដែលអាចធ្វើបានឥឡូវ", "Simple steps you can take now"
     if drv_km:
         km.append(f"\n<b>មូលហេតុ</b>\n{drv_km}")
         en.append(f"\n<b>Why</b>\n{drv_en}")
-    km.append(f"\n<b>អ្វីដែលត្រូវធ្វើឥឡូវនេះ</b>\n{act_km}")
-    en.append(f"\n<b>What to do now</b>\n{act_en}")
+    km.append(f"\n<b>{todo_km}</b>\n{act_km}")
+    en.append(f"\n<b>{todo_en}</b>\n{act_en}")
     km.append("\nសួរខ្ញុំបាន ប្រសិនបើអ្នកមានសំណួរ។")
     en.append("\nAsk me if you have any questions.")
-    return bi("\n".join(km), "\n".join(en)) + demo_footer(show_demo)
+    foot_km, foot_en = issued_footer(risk)
+    return bi("\n".join(km) + foot_km, "\n".join(en) + foot_en)
 
 
 def no_forecast(today: date) -> str:
+    if today.month <= 6:
+        return bi(f"មិនមានការព្យាករសម្រាប់ថ្ងៃ{km_date(today, year=True)} ទេ។ "
+                  "យើងចេញការព្យាករតែក្នុងរដូវទឹកជំនន់ ពីខែកក្កដា ដល់ខែធ្នូ។",
+                  f"There is no forecast for {en_date(today, year=True)}. "
+                  "Forecasts are issued during the flood season, July to December.")
     return bi(f"មិនទាន់មានការព្យាករសម្រាប់ថ្ងៃ{km_date(today, year=True)} នៅឡើយទេ។",
               f"No forecast is available for {en_date(today, year=True)} yet.")
 

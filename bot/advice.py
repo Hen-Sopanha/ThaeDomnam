@@ -37,8 +37,13 @@ def growth_stage(crop: str | None, planting: date | None, today: date) -> tuple[
     return GROWING, days
 
 
-def choose_actions(level: str, crop: str | None, stage: str) -> list[str]:
-    """Pick 1-2 action ids from the vetted list for this risk level, crop and stage."""
+def choose_actions(level: str, crop: str | None, stage: str, watch: bool = False) -> list[str]:
+    """Pick 1-2 action ids from the vetted list for this risk level, crop and stage.
+
+    On Watch (a flood is possible, not certain) only cheap, safe steps are suggested.
+    """
+    if level != "high" and watch:
+        return ["move_inputs"]
     if level == "low":
         return ["monitor"]
     if level == "medium":
