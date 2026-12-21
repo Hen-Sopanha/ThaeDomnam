@@ -201,3 +201,419 @@ Chrome cannot format Khmer dates itself, so these names are hard-coded. Edit the
 | Key | English | Khmer (draft) | OK? |
 | --- | --- | --- | --- |
 | nav.menu | Menu | ម៉ឺនុយ | ☐ |
+
+## Telegram bot (bot/messages.py)
+
+Edit the Khmer in `bot/messages.py` (buttons and labels are near the top). Answers to typed questions are written by Gemini and can't be reviewed in advance; test them with real questions before recording.
+
+### Buttons and labels
+
+| English | Khmer (draft) | OK? |
+| --- | --- | --- |
+| My forecast | 📊 ការព្យាករ | ☐ |
+| Harvest now? | 🌾 គួរប្រមូលផលឥឡូវទេ? | ☐ |
+| How to prepare | 🧰 ត្រៀមខ្លួន | ☐ |
+| Not sure | មិនដឹងច្បាស់ | ☐ |
+| None of these | មិនមែនទេ | ☐ |
+| Wet-season rice | ស្រូវវស្សា | ☐ |
+| Dry-season rice | ស្រូវប្រាំង | ☐ |
+| Vegetables | បន្លែ | ☐ |
+| Other | ផ្សេងៗ | ☐ |
+| Low (risk) | ទាប | ☐ |
+| Medium (risk) | មធ្យម | ☐ |
+| High (risk) | ខ្ពស់ | ☐ |
+| Demo data | ទិន្នន័យសាកល្បង | ☐ |
+| Ask a question (typing box) | សួរសំណួរ | ☐ |
+| Weekdays (Mon → Sun) | ច័ន្ទ, អង្គារ, ពុធ, ព្រហស្បតិ៍, សុក្រ, សៅរ៍, អាទិត្យ | ☐ |
+| Menu: Subscribe / Change district / Change crop / Help / Stop alerts | ចុះឈ្មោះ / ប្តូរស្រុក / ប្តូរដំណាំ / ជំនួយ / ឈប់ទទួលការព្រមាន | ☐ |
+
+### Messages
+
+#### Welcome (/start) ☐
+
+Khmer:
+```
+សួស្តី! 👋 ខ្ញុំជា <b>ThaeDomnam</b> ជំនួយការព្រមានទឹកជំនន់សម្រាប់កសិករ។ ខ្ញុំនឹងផ្ញើការព្រមានមកអ្នក នៅពេលហានិភ័យទឹកជំនន់នៅស្រុករបស់អ្នកខ្ពស់ ហើយអ្នកអាចសួរខ្ញុំពីរបៀបត្រៀមខ្លួន និងការពារដំណាំ។
+```
+English:
+```
+Hello! 👋 I'm <b>ThaeDomnam</b>, a flood early-warning assistant for farmers. I'll alert you when flood risk in your district is high, and you can ask me how to prepare and protect your crop.
+```
+
+#### Ask district ☐
+
+Khmer:
+```
+តើស្រែ ឬចម្ការរបស់អ្នកនៅស្រុកណា? សូមវាយឈ្មោះស្រុក (ឧ. ពាមរក៍)។
+បច្ចុប្បន្ន យើងគ្របដណ្តប់តែខេត្តព្រៃវែង កណ្តាល និងកំពង់ចាម។
+```
+English:
+```
+Which district is your field in? Please type the district name (e.g. Peam Ro).
+For now we cover Prey Veng, Kandal and Kampong Cham provinces.
+```
+
+#### District suggestions ☐
+
+Khmer:
+```
+រកមិនឃើញឈ្មោះស្រុកនោះច្បាស់ទេ។ តើអ្នកចង់និយាយពីស្រុកណាមួយខាងក្រោមនេះទេ?
+```
+English:
+```
+I couldn't find that district exactly. Did you mean one of these?
+```
+
+#### District not covered ☐
+
+Khmer:
+```
+សូមអភ័យទោស ស្រុកនេះមិនទាន់មាននៅក្នុងគម្រោងសាកល្បងរបស់យើងទេ។ បច្ចុប្បន្ន យើងគ្របដណ្តប់តែខេត្តព្រៃវែង កណ្តាល និងកំពង់ចាម។ សូមវាយឈ្មោះស្រុកម្តងទៀត។
+```
+English:
+```
+Sorry, that district isn't covered by our pilot yet. For now we cover Prey Veng, Kandal and Kampong Cham provinces. Please type the district name again.
+```
+
+#### District set ☐
+
+Khmer:
+```
+✅ បានកំណត់៖ ស្រុកពាមរក៍ ខេត្តព្រៃវែង។
+```
+English:
+```
+✅ Set: Peam Ro district, Prey Veng.
+```
+
+#### Ask crop ☐
+
+Khmer:
+```
+តើអ្នកដាំដំណាំអ្វី?
+```
+English:
+```
+What are you growing?
+```
+
+#### Ask other crop name ☐
+
+Khmer:
+```
+សូមវាយឈ្មោះដំណាំរបស់អ្នក។
+```
+English:
+```
+Please type the name of your crop.
+```
+
+#### Other crop note ☐
+
+Khmer:
+```
+អរគុណ។ សូមអភ័យទោស យើងមិនទាន់អាចផ្តល់ដំបូន្មានជាក់លាក់សម្រាប់ដំណាំ «ស្វាយ» បានទេ។ អ្នកនឹងនៅតែទទួលបានការព្រមានទឹកជំនន់ និងដំបូន្មានទូទៅពីការត្រៀមខ្លួន។
+```
+English:
+```
+Thank you. Sorry, we can't give crop-specific advice for “ស្វាយ” yet. You'll still get flood alerts and general advice on preparing for floods.
+```
+
+#### Ask planting date ☐
+
+Khmer:
+```
+តើអ្នកបានដាំ ឬស្ទូងនៅថ្ងៃណា? សូមវាយជា ថ្ងៃ/ខែ/ឆ្នាំ (ឧ. ១៥/០៧/២០២៥)។ ប្រសិនបើមិនទាន់ដាំ សូមវាយថ្ងៃដែលអ្នកគ្រោងនឹងដាំ។
+```
+English:
+```
+When did you plant or transplant? Type it as day/month/year (e.g. 15/07/2025). If you haven't planted yet, type the date you plan to plant.
+```
+
+#### Bad date ☐
+
+Khmer:
+```
+ខ្ញុំមិនយល់កាលបរិច្ឆេទនោះទេ។ សូមវាយជា ថ្ងៃ/ខែ/ឆ្នាំ ឧ. ១៥/០៧/២០២៥។
+```
+English:
+```
+I didn't understand that date. Please type it as day/month/year, e.g. 15/07/2025.
+```
+
+#### Subscribed ☐
+
+Khmer:
+```
+🎉 រួចរាល់! អ្នកបានចុះឈ្មោះទទួលការព្រមានសម្រាប់ស្រុកពាមរក៍ ខេត្តព្រៃវែង។ ខ្ញុំនឹងផ្ញើសារមកអ្នក នៅពេលហានិភ័យទឹកជំនន់ខ្ពស់។ ប្រើប៊ូតុងខាងក្រោម ឬសួរខ្ញុំដោយផ្ទាល់ពីការត្រៀមខ្លួនសម្រាប់ទឹកជំនន់។
+```
+English:
+```
+🎉 All set! You're subscribed to alerts for Peam Ro district, Prey Veng. I'll message you when flood risk is high. Use the buttons below, or ask me anything about preparing for floods.
+```
+
+#### Not subscribed ☐
+
+Khmer:
+```
+សូមចុះឈ្មោះជាមុនសិន ដោយវាយ /start។
+```
+English:
+```
+Please subscribe first by typing /start.
+```
+
+#### Stopped ☐
+
+Khmer:
+```
+អ្នកបានឈប់ទទួលការព្រមានហើយ។ វាយ /start ដើម្បីចុះឈ្មោះម្តងទៀត។
+```
+English:
+```
+You've stopped alerts. Type /start to subscribe again.
+```
+
+#### Help ☐
+
+Khmer:
+```
+<b>របៀបប្រើ</b>
+• ចុចប៊ូតុងខាងក្រោម ដើម្បីមើលការព្យាករ ឬដំបូន្មាន
+• វាយសំណួររបស់អ្នកជាភាសាខ្មែរ ឧ. «តើខ្ញុំគួររើជីទៅណា?»
+• /district ប្តូរស្រុក · /crop ប្តូរដំណាំ · /stop ឈប់ទទួលការព្រមាន
+```
+English:
+```
+<b>How to use</b>
+• Tap the buttons below for your forecast or advice
+• Type your question, e.g. “Where should I move my fertiliser?”
+• /district change district · /crop change crop · /stop stop alerts
+```
+
+#### Prepare checklist ☐
+
+Khmer:
+```
+🧰 <b>របៀបត្រៀមខ្លួនមុនទឹកជំនន់</b>
+• រើគ្រាប់ពូជ ជី និងស្រូវដែលទុកក្នុងផ្ទះ ទៅកន្លែងខ្ពស់ ហើយគ្របឲ្យជិត
+• រើសត្វពាហនៈ និងសត្វចិញ្ចឹម ទៅកន្លែងខ្ពស់
+• ពិនិត្យ និងសម្អាតប្រឡាយបង្ហូរទឹកជុំវិញស្រែ
+• រក្សាម៉ាស៊ីនបូមទឹក និងឧបករណ៍កសិកម្ម នៅកន្លែងសុវត្ថិភាព
+• ដាក់ឯកសារសំខាន់ៗ (អត្តសញ្ញាណប័ណ្ណ កិច្ចសន្យាប្រាក់កម្ចី) ក្នុងថង់ការពារទឹក
+• សាកថ្មទូរស័ព្ទ ហើយតាមដានការព្រមានពីអាជ្ញាធរមូលដ្ឋាន
+```
+English:
+```
+🧰 <b>How to prepare before a flood</b>
+• Move seed, fertiliser and stored rice to higher ground and cover them
+• Move cattle and other animals to higher ground
+• Check and clear the drainage channels around your fields
+• Keep water pumps and farm equipment somewhere safe
+• Put important documents (ID card, loan papers) in a waterproof bag
+• Charge your phone and follow warnings from local authorities
+```
+
+#### No forecast ☐
+
+Khmer:
+```
+មិនទាន់មានការព្យាករសម្រាប់ថ្ងៃច័ន្ទ ១ ធ្នូ ២០២៥ នៅឡើយទេ។
+```
+English:
+```
+No forecast is available for Monday 1 Dec 2025 yet.
+```
+
+#### AI unavailable ☐
+
+Khmer:
+```
+សូមអភ័យទោស ខ្ញុំមិនអាចឆ្លើយសំណួរនេះបាននៅពេលនេះទេ។ សូមសាកល្បងប្រើប៊ូតុងខាងក្រោម។
+```
+English:
+```
+Sorry, I can't answer that right now. Please try the buttons below.
+```
+
+#### Alert (example: Peam Ro, 15 Sep 2025, mature rice) ☐
+
+Khmer:
+```
+⚠️ <b>ការព្រមានទឹកជំនន់៖ ស្រុកពាមរក៍ ខេត្តព្រៃវែង</b>
+ហានិភ័យទឹកជំនន់ 🔴 <b>ខ្ពស់</b> (៧៥%)។ ខ្ពស់បំផុតនៅថ្ងៃសៅរ៍ ២០ កញ្ញា (៨៥%)។
+
+<b>មូលហេតុ</b>
+• លំហូរទឹកទន្លេពីខាងលើកំពុងកើនឡើង
+• រូបភាពផ្កាយរណបបង្ហាញថាផ្ទៃទឹកកំពុងរីកធំ
+• តំបន់ទំនាបដែលធ្លាប់លិចទឹកក្នុងឆ្នាំមុនៗ
+
+<b>អ្វីដែលត្រូវធ្វើឥឡូវនេះ</b>
+• ប្រមូលផលឲ្យបានឆាប់ ប្រសិនបើគ្រាប់ស្រូវទុំហើយ។
+• រើគ្រាប់ពូជ និងជី ទៅទុកនៅកន្លែងខ្ពស់។
+
+សួរខ្ញុំបាន ប្រសិនបើអ្នកមានសំណួរ។
+```
+English:
+```
+⚠️ <b>FLOOD WARNING: Peam Ro district, Prey Veng</b>
+Flood risk is 🔴 <b>HIGH</b> (75%). Highest on Saturday 20 Sep (85%).
+
+<b>Why</b>
+• Upstream river discharge rising
+• Satellite shows standing water expanding
+• Low-lying area that flooded in past years
+
+<b>What to do now</b>
+• Harvest early if the grain is mature.
+• Move seed and fertiliser to higher ground.
+
+Ask me if you have any questions.
+```
+
+#### Forecast (example) ☐
+
+Khmer:
+```
+🌊 <b>ហានិភ័យទឹកជំនន់៖ ស្រុកពាមរក៍ ខេត្តព្រៃវែង</b>
+ថ្ងៃនេះ (ច័ន្ទ ១៥ កញ្ញា)៖ 🔴 <b>ខ្ពស់</b> (៧៥%)
+
+<b>១០ ថ្ងៃខាងមុខ</b> (១៦ កញ្ញា – ២៥ កញ្ញា)
+🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴
+ខ្ពស់បំផុត៖ សៅរ៍ ២០ កញ្ញា — ខ្ពស់ (៨៥%)
+
+<b>មូលហេតុ</b>
+• លំហូរទឹកទន្លេពីខាងលើកំពុងកើនឡើង
+• រូបភាពផ្កាយរណបបង្ហាញថាផ្ទៃទឹកកំពុងរីកធំ
+• តំបន់ទំនាបដែលធ្លាប់លិចទឹកក្នុងឆ្នាំមុនៗ
+
+<b>អ្វីដែលត្រូវធ្វើ</b>
+• ប្រមូលផលឲ្យបានឆាប់ ប្រសិនបើគ្រាប់ស្រូវទុំហើយ។
+• រើគ្រាប់ពូជ និងជី ទៅទុកនៅកន្លែងខ្ពស់។
+```
+English:
+```
+🌊 <b>Flood risk: Peam Ro district, Prey Veng</b>
+Today (Monday 15 Sep): 🔴 <b>High</b> (75%)
+
+<b>Next 10 days</b> (16 Sep – 25 Sep)
+🔴🔴🔴🔴🔴🔴🔴🔴🔴🔴
+Highest: Saturday 20 Sep — High (85%)
+
+<b>Why</b>
+• Upstream river discharge rising
+• Satellite shows standing water expanding
+• Low-lying area that flooded in past years
+
+<b>What to do</b>
+• Harvest early if the grain is mature.
+• Move seed and fertiliser to higher ground.
+```
+
+#### Harvest answer: other_crop ☐
+
+Khmer:
+```
+🌾 ហានិភ័យទឹកជំនន់នៅស្រុកពាមរក៍ ខេត្តព្រៃវែង៖ 🔴 ខ្ពស់ (៧៥%)។
+សូមអភ័យទោស យើងមិនទាន់អាចផ្តល់ដំបូន្មានអំពីការប្រមូលផលសម្រាប់ដំណាំនេះបានទេ។ សូមមើល «ត្រៀមខ្លួន» សម្រាប់ដំបូន្មានទូទៅ។
+```
+English:
+```
+🌾 Flood risk in Peam Ro district, Prey Veng: 🔴 High (75%).
+Sorry, we can't advise on harvesting for this crop yet. See “How to prepare” for general advice.
+```
+
+#### Harvest answer: unknown_stage ☐
+
+Khmer:
+```
+🌾 ហានិភ័យទឹកជំនន់នៅស្រុកពាមរក៍ ខេត្តព្រៃវែង៖ 🔴 ខ្ពស់ (៧៥%)។
+វាអាស្រ័យលើថាតើគ្រាប់ស្រូវទុំហើយឬនៅ។ ប្រមូលផលឲ្យបានឆាប់ ប្រសិនបើគ្រាប់ស្រូវទុំហើយ។ ប្រសិនបើមិនទាន់ទុំ ការប្រមូលផលមុនពេលនឹងធ្វើឲ្យខាតទិន្នផល។ វាយ /crop ដើម្បីបញ្ចូលថ្ងៃដាំ ដើម្បីទទួលបានដំបូន្មានច្បាស់ជាងនេះ។
+```
+English:
+```
+🌾 Flood risk in Peam Ro district, Prey Veng: 🔴 High (75%).
+It depends on whether the grain is mature. Harvest early if the grain is mature. If it isn't mature, harvesting early loses yield. Type /crop to add your planting date for clearer advice.
+```
+
+#### Harvest answer: not_planted_high ☐
+
+Khmer:
+```
+🌾 ហានិភ័យទឹកជំនន់នៅស្រុកពាមរក៍ ខេត្តព្រៃវែង៖ 🔴 ខ្ពស់ (៧៥%)។
+អ្នកមិនទាន់បានដាំនៅឡើយទេ។ ពន្យារពេលស្ទូងប្រហែលមួយសប្តាហ៍។ រហូតដល់ហានិភ័យធ្លាក់ចុះ។
+```
+English:
+```
+🌾 Flood risk in Peam Ro district, Prey Veng: 🔴 High (75%).
+You haven't planted yet. Delay transplanting by about one week. Wait until the risk goes down.
+```
+
+#### Harvest answer: not_planted ☐
+
+Khmer:
+```
+🌾 ហានិភ័យទឹកជំនន់នៅស្រុកពាមរក៍ ខេត្តព្រៃវែង៖ 🔴 ខ្ពស់ (៧៥%)។
+អ្នកមិនទាន់បានដាំនៅឡើយទេ ដូច្នេះមិនទាន់មានអ្វីត្រូវប្រមូលផលទេ។ សូមបន្តតាមដានការព្យាករ មុនពេលស្ទូង។
+```
+English:
+```
+🌾 Flood risk in Peam Ro district, Prey Veng: 🔴 High (75%).
+You haven't planted yet, so there is nothing to harvest. Keep checking the forecast before you transplant.
+```
+
+#### Harvest answer: mature_high ☐
+
+Khmer:
+```
+🌾 ហានិភ័យទឹកជំនន់នៅស្រុកពាមរក៍ ខេត្តព្រៃវែង៖ 🔴 ខ្ពស់ (៧៥%)។
+ស្រូវវស្សារបស់អ្នកមានអាយុប្រហែល ១១៨ ថ្ងៃ។ <b>បាទ/ចាស</b> ប្រសិនបើគ្រាប់ស្រូវទុំហើយ សូមប្រមូលផលឲ្យបានឆាប់ មុនថ្ងៃសៅរ៍ ២០ កញ្ញា ហើយរើផលទៅទុកនៅកន្លែងខ្ពស់។
+```
+English:
+```
+🌾 Flood risk in Peam Ro district, Prey Veng: 🔴 High (75%).
+Your wet-season rice is about 118 days old. <b>Yes</b>, if the grain is mature, harvest early before Saturday 20 Sep and store the harvest on higher ground.
+```
+
+#### Harvest answer: mature_low ☐
+
+Khmer:
+```
+🌾 ហានិភ័យទឹកជំនន់នៅស្រុកពាមរក៍ ខេត្តព្រៃវែង៖ 🔴 ខ្ពស់ (៧៥%)។
+ស្រូវវស្សារបស់អ្នកមានអាយុប្រហែល ១១៨ ថ្ងៃ។ មិនមានហានិភ័យទឹកជំនន់ខ្ពស់ក្នុង ១០ ថ្ងៃខាងមុខទេ។ អ្នកអាចប្រមូលផលតាមពេលធម្មតា ហើយបន្តតាមដានការព្រមាន។
+```
+English:
+```
+🌾 Flood risk in Peam Ro district, Prey Veng: 🔴 High (75%).
+Your wet-season rice is about 118 days old. No high flood risk is expected in the next 10 days. You can harvest at the normal time and keep watching for alerts.
+```
+
+#### Harvest answer: immature_high ☐
+
+Khmer:
+```
+🌾 ហានិភ័យទឹកជំនន់នៅស្រុកពាមរក៍ ខេត្តព្រៃវែង៖ 🔴 ខ្ពស់ (៧៥%)។
+ស្រូវវស្សារបស់អ្នកមានអាយុប្រហែល ១១៨ ថ្ងៃ។ <b>មិនទាន់ទេ</b>។ ដំណាំរបស់អ្នកប្រហែលជាមិនទាន់ទុំ ការប្រមូលផលឥឡូវនឹងខាតទិន្នផលច្រើន។ ជំនួសវិញ៖
+• រើគ្រាប់ពូជ និងជី ទៅទុកនៅកន្លែងខ្ពស់។
+• ទាក់ទងស្ថាប័នឥណទានរបស់អ្នកឲ្យបានឆាប់ ប្រសិនបើអ្នករំពឹងថានឹងខាតបង់។
+```
+English:
+```
+🌾 Flood risk in Peam Ro district, Prey Veng: 🔴 High (75%).
+Your wet-season rice is about 118 days old. <b>Not yet.</b> Your crop is probably not mature, so harvesting now would lose much of the yield. Instead:
+• Move seed and fertiliser to higher ground.
+• Contact your lender early if you expect losses.
+```
+
+#### Harvest answer: immature_low ☐
+
+Khmer:
+```
+🌾 ហានិភ័យទឹកជំនន់នៅស្រុកពាមរក៍ ខេត្តព្រៃវែង៖ 🔴 ខ្ពស់ (៧៥%)។
+ស្រូវវស្សារបស់អ្នកមានអាយុប្រហែល ១១៨ ថ្ងៃ។ <b>មិនទាន់ទេ</b>។ ដំណាំរបស់អ្នកមិនទាន់ទុំ ហើយហានិភ័យទឹកជំនន់មិនខ្ពស់។ សូមបន្តថែទាំធម្មតា។
+```
+English:
+```
+🌾 Flood risk in Peam Ro district, Prey Veng: 🔴 High (75%).
+Your wet-season rice is about 118 days old. <b>Not yet.</b> Your crop isn't mature and flood risk isn't high. Keep caring for it as usual.
+```

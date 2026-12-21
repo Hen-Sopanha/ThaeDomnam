@@ -1,0 +1,4 @@
+# Ranges so pip picks versions that work with your Python (3.10 or newer).
+python-telegram-bot>=22.0,<23
+google-genai>=2.30,<4
+python-dotenv>=1.0,<2

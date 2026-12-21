@@ -1,0 +1,347 @@
+"""All farmer-facing text: Khmer first, English underneath.
+
+Every Khmer string here is a DRAFT and is listed in KHMER_TO_REVIEW.md (section "Telegram bot")
+for the team lead to check. Messages use Telegram HTML formatting.
+"""
+
+from __future__ import annotations
+
+from datetime import date
+from html import escape
+
+from advice import CROPS
+from data import DistrictRisk, District
+
+KM_DIGITS = "០១២៣៤៥៦៧៨៩"
+KM_MONTHS = ["មករា", "កុម្ភៈ", "មីនា", "មេសា", "ឧសភា", "មិថុនា", "កក្កដា", "សីហា", "កញ្ញា", "តុលា", "វិច្ឆិកា", "ធ្នូ"]
+# Monday first, to match date.weekday()
+KM_WEEKDAYS = ["ច័ន្ទ", "អង្គារ", "ពុធ", "ព្រហស្បតិ៍", "សុក្រ", "សៅរ៍", "អាទិត្យ"]
+EN_WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+
+LEVEL_EMOJI = {"low": "🟢", "medium": "🟡", "high": "🔴"}
+LEVEL_KM = {"low": "ទាប", "medium": "មធ្យម", "high": "ខ្ពស់"}
+LEVEL_EN = {"low": "Low", "medium": "Medium", "high": "High"}
+
+CROP_KM = {"wet_rice": "ស្រូវវស្សា", "dry_rice": "ស្រូវប្រាំង", "vegetables": "បន្លែ", "other": "ផ្សេងៗ"}
+CROP_EN = {"wet_rice": "Wet-season rice", "dry_rice": "Dry-season rice", "vegetables": "Vegetables", "other": "Other"}
+
+# Reply-keyboard buttons (the text must match exactly when pressed)
+BTN_FORECAST = "📊 ការព្យាករ · My forecast"
+BTN_HARVEST = "🌾 គួរប្រមូលផលឥឡូវទេ? · Harvest now?"
+BTN_PREPARE = "🧰 ត្រៀមខ្លួន · How to prepare"
+BTN_NOT_SURE = "មិនដឹងច្បាស់ · Not sure"
+BTN_NONE = "មិនមែនទេ · None of these"
+
+
+# ---------- helpers ----------
+
+def km_num(value) -> str:
+    return "".join(KM_DIGITS[int(c)] if c.isdigit() else c for c in str(value))
+
+
+def pct(p: float) -> int:
+    return round(p * 100)
+
+
+def km_date(d: date, weekday: bool = True, year: bool = False) -> str:
+    parts = [KM_WEEKDAYS[d.weekday()]] if weekday else []
+    parts += [km_num(d.day), KM_MONTHS[d.month - 1]]
+    if year:
+        parts.append(km_num(d.year))
+    return " ".join(parts)
+
+
+def en_date(d: date, weekday: bool = True, year: bool = False) -> str:
+    text = f"{d.day} {d.strftime('%b')}" + (f" {d.year}" if year else "")
+    return f"{EN_WEEKDAYS[d.weekday()]} {text}" if weekday else text
+
+
+def bi(km: str, en: str) -> str:
+    """Khmer block, then the English block in italics."""
+    return f"{km}\n\n<i>{en}</i>"
+
+
+def e(text: str) -> str:
+    return escape(text, quote=False)
+
+
+def place_km(d: District) -> str:
+    return f"ស្រុក{d.name_km} ខេត្ត{d.province_km}"
+
+
+def place_en(d: District) -> str:
+    return f"{d.name_en} district, {d.province_en}"
+
+
+def demo_footer(show: bool) -> str:
+    return "\n\n<code>ទិន្នន័យសាកល្បង · Demo data</code>" if show else ""
+
+
+COVERAGE = ("បច្ចុប្បន្ន យើងគ្របដណ្តប់តែខេត្តព្រៃវែង កណ្តាល និងកំពង់ចាម។",
+            "For now we cover Prey Veng, Kandal and Kampong Cham provinces.")
+
+
+# ---------- onboarding ----------
+
+def welcome() -> str:
+    return bi(
+        "សួស្តី! 👋 ខ្ញុំជា <b>ThaeDomnam</b> ជំនួយការព្រមានទឹកជំនន់សម្រាប់កសិករ។ "
+        "ខ្ញុំនឹងផ្ញើការព្រមានមកអ្នក នៅពេលហានិភ័យទឹកជំនន់នៅស្រុករបស់អ្នកខ្ពស់ "
+        "ហើយអ្នកអាចសួរខ្ញុំពីរបៀបត្រៀមខ្លួន និងការពារដំណាំ។",
+        "Hello! 👋 I'm <b>ThaeDomnam</b>, a flood early-warning assistant for farmers. "
+        "I'll alert you when flood risk in your district is high, and you can ask me how to prepare "
+        "and protect your crop.",
+    )
+
+
+def ask_district() -> str:
+    return bi(
+        f"តើស្រែ ឬចម្ការរបស់អ្នកនៅស្រុកណា? សូមវាយឈ្មោះស្រុក (ឧ. ពាមរក៍)។\n{COVERAGE[0]}",
+        f"Which district is your field in? Please type the district name (e.g. Peam Ro).\n{COVERAGE[1]}",
+    )
+
+
+def district_suggest() -> str:
+    return bi("រកមិនឃើញឈ្មោះស្រុកនោះច្បាស់ទេ។ តើអ្នកចង់និយាយពីស្រុកណាមួយខាងក្រោមនេះទេ?",
+              "I couldn't find that district exactly. Did you mean one of these?")
+
+
+def district_not_found() -> str:
+    return bi(
+        f"សូមអភ័យទោស ស្រុកនេះមិនទាន់មាននៅក្នុងគម្រោងសាកល្បងរបស់យើងទេ។ {COVERAGE[0]} សូមវាយឈ្មោះស្រុកម្តងទៀត។",
+        f"Sorry, that district isn't covered by our pilot yet. {COVERAGE[1]} Please type the district name again.",
+    )
+
+
+def district_set(d: District) -> str:
+    return bi(f"✅ បានកំណត់៖ {place_km(d)}។", f"✅ Set: {place_en(d)}.")
+
+
+def ask_crop() -> str:
+    return bi("តើអ្នកដាំដំណាំអ្វី?", "What are you growing?")
+
+
+def crop_button(crop: str) -> str:
+    return f"{CROP_KM[crop]} · {CROP_EN[crop]}"
+
+
+def ask_crop_other() -> str:
+    return bi("សូមវាយឈ្មោះដំណាំរបស់អ្នក។", "Please type the name of your crop.")
+
+
+def crop_other_note(name: str) -> str:
+    return bi(
+        f"អរគុណ។ សូមអភ័យទោស យើងមិនទាន់អាចផ្តល់ដំបូន្មានជាក់លាក់សម្រាប់ដំណាំ «{e(name)}» បានទេ។ "
+        "អ្នកនឹងនៅតែទទួលបានការព្រមានទឹកជំនន់ និងដំបូន្មានទូទៅពីការត្រៀមខ្លួន។",
+        f"Thank you. Sorry, we can't give crop-specific advice for “{e(name)}” yet. "
+        "You'll still get flood alerts and general advice on preparing for floods.",
+    )
+
+
+def ask_planting() -> str:
+    return bi(
+        "តើអ្នកបានដាំ ឬស្ទូងនៅថ្ងៃណា? សូមវាយជា ថ្ងៃ/ខែ/ឆ្នាំ (ឧ. ១៥/០៧/២០២៥)។ "
+        "ប្រសិនបើមិនទាន់ដាំ សូមវាយថ្ងៃដែលអ្នកគ្រោងនឹងដាំ។",
+        "When did you plant or transplant? Type it as day/month/year (e.g. 15/07/2025). "
+        "If you haven't planted yet, type the date you plan to plant.",
+    )
+
+
+def planting_bad() -> str:
+    return bi("ខ្ញុំមិនយល់កាលបរិច្ឆេទនោះទេ។ សូមវាយជា ថ្ងៃ/ខែ/ឆ្នាំ ឧ. ១៥/០៧/២០២៥។",
+              "I didn't understand that date. Please type it as day/month/year, e.g. 15/07/2025.")
+
+
+def subscribed(d: District) -> str:
+    return bi(
+        f"🎉 រួចរាល់! អ្នកបានចុះឈ្មោះទទួលការព្រមានសម្រាប់{place_km(d)}។ "
+        "ខ្ញុំនឹងផ្ញើសារមកអ្នក នៅពេលហានិភ័យទឹកជំនន់ខ្ពស់។ "
+        "ប្រើប៊ូតុងខាងក្រោម ឬសួរខ្ញុំដោយផ្ទាល់ពីការត្រៀមខ្លួនសម្រាប់ទឹកជំនន់។",
+        f"🎉 All set! You're subscribed to alerts for {place_en(d)}. "
+        "I'll message you when flood risk is high. "
+        "Use the buttons below, or ask me anything about preparing for floods.",
+    )
+
+
+def not_subscribed() -> str:
+    return bi("សូមចុះឈ្មោះជាមុនសិន ដោយវាយ /start។", "Please subscribe first by typing /start.")
+
+
+def stopped() -> str:
+    return bi("អ្នកបានឈប់ទទួលការព្រមានហើយ។ វាយ /start ដើម្បីចុះឈ្មោះម្តងទៀត។",
+              "You've stopped alerts. Type /start to subscribe again.")
+
+
+def help_text() -> str:
+    return bi(
+        "<b>របៀបប្រើ</b>\n"
+        "• ចុចប៊ូតុងខាងក្រោម ដើម្បីមើលការព្យាករ ឬដំបូន្មាន\n"
+        "• វាយសំណួររបស់អ្នកជាភាសាខ្មែរ ឧ. «តើខ្ញុំគួររើជីទៅណា?»\n"
+        "• /district ប្តូរស្រុក · /crop ប្តូរដំណាំ · /stop ឈប់ទទួលការព្រមាន",
+        "<b>How to use</b>\n"
+        "• Tap the buttons below for your forecast or advice\n"
+        "• Type your question, e.g. “Where should I move my fertiliser?”\n"
+        "• /district change district · /crop change crop · /stop stop alerts",
+    )
+
+
+# ---------- forecast and alerts ----------
+
+def _drivers(risk: DistrictRisk, drivers: dict) -> tuple[str, str]:
+    known = [drivers[d] for d in risk.drivers if d in drivers][:3]
+    return "\n".join(f"• {d['km']}" for d in known), "\n".join(f"• {d['en']}" for d in known)
+
+
+def _actions(action_ids: list[str], actions: dict) -> tuple[str, str]:
+    known = [actions[a] for a in action_ids if a in actions]
+    return "\n".join(f"• {a['km']}" for a in known), "\n".join(f"• {a['en']}" for a in known)
+
+
+def _strip(risk: DistrictRisk) -> str:
+    return "".join(LEVEL_EMOJI[d.risk_level] for d in risk.days)
+
+
+def forecast_message(risk: DistrictRisk, today: date, action_ids: list[str],
+                     actions: dict, drivers: dict, show_demo: bool) -> str:
+    d, lvl, p = risk.district, risk.risk_level, pct(risk.probability)
+    drv_km, drv_en = _drivers(risk, drivers)
+    act_km, act_en = _actions(action_ids, actions)
+    peak = risk.peak
+
+    km = [f"🌊 <b>ហានិភ័យទឹកជំនន់៖ {place_km(d)}</b>",
+          f"ថ្ងៃនេះ ({km_date(today)})៖ {LEVEL_EMOJI[lvl]} <b>{LEVEL_KM[lvl]}</b> ({km_num(p)}%)"]
+    en = [f"🌊 <b>Flood risk: {place_en(d)}</b>",
+          f"Today ({en_date(today)}): {LEVEL_EMOJI[lvl]} <b>{LEVEL_EN[lvl]}</b> ({p}%)"]
+    if risk.days:
+        first, last = risk.days[0].date, risk.days[-1].date
+        km.append(f"\n<b>{km_num(len(risk.days))} ថ្ងៃខាងមុខ</b> ({km_date(first, False)} – {km_date(last, False)})\n{_strip(risk)}")
+        en.append(f"\n<b>Next {len(risk.days)} days</b> ({en_date(first, False)} – {en_date(last, False)})\n{_strip(risk)}")
+        if peak.risk_level != "low":
+            km.append(f"ខ្ពស់បំផុត៖ {km_date(peak.date)} — {LEVEL_KM[peak.risk_level]} ({km_num(pct(peak.probability))}%)")
+            en.append(f"Highest: {en_date(peak.date)} — {LEVEL_EN[peak.risk_level]} ({pct(peak.probability)}%)")
+    if drv_km:
+        km.append(f"\n<b>មូលហេតុ</b>\n{drv_km}")
+        en.append(f"\n<b>Why</b>\n{drv_en}")
+    if act_km:
+        km.append(f"\n<b>អ្វីដែលត្រូវធ្វើ</b>\n{act_km}")
+        en.append(f"\n<b>What to do</b>\n{act_en}")
+    return bi("\n".join(km), "\n".join(en)) + demo_footer(show_demo)
+
+
+def alert_message(risk: DistrictRisk, today: date, action_ids: list[str],
+                  actions: dict, drivers: dict, show_demo: bool) -> str:
+    d, p = risk.district, pct(risk.probability)
+    drv_km, drv_en = _drivers(risk, drivers)
+    act_km, act_en = _actions(action_ids, actions)
+    peak = risk.peak
+
+    km = [f"⚠️ <b>ការព្រមានទឹកជំនន់៖ {place_km(d)}</b>",
+          f"ហានិភ័យទឹកជំនន់ {LEVEL_EMOJI['high']} <b>ខ្ពស់</b> ({km_num(p)}%)។"]
+    en = [f"⚠️ <b>FLOOD WARNING: {place_en(d)}</b>",
+          f"Flood risk is {LEVEL_EMOJI['high']} <b>HIGH</b> ({p}%)."]
+    if peak and peak.probability >= risk.probability:
+        km[-1] += f" ខ្ពស់បំផុតនៅថ្ងៃ{km_date(peak.date)} ({km_num(pct(peak.probability))}%)។"
+        en[-1] += f" Highest on {en_date(peak.date)} ({pct(peak.probability)}%)."
+    if drv_km:
+        km.append(f"\n<b>មូលហេតុ</b>\n{drv_km}")
+        en.append(f"\n<b>Why</b>\n{drv_en}")
+    km.append(f"\n<b>អ្វីដែលត្រូវធ្វើឥឡូវនេះ</b>\n{act_km}")
+    en.append(f"\n<b>What to do now</b>\n{act_en}")
+    km.append("\nសួរខ្ញុំបាន ប្រសិនបើអ្នកមានសំណួរ។")
+    en.append("\nAsk me if you have any questions.")
+    return bi("\n".join(km), "\n".join(en)) + demo_footer(show_demo)
+
+
+def no_forecast(today: date) -> str:
+    return bi(f"មិនទាន់មានការព្យាករសម្រាប់ថ្ងៃ{km_date(today, year=True)} នៅឡើយទេ។",
+              f"No forecast is available for {en_date(today, year=True)} yet.")
+
+
+# ---------- fixed answers (buttons) ----------
+
+def prepare_checklist() -> str:
+    return bi(
+        "🧰 <b>របៀបត្រៀមខ្លួនមុនទឹកជំនន់</b>\n"
+        "• រើគ្រាប់ពូជ ជី និងស្រូវដែលទុកក្នុងផ្ទះ ទៅកន្លែងខ្ពស់ ហើយគ្របឲ្យជិត\n"
+        "• រើសត្វពាហនៈ និងសត្វចិញ្ចឹម ទៅកន្លែងខ្ពស់\n"
+        "• ពិនិត្យ និងសម្អាតប្រឡាយបង្ហូរទឹកជុំវិញស្រែ\n"
+        "• រក្សាម៉ាស៊ីនបូមទឹក និងឧបករណ៍កសិកម្ម នៅកន្លែងសុវត្ថិភាព\n"
+        "• ដាក់ឯកសារសំខាន់ៗ (អត្តសញ្ញាណប័ណ្ណ កិច្ចសន្យាប្រាក់កម្ចី) ក្នុងថង់ការពារទឹក\n"
+        "• សាកថ្មទូរស័ព្ទ ហើយតាមដានការព្រមានពីអាជ្ញាធរមូលដ្ឋាន",
+        "🧰 <b>How to prepare before a flood</b>\n"
+        "• Move seed, fertiliser and stored rice to higher ground and cover them\n"
+        "• Move cattle and other animals to higher ground\n"
+        "• Check and clear the drainage channels around your fields\n"
+        "• Keep water pumps and farm equipment somewhere safe\n"
+        "• Put important documents (ID card, loan papers) in a waterproof bag\n"
+        "• Charge your phone and follow warnings from local authorities",
+    )
+
+
+def harvest_answer(case: str, risk: DistrictRisk | None, crop: str | None, days: int | None,
+                   actions: dict) -> str:
+    lvl = risk.risk_level if risk else None
+    head_km = head_en = ""
+    if risk:
+        head_km = f"ហានិភ័យទឹកជំនន់នៅ{place_km(risk.district)}៖ {LEVEL_EMOJI[lvl]} {LEVEL_KM[lvl]} ({km_num(pct(risk.probability))}%)។\n"
+        head_en = f"Flood risk in {place_en(risk.district)}: {LEVEL_EMOJI[lvl]} {LEVEL_EN[lvl]} ({pct(risk.probability)}%).\n"
+    peak = risk.peak if risk else None
+    peak_km = f" មុនថ្ងៃ{km_date(peak.date)}" if peak else ""
+    peak_en = f" before {en_date(peak.date)}" if peak else ""
+    crop_km = CROP_KM.get(crop or "", "")
+    crop_en = CROP_EN.get(crop or "", "").lower()
+    age_km = f"{crop_km}របស់អ្នកមានអាយុប្រហែល {km_num(days)} ថ្ងៃ។ " if days is not None and days >= 0 else ""
+    age_en = f"Your {crop_en} is about {days} days old. " if days is not None and days >= 0 else ""
+
+    texts = {
+        "other_crop": (
+            "សូមអភ័យទោស យើងមិនទាន់អាចផ្តល់ដំបូន្មានអំពីការប្រមូលផលសម្រាប់ដំណាំនេះបានទេ។ "
+            "សូមមើល «ត្រៀមខ្លួន» សម្រាប់ដំបូន្មានទូទៅ។",
+            "Sorry, we can't advise on harvesting for this crop yet. See “How to prepare” for general advice."),
+        "unknown_stage": (
+            f"វាអាស្រ័យលើថាតើគ្រាប់ស្រូវទុំហើយឬនៅ។ {actions['harvest_early']['km']} "
+            "ប្រសិនបើមិនទាន់ទុំ ការប្រមូលផលមុនពេលនឹងធ្វើឲ្យខាតទិន្នផល។ វាយ /crop ដើម្បីបញ្ចូលថ្ងៃដាំ ដើម្បីទទួលបានដំបូន្មានច្បាស់ជាងនេះ។",
+            f"It depends on whether the grain is mature. {actions['harvest_early']['en']} "
+            "If it isn't mature, harvesting early loses yield. Type /crop to add your planting date for clearer advice."),
+        "not_planted_high": (
+            f"អ្នកមិនទាន់បានដាំនៅឡើយទេ។ {actions['delay_transplant']['km']} រហូតដល់ហានិភ័យធ្លាក់ចុះ។",
+            f"You haven't planted yet. {actions['delay_transplant']['en']} Wait until the risk goes down."),
+        "not_planted": (
+            "អ្នកមិនទាន់បានដាំនៅឡើយទេ ដូច្នេះមិនទាន់មានអ្វីត្រូវប្រមូលផលទេ។ សូមបន្តតាមដានការព្យាករ មុនពេលស្ទូង។",
+            "You haven't planted yet, so there is nothing to harvest. Keep checking the forecast before you transplant."),
+        "mature_high": (
+            f"{age_km}<b>បាទ/ចាស</b> ប្រសិនបើគ្រាប់ស្រូវទុំហើយ សូមប្រមូលផលឲ្យបានឆាប់{peak_km} ហើយរើផលទៅទុកនៅកន្លែងខ្ពស់។",
+            f"{age_en}<b>Yes</b>, if the grain is mature, harvest early{peak_en} and store the harvest on higher ground."),
+        "mature_low": (
+            f"{age_km}មិនមានហានិភ័យទឹកជំនន់ខ្ពស់ក្នុង ១០ ថ្ងៃខាងមុខទេ។ អ្នកអាចប្រមូលផលតាមពេលធម្មតា ហើយបន្តតាមដានការព្រមាន។",
+            f"{age_en}No high flood risk is expected in the next 10 days. You can harvest at the normal time and keep watching for alerts."),
+        "immature_high": (
+            f"{age_km}<b>មិនទាន់ទេ</b>។ ដំណាំរបស់អ្នកប្រហែលជាមិនទាន់ទុំ ការប្រមូលផលឥឡូវនឹងខាតទិន្នផលច្រើន។ ជំនួសវិញ៖\n"
+            f"• {actions['move_inputs']['km']}\n• {actions['contact_lender']['km']}",
+            f"{age_en}<b>Not yet.</b> Your crop is probably not mature, so harvesting now would lose much of the yield. Instead:\n"
+            f"• {actions['move_inputs']['en']}\n• {actions['contact_lender']['en']}"),
+        "immature_low": (
+            f"{age_km}<b>មិនទាន់ទេ</b>។ ដំណាំរបស់អ្នកមិនទាន់ទុំ ហើយហានិភ័យទឹកជំនន់មិនខ្ពស់។ សូមបន្តថែទាំធម្មតា។",
+            f"{age_en}<b>Not yet.</b> Your crop isn't mature and flood risk isn't high. Keep caring for it as usual."),
+    }
+    km, en = texts[case]
+    return bi(f"🌾 {head_km}{km}", f"🌾 {head_en}{en}")
+
+
+def ai_unavailable() -> str:
+    return bi("សូមអភ័យទោស ខ្ញុំមិនអាចឆ្លើយសំណួរនេះបាននៅពេលនេះទេ។ សូមសាកល្បងប្រើប៊ូតុងខាងក្រោម។",
+              "Sorry, I can't answer that right now. Please try the buttons below.")
+
+
+def profile_summary(d: District, crop: str | None, crop_other: str | None, planting: date | None) -> str:
+    crop_km = e(crop_other) if crop == "other" and crop_other else CROP_KM.get(crop or "", "—")
+    crop_en = e(crop_other) if crop == "other" and crop_other else CROP_EN.get(crop or "", "—")
+    plant_km = km_date(planting, weekday=False, year=True) if planting else "មិនដឹងច្បាស់"
+    plant_en = en_date(planting, weekday=False, year=True) if planting else "not sure"
+    return bi(
+        f"📍 {place_km(d)}\n🌱 {crop_km}\n📅 ថ្ងៃដាំ៖ {plant_km}",
+        f"📍 {place_en(d)}\n🌱 {crop_en}\n📅 Planting date: {plant_en}",
+    )
+
+
+assert set(CROP_KM) == set(CROPS)
