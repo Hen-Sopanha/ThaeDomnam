@@ -16,14 +16,14 @@ import { FLOOD_COLOR } from './RiskMap.jsx';
 
 /**
  * One district's daily risk probability over the replay window.
- * Props: rows [{date, probability, risk_level, observed_flood}], currentDate, ticks[]
+ * Props: rows [{date, probability, risk_level, watch, observed_flood}], currentDate, ticks[]
  */
 export default function ReplayChart({ rows, currentDate, ticks }) {
   const { t, lang } = useI18n();
   const colors = riskColors();
-  const accent = cssVar('--accent', '#0f6e78');
-  const muted = cssVar('--text-muted', '#5a6b75');
-  const grid = cssVar('--border', '#dde3e7');
+  const ink = cssVar('--text', '#191c1a');
+  const muted = cssVar('--text-muted', '#5b605b');
+  const grid = cssVar('--border', '#d3d5cf');
 
   const data = useMemo(() => rows.map((r) => ({ ...r, pct: Math.round(r.probability * 100) })), [rows]);
 
@@ -45,7 +45,7 @@ export default function ReplayChart({ rows, currentDate, ticks }) {
   const tick = { fill: muted, fontSize: 12 };
 
   return (
-    <ResponsiveContainer width="100%" height={210}>
+    <ResponsiveContainer width="100%" height={180}>
       <ComposedChart data={data} margin={{ top: 18, right: 12, bottom: 0, left: -18 }}>
         <defs>
           <pattern id="flood-hatch-chart" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -62,14 +62,14 @@ export default function ReplayChart({ rows, currentDate, ticks }) {
             fill="url(#flood-hatch-chart)"
             fillOpacity={1}
             stroke="none"
-            label={i === 0 ? { value: t('replay.chart.flooded'), position: 'insideTop', fill: FLOOD_COLOR, fontSize: 12, fontWeight: 600 } : undefined}
+            label={i === 0 ? { value: t('replay.chart.flooded'), position: 'top', fill: FLOOD_COLOR, fontSize: 12, fontWeight: 600 } : undefined}
           />
         ))}
         <ReferenceLine
           y={65}
           stroke={colors.high}
           strokeDasharray="4 4"
-          label={{ value: t('replay.chart.threshold'), position: 'insideTopLeft', fill: colors.high, fontSize: 12, dy: -14 }}
+          label={{ value: t('replay.chart.threshold'), position: 'insideBottomLeft', fill: colors.high, fontSize: 12 }}
         />
         <XAxis
           dataKey="date"
@@ -91,13 +91,14 @@ export default function ReplayChart({ rows, currentDate, ticks }) {
                 <div>
                   {t(`risk.${r.risk_level}`)} · {r.pct}%
                 </div>
+                {r.watch && <div>{t('watch.key')}</div>}
                 {r.observed_flood && <div className="chart-tooltip__flood">{t('replay.chart.flooded')}</div>}
               </div>
             );
           }}
         />
-        <ReferenceLine x={currentDate} stroke="#10242e" strokeWidth={1.5} />
-        <Line type="monotone" dataKey="pct" stroke={accent} strokeWidth={2} dot={false} activeDot={{ r: 5, stroke: '#fff', strokeWidth: 2 }} isAnimationActive={false} />
+        <ReferenceLine x={currentDate} stroke={ink} strokeWidth={1.5} />
+        <Line type="monotone" dataKey="pct" stroke={ink} strokeWidth={2} dot={false} activeDot={{ r: 5, stroke: '#fff', strokeWidth: 2 }} isAnimationActive={false} />
       </ComposedChart>
     </ResponsiveContainer>
   );

@@ -1,22 +1,22 @@
 .toggle {
   display: inline-flex;
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  border: 1px solid #fff;
+  border-radius: var(--radius);
   overflow: hidden;
 }
 
 .btn {
   padding: 6px 14px;
   border: 0;
-  background: var(--surface);
-  color: var(--text-muted);
+  background: none;
+  color: #fff;
   font: inherit;
   font-size: 15px;
   cursor: pointer;
 }
 
 .btn + .btn {
-  border-left: 1px solid var(--border);
+  border-left: 1px solid #fff;
 }
 
 .btn[lang='km'] {
@@ -24,6 +24,6 @@
 }
 
 .on {
-  background: var(--accent);
-  color: #fff;
+  background: #fff;
+  color: var(--enamel);
 }

@@ -1,0 +1,89 @@
+{
+ "trained_on": "2015-2024",
+ "flooded_means": "at least 10% of the district under floodwater (Sentinel-1)",
+ "high_means": "at least 65% chance of flooding within 7 days",
+ "tests": [
+  {
+   "season": 2025,
+   "district_days": 4866,
+   "flooded_share": 0.245,
+   "auc": 0.954,
+   "brier": 0.081,
+   "brier_if_nothing_changes": 0.112,
+   "auc_not_yet_flooded": 0.941,
+   "high_correct": 0.866,
+   "floods_caught_high": 0.505,
+   "floods_caught_medium_or_high": 0.76,
+   "new_floods": 35,
+   "warned_high": 5,
+   "median_lead_days": 7,
+   "warned_medium_or_high": 19
+  },
+  {
+   "season": 2026,
+   "district_days": 5712,
+   "flooded_share": 0.105,
+   "auc": 0.981,
+   "brier": 0.032,
+   "brier_if_nothing_changes": 0.052,
+   "auc_not_yet_flooded": 0.957,
+   "high_correct": 0.846,
+   "floods_caught_high": 0.85,
+   "floods_caught_medium_or_high": 0.943,
+   "new_floods": 21,
+   "warned_high": 13,
+   "median_lead_days": 6,
+   "warned_medium_or_high": 18
+  }
+ ],
+ "watch": {
+  "watch_means": "district not flooded, at least 22% chance that a flood starts within 7 days",
+  "seasons": [
+   {
+    "season": "2015-2024",
+    "high_only": {
+     "new_floods": 150,
+     "alerted": 24,
+     "alerts": 35,
+     "false_alerts": 8
+    },
+    "watch_or_high": {
+     "new_floods": 150,
+     "alerted": 89,
+     "alerts": 210,
+     "false_alerts": 105
+    }
+   },
+   {
+    "season": "2025",
+    "high_only": {
+     "new_floods": 35,
+     "alerted": 5,
+     "alerts": 7,
+     "false_alerts": 0
+    },
+    "watch_or_high": {
+     "new_floods": 35,
+     "alerted": 25,
+     "alerts": 47,
+     "false_alerts": 11
+    }
+   },
+   {
+    "season": "2026",
+    "high_only": {
+     "new_floods": 21,
+     "alerted": 13,
+     "alerts": 21,
+     "false_alerts": 4
+    },
+    "watch_or_high": {
+     "new_floods": 21,
+     "alerted": 20,
+     "alerts": 44,
+     "false_alerts": 18
+    }
+   }
+  ]
+ }
+}

@@ -1,11 +1,15 @@
 [
-  { "id": "upstream_discharge_rising", "source": "GloFAS", "en": "Upstream river discharge rising", "km": "លំហូរទឹកទន្លេពីខាងលើកំពុងកើនឡើង", "_review": true },
-  { "id": "mekong_level_high", "source": "MRC", "en": "Mekong water level near flood alert level", "km": "កម្ពស់ទឹកទន្លេមេគង្គជិតដល់កម្រិតប្រុងប្រយ័ត្ន", "_review": true },
-  { "id": "rain_3day_high", "source": "CHIRPS", "en": "Heavy rain in the last 3 days", "km": "ភ្លៀងធ្លាក់ខ្លាំងក្នុងរយៈពេល ៣ ថ្ងៃចុងក្រោយ", "_review": true },
-  { "id": "rain_forecast_high", "source": "Open-Meteo", "en": "Heavy rain forecast this week", "km": "មានការព្យាករថានឹងមានភ្លៀងធ្លាក់ខ្លាំងនៅសប្តាហ៍នេះ", "_review": true },
-  { "id": "soil_saturated", "source": "CHIRPS", "en": "Soil already saturated from recent rain", "km": "ដីឆ្អែតទឹករួចហើយ ដោយសារភ្លៀងថ្មីៗ", "_review": true },
-  { "id": "low_lying_floodplain", "source": "Sentinel-1", "en": "Low-lying area that flooded in past years", "km": "តំបន់ទំនាបដែលធ្លាប់លិចទឹកក្នុងឆ្នាំមុនៗ", "_review": true },
-  { "id": "satellite_water_expanding", "source": "Sentinel-1", "en": "Satellite shows standing water expanding", "km": "រូបភាពផ្កាយរណបបង្ហាញថាផ្ទៃទឹកកំពុងរីកធំ", "_review": true },
-  { "id": "river_levels_falling", "source": "MRC", "en": "River levels falling", "km": "កម្ពស់ទឹកទន្លេកំពុងស្រក", "_review": true },
-  { "id": "little_rain", "source": "Open-Meteo", "en": "Little rain recorded or forecast", "km": "មានភ្លៀងតិចតួច ទាំងបច្ចុប្បន្ន និងការព្យាករ", "_review": true }
+  { "id": "flooded_now", "source": "Sentinel-1 radar (Copernicus GFM)", "en": "Share of the district already flooded", "km": "ផ្ទៃដីស្រុកដែលកំពុងលិចទឹក", "_review": true },
+  { "id": "satellite_water_expanding", "source": "Sentinel-1 radar (Copernicus GFM)", "en": "Flooded area growing", "km": "ផ្ទៃលិចទឹកកំពុងរីកធំ", "_review": true },
+  { "id": "upstream_discharge_rising", "source": "GloFAS river model, Mekong at Kratie", "en": "Mekong flow upstream, rising over 7 days", "km": "លំហូរទន្លេមេគង្គខាងលើ កើនឡើងក្នុង ៧ ថ្ងៃ", "_review": true },
+  { "id": "river_flow_high", "source": "GloFAS river model, Mekong at Kratie", "en": "Mekong flow upstream, high for the season", "km": "លំហូរទន្លេមេគង្គខាងលើ ខ្ពស់សម្រាប់រដូវនេះ", "_review": true },
+  { "id": "rain_3day_high", "source": "Open-Meteo rainfall record", "en": "Heavy rain in the last 3 days", "km": "ភ្លៀងធ្លាក់ខ្លាំងក្នុងរយៈពេល ៣ ថ្ងៃចុងក្រោយ", "_review": true },
+  { "id": "rain_30day_high", "source": "Open-Meteo rainfall record", "en": "Very wet last 30 days", "km": "ភ្លៀងធ្លាក់ច្រើនក្នុងរយៈពេល ៣០ ថ្ងៃចុងក្រោយ", "_review": true },
+  { "id": "low_lying_floodplain", "source": "Sentinel-1 radar (Copernicus GFM)", "en": "Often flooded at this time of year, 2015–2024", "km": "ជាញឹកញាប់លិចទឹកនៅពេលនេះនៃឆ្នាំ ២០១៥–២០២៤", "_review": true },
+  { "id": "no_flooding_seen", "source": "Sentinel-1 radar (Copernicus GFM)", "en": "Little or no floodwater in the district", "km": "ស្ទើរតែគ្មានទឹកជំនន់ក្នុងស្រុក", "_review": true },
+  { "id": "river_levels_falling", "source": "GloFAS river model, Mekong at Kratie", "en": "Mekong flow upstream, falling over 7 days", "km": "លំហូរទន្លេមេគង្គខាងលើ ថយចុះក្នុង ៧ ថ្ងៃ", "_review": true },
+  { "id": "little_rain", "source": "Open-Meteo rainfall record", "en": "Little rain in the last 7 days", "km": "មានភ្លៀងតិចក្នុងរយៈពេល ៧ ថ្ងៃចុងក្រោយ", "_review": true },
+  { "id": "rarely_floods", "source": "Sentinel-1 radar (Copernicus GFM)", "en": "Rarely flooded at this time of year, 2015–2024", "km": "កម្រលិចទឹកនៅពេលនេះនៃឆ្នាំ ២០១៥–២០២៤", "_review": true },
+  { "id": "some_floodwater", "source": "Sentinel-1 radar (Copernicus GFM)", "en": "Some floodwater already in the district", "km": "មានទឹកជំនន់ខ្លះនៅក្នុងស្រុករួចហើយ", "_review": true },
+  { "id": "floods_some_years", "source": "Sentinel-1 radar (Copernicus GFM)", "en": "How often it floods at this time of year, 2015–2024", "km": "ភាពញឹកញាប់នៃទឹកជំនន់នៅពេលនេះនៃឆ្នាំ ២០១៥–២០២៤", "_review": true }
 ]

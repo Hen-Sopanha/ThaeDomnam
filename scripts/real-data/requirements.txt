@@ -1,0 +1,5 @@
+numpy
+openpyxl
+rasterio
+scikit-learn
+shapely

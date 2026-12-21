@@ -3,8 +3,11 @@
 
 export const RISK_LEVELS = ['low', 'medium', 'high'];
 
-const FALLBACK = { low: '#3f8f5a', medium: '#d9952b', high: '#c2412d' };
+const FALLBACK = { low: '#b4ccb0', medium: '#f0a62f', high: '#c42e22' };
 let cache = null;
+
+/** Same thresholds as scripts/real-data/build.py */
+export const levelOf = (p) => (p >= 0.65 ? 'high' : p >= 0.35 ? 'medium' : 'low');
 
 /** { low, medium, high } hex colours read from --risk-* CSS variables */
 export function riskColors() {
@@ -21,7 +24,7 @@ export function cssVar(name, fallback = '') {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
 }
 
-export const formatPct =(p) => `${Math.round(p * 100)}%`;
+export const formatPct = (p) => (p < 0.005 ? '<1%' : `${Math.round(p * 100)}%`);
 
 // Khmer dates are formatted by hand: Chrome's built-in Intl data has no Khmer locale
 // and silently falls back to English. Names are DRAFT (see KHMER_TO_REVIEW.md).
