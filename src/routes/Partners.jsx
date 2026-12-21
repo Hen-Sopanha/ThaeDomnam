@@ -1,154 +1,112 @@
 import { useMemo } from 'react';
 import PageHeader from '../components/PageHeader.jsx';
-import SummaryCards from '../components/SummaryCards.jsx';
-import PortfolioTable from '../components/PortfolioTable.jsx';
-import ExposureChart from '../components/ExposureChart.jsx';
-import { RISK_LEVELS, formatDate, formatPct } from '../components/risk.js';
-import { formatInt, formatUsdCompact } from '../components/money.js';
+import IssueSelect from '../components/IssueSelect.jsx';
+import ExposureShare from '../components/ExposureShare.jsx';
+import ExposureTable from '../components/ExposureTable.jsx';
+import PortfolioCheck from '../components/PortfolioCheck.jsx';
+import FloodHistory from '../components/FloodHistory.jsx';
+import { downloadCsv } from '../components/csv.js';
+import { formatDate } from '../components/risk.js';
+import { formatPeople } from '../components/format.js';
 import { useI18n } from '../i18n/I18nContext.jsx';
-import { useData } from '../data/useData.js';
-import { getDistricts, getForecast, getPortfolio } from '../data/api.js';
+import { useData, useForecast } from '../data/useData.js';
+import ForecastError from '../components/ForecastError.jsx';
+import { getCommunes, getDistricts, getExposure, getFloodHistory, getForecastIndex, underWaterOn } from '../data/api.js';
 
-const WEEK_DAYS = 7;
-const EXPOSURE_MIN_PROB = 0.35; // only Medium-or-above peaks count as exposed (same threshold as the legend)
-
-// Exposure this week = portfolio value × highest flood probability over today + next 7 days,
-// counted only when that peak is at least Medium (>= 35%); otherwise 0.
-function buildRows(data, pick) {
+function buildRows(data, forecast, pick) {
   const props = Object.fromEntries(data.districts.features.map((f) => [f.properties.district_id, f.properties]));
-  const risk = Object.fromEntries(data.forecast.districts.map((d) => [d.district_id, d]));
-  return data.portfolio.map((p) => {
-    const r = risk[p.district_id];
-    const peak7 = Math.max(r.probability, ...r.forecast.slice(0, WEEK_DAYS).map((f) => f.probability));
-    return {
-      district_id: p.district_id,
-      district: pick(props[p.district_id], 'name'),
-      province: pick(props[p.district_id], 'province'),
-      clients: p.clients,
-      value_usd: p.value_usd,
-      risk_level: r.risk_level,
-      probability: r.probability,
-      peak7,
-      exposure_usd: peak7 >= EXPOSURE_MIN_PROB ? Math.round(p.value_usd * peak7) : 0,
-    };
-  });
+  const risk = Object.fromEntries(forecast.districts.map((d) => [d.district_id, d]));
+  return data.exposure.map((e) => ({
+    district_id: e.district_id,
+    district: pick(props[e.district_id], 'name'),
+    province: pick(props[e.district_id], 'province'),
+    risk_level: risk[e.district_id].risk_level,
+    probability: risk[e.district_id].probability,
+    people: e.people,
+    cropland_ha: e.cropland_ha,
+    worst: e.families_affected_per_1000.worst,
+    worst_year: e.families_affected_per_1000.worst_year,
+    under_water: underWaterOn(e, forecast.generated_at)?.people ?? null, // null before FAO's record begins
+  }));
 }
 
-function downloadCsv(rows, t, generatedAt) {
-  const header = [
-    t('partners.col.district'),
-    t('partners.col.province'),
-    t('partners.col.clients'),
-    t('partners.col.value'),
-    t('partners.col.risk'),
-    t('partners.csv.probability'),
-    t('partners.col.peak7'),
-    t('partners.col.exposure'),
+function exportExposure(rows, period, t, generatedAt) {
+  const columns = [
+    ['district', t('partners.col.district')],
+    ['province', t('partners.col.province')],
+    ['risk_level', t('partners.col.risk')],
+    ['probability', t('panel.riskNow')],
+    ['people', t('partners.col.people')],
+    ['cropland_ha', t('partners.col.cropland')],
+    ['worst', t('partners.col.worst')],
+    ['worst_year', t('partners.csv.worstYear')],
+    ['under_water', t('partners.col.underWater', { period })],
   ];
-  const quote = (v) => `"${String(v).replace(/"/g, '""')}"`;
-  const lines = [
-    header,
-    ...rows.map((r) => [
-      r.district,
-      r.province,
-      r.clients,
-      r.value_usd,
-      t(`risk.${r.risk_level}`),
-      r.probability.toFixed(2),
-      r.peak7.toFixed(2),
-      r.exposure_usd,
-    ]),
-  ].map((cols) => cols.map(quote).join(','));
-  lines.push('', quote(t('partners.csv.note')));
-  // BOM so Excel opens Khmer text as UTF-8
-  const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `thaedomnam_portfolio_DEMO_${generatedAt}.csv`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(url);
+  const cell = (r, key) => (key === 'risk_level' ? t(`risk.${r.risk_level}`) : r[key]);
+  downloadCsv(
+    [
+      columns.map(([, label]) => label),
+      ...rows.map((r) => columns.map(([key]) => cell(r, key))),
+      [],
+      [t('partners.method.body')],
+    ],
+    `thaedomnam_exposure_${generatedAt}.csv`
+  );
 }
 
 export default function Partners() {
   const { t, lang, pick } = useI18n();
-  const { data, error } = useData({ districts: getDistricts, forecast: getForecast, portfolio: getPortfolio });
+  const { data, error } = useData({ districts: getDistricts, forecastIndex: getForecastIndex, exposure: getExposure, history: getFloodHistory, communes: getCommunes });
+  const { forecast, error: forecastError, retry: retryForecast } = useForecast(data?.forecastIndex);
 
-  const rows = useMemo(() => (data ? buildRows(data, pick) : []), [data, pick]);
+  const rows = useMemo(() => (data && forecast ? buildRows(data, forecast, pick) : []), [data, forecast, pick]);
+  const districts = useMemo(() => data?.districts.features.map((f) => f.properties) ?? [], [data]);
 
-  if (error) return <section className="page"><div className="placeholder">{String(error)}</div></section>;
-  if (!data) return <section className="page"><div className="placeholder">{t('common.loading')}</div></section>;
+  if (error) return <p className="page-message">{String(error)}</p>;
+  if (forecastError) return <ForecastError error={forecastError} onRetry={retryForecast} />;
+  if (!data || !forecast) return <p className="page-message">{t('common.loading')}</p>;
 
-  const sum = (list, k) => list.reduce((s, r) => s + r[k], 0);
-  const totalClients = sum(rows, 'clients');
-  const totalValue = sum(rows, 'value_usd');
-  const totalExposure = sum(rows, 'exposure_usd');
-  const highRows = rows.filter((r) => r.risk_level === 'high');
-  const highClients = sum(highRows, 'clients');
+  const total = (list) => ({
+    people: list.reduce((s, r) => s + r.people, 0),
+    cropland_ha: list.reduce((s, r) => s + r.cropland_ha, 0),
+    districts: list.length,
+  });
+  const high = total(rows.filter((r) => r.risk_level === 'high'));
+  const medium = total(rows.filter((r) => r.risk_level === 'medium'));
 
-  const groups = Object.fromEntries(
-    RISK_LEVELS.map((l) => {
-      const list = rows.filter((r) => r.risk_level === l);
-      return [l, { exposure_usd: sum(list, 'exposure_usd'), clients: sum(list, 'clients'), districts: list.length }];
-    })
-  );
-
-  const cards = [
-    { label: t('partners.cards.clients'), value: formatInt(totalClients), sub: t('partners.cards.clientsSub', { n: rows.length }) },
-    {
-      label: t('partners.cards.highClients'),
-      value: formatInt(highClients),
-      sub: t('partners.cards.highClientsSub', { pct: formatPct(highClients / totalClients), n: highRows.length }),
-      tone: 'high',
-    },
-    { label: t('partners.cards.value'), value: formatUsdCompact(totalValue) },
-    {
-      label: t('partners.cards.exposure'),
-      value: formatUsdCompact(totalExposure),
-      sub: t('partners.cards.exposureSub', { pct: formatPct(totalExposure / totalValue) }),
-      tone: 'accent',
-    },
-  ];
+  // the same 10-day FAO period for every district
+  const fao = underWaterOn(data.exposure[0], forecast.generated_at);
+  const period = fao
+    ? `${Number(fao.start.slice(8))}–${formatDate(fao.end, lang, { day: 'numeric', month: 'short' })}`
+    : t('partners.noFao', { date: formatDate(data.exposure[0].under_water[0].start, lang) });
 
   return (
-    <section className="page">
-      <div className="partners-head">
-        <PageHeader page="partners" />
-        <div className="partners-head__meta">
-          <span className="demo-badge">{t('common.demoData')}</span>
-          <span className="muted">
-            {t('legend.updated')}: {formatDate(data.forecast.generated_at, lang)}
-          </span>
+    <section className="partners">
+      <div className="partners__top">
+        <PageHeader
+          title={high.districts ? t('partners.headline', { people: formatPeople(high.people) }) : t('partners.headline_none')}
+        >
+          <IssueSelect index={data.forecastIndex} />
+        </PageHeader>
+        <div className="partners__method">
+          <h2>{t('partners.method.title')}</h2>
+          <p>{t('partners.method.body')}</p>
         </div>
       </div>
 
-      <SummaryCards cards={cards} />
+      <PortfolioCheck districts={districts} communes={data.communes} forecast={forecast} />
+      <FloodHistory districts={districts} history={data.history} />
 
-      <div className="partners-layout">
-        <div className="card">
-          <div className="card__head">
-            <h2>{t('partners.table.title')}</h2>
-            <button type="button" className="btn" onClick={() => downloadCsv(rows, t, data.forecast.generated_at)}>
-              ⭳ {t('partners.export')}
-            </button>
-          </div>
-          <PortfolioTable rows={rows} />
-        </div>
+      <h2 className="partners__everyone">{t('partners.everyone')}</h2>
+      <ExposureShare groups={{ high, medium }} total={total(rows)} />
 
-        <div className="partners-side">
-          <div className="card">
-            <h2>{t('partners.chart.title')}</h2>
-            <p className="card__sub">{t('partners.chart.sub')}</p>
-            <ExposureChart groups={groups} />
-          </div>
-          <div className="card card--note">
-            <h3>{t('partners.method.title')}</h3>
-            <p>{t('partners.method.body')}</p>
-          </div>
-        </div>
+      <div className="partners__bar">
+        <h2>{t('partners.table.title')}</h2>
+        <button type="button" className="btn btn--plain" onClick={() => exportExposure(rows, period, t, forecast.generated_at)}>
+          {t('partners.export')}
+        </button>
       </div>
+      <ExposureTable rows={rows} period={period} />
     </section>
   );
 }

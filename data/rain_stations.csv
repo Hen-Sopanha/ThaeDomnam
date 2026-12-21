@@ -1,0 +1,59 @@
+﻿station,mrc_code,latitude,longitude,district_id,nearest_district,province,manual_rain_from,manual_rain_to,automatic_rain_from,automatic_rain_to,has_water_level_2026,note
+Sisophon,530101,13.58664989,102.9766083,KH0106,Serei Saophoan,Banteay Meanchey,,,2018-05-14,2026-03-25,yes,
+Battambang,550102,13.09200001,103.2002792,KH0203,Battambang,Battambang,,,2010-07-18,2026-12-20,yes,
+Kamrieng,550106,13.051272,102.498839,KH0212,Kamrieng,Battambang,,,2025-05-29,2026-12-20,yes,
+Phnom Koy,550107,12.995833,102.5375,KH0212,Kamrieng,Battambang,,,2025-05-30,2026-12-20,yes,
+Talo,120309,12.52,103.1,KH0213,Koas Krala,Battambang,1998-12-31,2026-05-06,,,no,
+Kompong Cham,019802,11.994647,105.468727,KH0305,Kampong Cham,Kampong Cham,2007-03-08,2026-12-14,2024-04-08,2026-12-20,yes,
+Boribo,590101,12.38490963,104.4866104,KH0401,Baribour,Kampong Chhnang,,,2018-05-31,2026-12-20,yes,
+Kompong Speu,640102,11.45625019,104.4960632,KH0502,Chbar Mon,Kampong Speu,,,2018-05-17,2026-12-20,yes,
+Kompong Speu,110404,11.43,104.52,KH0507,Samraong Tong,Kampong Speu,1920-01-01,2026-05-08,,,yes,
+Oral,110433,11.69,104.13,KH0504,Aoral,Kampong Speu,1997-01-01,2026-05-06,,,no,
+Kompong Kdei,570101,13.12888639,105.3350896,KH0606,Sandan,Kampong Thom,2021-08-20,2026-12-14,,,yes,
+Kompong Thom,610101,12.7148304,104.8879166,KH0603,Stueng Saen,Kampong Thom,,,2018-05-13,2026-12-20,yes,
+Sadan,130505,13.1,105.25,KH0606,Sandan,Kampong Thom,1997-01-01,2026-05-06,,,no,
+Stung Chinit,120423,12.51,105.15,KH0607,Santuk,Kampong Thom,2009-04-29,2026-05-06,,,yes,
+Koh Khel,033402,11.24203528,105.0361553,KH0810,S'ang,Kandal,2007-03-19,2026-12-14,2021-06-16,2026-12-20,yes,
+Neak Luong,019806,11.26303677,105.2801239,KH0805,Leuk Daek,Kandal,2007-03-19,2026-12-14,2024-04-05,2026-12-20,yes,
+Prek Kdam,020102,11.81116962,104.806778,KH0809,Ponhea Lueu,Kandal,2007-03-20,2026-12-14,2010-07-17,2026-12-20,yes,
+Kratie,014901,12.48141003,106.0176163,KH1002,Kracheh,Kratie,2007-05-09,2026-12-14,2010-07-19,2026-12-20,yes,
+Pailin,120202,12.86,102.62,KH2401,Pailin,Pailin,1960-08-01,2026-05-06,,,no,
+Chaktomuk,033401,11.56299019,104.9352875,KH1202,Doun Penh,Phnom Penh,1980-01-01,2026-12-14,2018-04-25,2026-12-20,yes,
+Koulen,134910,13.86616039,104.8247986,KH1304,Kuleaen,Preah Vihear,2008-08-04,2026-05-06,,,no,
+Kampong Ampil,019905,11.65785027,105.1318665,KH1408,Pea Reang,Prey Veng,,,2018-06-01,2026-12-02,yes,
+Dap Bat,120304,12.34,103.79,KH1504,Phnum Kravanh,Pursat,1952-01-01,2026-05-06,,,no,
+Kompong Luong,020106,12.5766201,104.2077866,KH1503,Krakor,Pursat,2007-12-05,2022-11-20,2018-05-15,2026-12-17,yes,
+Kravanh,120312,12.67,103.65,KH1501,Bakan,Pursat,1984-12-31,2026-05-06,,,no,
+Pursat,120302,12.55,103.9,KH1505,Pursat,Pursat,2009-05-01,2026-05-06,,,no,
+Lumphat,450101,13.50088024,106.9711533,KH1605,Lumphat,Ratanak Kiri,2013-07-02,2026-12-13,2009-07-17,2026-12-20,yes,
+Voeun Sai,440102,13.96858025,106.8848267,KH1609,Veun Sai,Ratanak Kiri,2007-09-02,2025-10-19,2010-07-22,2026-12-20,yes,
+Srey Snam,130326,13.84,103.52,KH1712,Srei Snam,Siemreap,2000-12-31,2026-05-06,,,no,
+3S at Sekong bridge,014500,13.536,105.99,KH1904,Stueng Traeng,Stung Treng,,,2024-04-06,2026-10-03,yes,
+Koh Key,014003,13.679922,106.048706,KH1904,Stueng Traeng,Stung Treng,,,2021-02-25,2026-12-20,yes,
+Seam Pang,140603,14.13,106.37,KH1903,Siem Pang,Stung Treng,1925-01-01,2026-05-08,,,no,
+Sesan,130605,13.55,106.1,KH1901,Sesan,Stung Treng,2001-01-01,2026-05-08,,,no,
+Siempang,430102,14.11513996,106.3879471,KH1903,Siem Pang,Stung Treng,,,2018-05-12,2026-12-20,yes,
+Stung Treng,014501,13.53250027,105.9501877,KH1904,Stueng Traeng,Stung Treng,2007-03-07,2026-12-14,2010-07-20,2026-12-20,yes,
+Tala Boriwat,130507,13.54,105.95,KH1905,Thala Barivat,Stung Treng,2001-01-01,2026-05-08,,,no,
+Angkorborey,680103,10.99394989,104.9765396,KH2101,Angkor Borei,Takeo,,,2018-06-02,2026-12-20,yes,
+Banteay Srey,130322,,,,,,1997-12-31,2026-05-06,,,no,No coordinates on the portal
+Bovel,130208,,,,,,2000-01-01,2026-05-08,,,no,No coordinates on the portal
+Cham Bac,120520,,,,,,2000-01-01,2026-05-08,,,no,No coordinates on the portal
+Kantout,120611,,,,,,2001-01-01,2026-05-06,,,no,No coordinates on the portal
+Kg. Chhnang,020103,12.2529628,105.6820587,,,,2010-05-01,2026-12-14,,,yes,"Coordinates look wrong: the portal places it in Tboung Khmum, but Kampong Chhnang is on the Tonle Sap"
+Koh Gneak,130220,,,,,,2008-08-07,2026-05-06,,,yes,No coordinates on the portal
+Mung Russey,120303,,,,,,1935-01-01,2026-05-08,,,no,No coordinates on the portal
+O Krieng,130200,,,,,,2008-08-04,2026-05-08,,,no,No coordinates on the portal
+O Taroat,110434,,,,,,2001-01-01,2026-05-06,,,no,No coordinates on the portal
+O Yadav,134010,,,,,,2008-08-05,2026-05-06,,,no,No coordinates on the portal
+Oudor Meanchey,141112,,,,,,2008-08-04,2026-05-06,,,no,No coordinates on the portal
+Peam Te,120602,,,,,,1997-01-01,2026-05-08,,,no,No coordinates on the portal
+Sambo,120505,,,,,,1920-01-01,2026-05-06,,,no,No coordinates on the portal
+Seam Bok,130506,,,,,,2001-01-01,2026-05-08,,,no,No coordinates on the portal
+Sisophon,130202,,,,,,1961-01-01,2026-05-08,,,no,No coordinates on the portal
+Snoul,120606,,,,,,1930-01-01,2026-05-08,,,no,No coordinates on the portal
+Sre Noy,130309,,,,,,1998-01-01,2026-05-08,,,no,No coordinates on the portal
+Svay Chrea,120607,,,,,,2002-01-01,2026-05-06,,,no,No coordinates on the portal
+Tbeng Meanchey,134813,,,,,,2008-08-04,2026-05-06,,,no,No coordinates on the portal
+Trapang Co,110445,,,,,,2001-01-01,2026-05-06,,,no,No coordinates on the portal
+Tuk Phos,120420,,,,,,1984-12-31,2026-05-06,,,no,No coordinates on the portal

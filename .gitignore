@@ -25,6 +25,7 @@ raw/*
 !raw/khm_admin_boundaries.geojson/
 raw/khm_admin_boundaries.geojson/*
 !raw/khm_admin_boundaries.geojson/khm_admin2.geojson
+.venv/
 
 # Telegram bot: secrets, local database, Python files
 bot/.env

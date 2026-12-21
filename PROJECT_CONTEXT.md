@@ -14,8 +14,8 @@
 2. **Ask the "Open questions" in Section 9 first**, before scaffolding the project.
 3. Work in **small steps**. After each step, tell me what you did and how to see it
    (`npm run dev`), then wait for my go-ahead before the next big step.
-4. Use **mock data only** (see Section 5). Do not call external APIs at runtime.
-   Shape the data so we can swap in real model output later without changing components.
+4. Use the **real open data** built by `scripts/real-data/` (see README). Do not call external APIs at runtime.
+   Never mix made-up figures into it. (Until Dec 2026 the app used mock data.)
 5. Keep dependencies minimal. Do not add a library not listed in Section 3 without asking.
 6. If you need a file from the internet (e.g. district boundaries GeoJSON) and can't
    download it, tell me exactly which file and URL, and I will download it for you.
@@ -79,7 +79,10 @@ Build in this order. Each one should work before starting the next.
 - Summary cards on top: total clients, clients in High-risk districts, % of portfolio exposed.
 - A small bar chart of exposure by risk level.
 - Button "Export CSV" (client-side CSV download of the table).
-- All numbers are **mock** and clearly labelled "Demo data".
+- Superseded: there is no open loan or insurance data per district, so the page shows people and cropland (FAO, ODC).
+- Added Dec 2026: **portfolio check**. A partner loads its own CSV (or a clearly labelled invented sample) and gets the amount in
+  districts at risk and a list of steps. Runs in the browser only. See `README.md`.
+- Added Dec 2026: **flood history** per district, 2016–2026, from the satellite record, for insurers. See `README.md` for its limits.
 
 ---
 
@@ -94,7 +97,7 @@ Build in this order. Each one should work before starting the next.
 | Styling | Plain CSS or CSS modules (ask if you want Tailwind) |
 | Routing | react-router-dom (4 routes: `/`, `/replay`, `/alert`, `/partners`) |
 | i18n | Simple custom context + JSON dictionaries (no heavy i18n library unless I approve) |
-| Fonts | Inter (Latin) + Noto Sans Khmer (Khmer) |
+| Fonts | IBM Plex Sans (Latin, headlines and figures, semibold for headings) with Noto Sans Khmer (Khmer) |
 | Data | Static JSON / GeoJSON in `src/data/` |
 
 ---
@@ -111,7 +114,10 @@ Build in this order. Each one should work before starting the next.
 
 ---
 
-## 5. Mock data (shape it like the real model output)
+## 5. Data
+
+> **Superseded (Dec 2026):** the app now uses real data. Current files and shapes: `README.md` and `src/data/api.js`.
+> `partner_portfolio.json` and `replay_2025.json` no longer exist. The original mock-data brief is kept below for reference.
 
 Put everything in `src/data/`. Keep it realistic but **clearly fake**.
 
@@ -197,8 +203,8 @@ src/
 - Risk colours must be consistent everywhere (map, badges, table, charts).
 - Readable at 1080p screen recording: base font ≥ 16px, clear labels.
 - Desktop first (1440×900 for recording). It shouldn't break on a laptop screen; mobile is optional.
-- Navbar: logo text "SrovSafe", links Dashboard · 2025 Replay · Farmer Alert · Partners, language toggle.
-- Footer: "Prototype · Demo data · Open Data X AI Venture Hackathon 1.0".
+- Navbar: logo text "SrovSafe", links Dashboard · Flood Replay · Farmer Alert · Partners, language toggle.
+- Footer: "Prototype · Data: Copernicus, Open-Meteo, FAO, Open Development Cambodia · Open Data X AI Venture Hackathon 1.0".
 - No real organisation logos (MPTC, Telegram, MFIs, insurers). Text names only where needed.
 
 ---
@@ -208,8 +214,9 @@ src/
 Use only these for any explanatory text; otherwise use `TODO` placeholders.
 - Late Sep 2025: flooding affected 20,000+ families and 10,000+ ha of rice across nine provinces.
 - Of Cambodia's 40 insurers, only one offers crop insurance.
-- Data sources: CHIRPS, Open-Meteo, GloFAS (Copernicus), MRC Data Portal, Sentinel-1.
-- Model results (accuracy, lead time): **TODO** (fill in from our backtest).
+- Data sources used: Sentinel-1 (Copernicus GFM), GloFAS (Copernicus), Open-Meteo, FAO EVE, Open Development Cambodia.
+  CHIRPS and the MRC Data Portal are **not** used.
+- Model results (accuracy, lead time): the table in `README.md` / `src/data/model_test.json`.
 
 ---
 
