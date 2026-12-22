@@ -34,6 +34,12 @@ Internet is needed while running: fonts come from Google Fonts and the map backg
 | `#/alert` | Farmer Alert | Phone mock-up with the Khmer chat alert for the selected district |
 | `#/partners` | Partners | **Portfolio check**: a lender or insurer loads its client list and gets the amount in districts at risk plus a list of steps to export. **Flood history**: how often each district flooded in 2016–2026, for insurers. Below them: people and cropland in districts at risk, people in unusual flooding now, past flood impact, CSV export |
 
+**Ask ThaeDomnam** (every page): a chat bubble in the corner, for lenders and insurers. It answers from what is on
+screen: the forecast for the selected day, the page (e.g. the day the Replay is on) and, if a client list is loaded,
+totals per district (never client rows). It follows the EN/KM toggle. Answers come from Gemini through a small
+Cloudflare Worker in `worker/` that holds the key; set up with `worker/README.md`. Without `VITE_CHAT_URL` the site
+works and the chat says it isn't set up.
+
 ## Data
 
 All components read data only through [`src/data/api.js`](src/data/api.js):
@@ -240,9 +246,12 @@ src/
                PhoneMock, ChatBubble, PortfolioCheck, FloodHistory, ExposureShare, ExposureTable, IssueSelect, ...
   data/        JSON / GeoJSON built by scripts/real-data, api.js, useData.js
   i18n/        en.json, km.json, I18nContext.jsx
-  state/       SelectionContext.jsx (district, forecast date and loaded portfolio shared between pages)
+  state/       SelectionContext.jsx (district, forecast date and loaded portfolio shared between pages),
+               ChatContext.jsx (what a page tells the chat)
   styles/      global.css (colour tokens incl. risk colours)
 scripts/       boundaries, Khmer check, real-data/ (Python: download, train, test, write JSON)
+worker/        Cloudflare Worker between the website chat and Gemini (holds the key)
+bot/           Telegram bot for farmers (bot/README.md)
 ```
 
 Stack: Vite, React, react-router-dom, Leaflet + react-leaflet, Recharts. Plain CSS / CSS modules.

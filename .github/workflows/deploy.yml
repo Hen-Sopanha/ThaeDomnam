@@ -25,6 +25,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+        env:
+          # Address of the chat Worker (worker/README.md). Set it under Settings → Secrets and variables →
+          # Actions → Variables → CHAT_URL. Without it the site works and the chat says it isn't set up.
+          VITE_CHAT_URL: ${{ vars.CHAT_URL }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./dist

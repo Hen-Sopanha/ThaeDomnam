@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useChatPage } from '../state/ChatContext.jsx';
 import PageHeader from '../components/PageHeader.jsx';
 import RiskMap from '../components/RiskMap.jsx';
 import RiskGauge from '../components/RiskGauge.jsx';
@@ -80,6 +81,30 @@ export default function Replay() {
     () => new Set(Object.values(today ?? {}).filter((r) => r.watch).map((r) => r.district_id)),
     [today]
   );
+
+  // What the website chat should know about the replay on screen
+  const chatInfo = useMemo(() => {
+    if (!model || !today) return '';
+    const name = Object.fromEntries(model.rows.map((r) => [r.district_id, `${r.props.name_en} (${r.props.province_en})`]));
+    const rows = Object.values(today);
+    const list = (f) => rows.filter(f).map((r) => name[r.district_id]).join(', ') || 'none';
+    const s = season.score;
+    const lines = [
+      `FLOOD REPLAY on screen: season ${season.year}, day shown ${model.dates[index]} (${playing ? 'playing' : 'paused'}).`,
+      `That day: High: ${list((r) => r.risk_level === 'high')}. On Watch: ${list((r) => r.watch)}. ` +
+        `Flooding seen by satellite: ${list((r) => r.observed_flood)}.`,
+      `Season ${season.year} score: ${s.new_floods} new floods; warned at High before ${s.warned_high} ` +
+        `(median ${s.median_lead_days} days ahead), at Medium or High before ${s.warned_medium_or_high}, ` +
+        `at Watch or High before ${s.warned_watch_or_high}; ${s.alerts} alerts, of which ${s.false_alerts} false.`,
+    ];
+    if (selectedId && today[selectedId]) {
+      const r = today[selectedId];
+      lines.push(`District selected on the replay: ${name[selectedId]}: ${Math.round(r.probability * 100)}% ` +
+        `(${r.risk_level}${r.watch ? ', Watch' : ''}${r.observed_flood ? ', flooding seen' : ''}).`);
+    }
+    return lines.join('\n');
+  }, [model, today, season, index, playing, selectedId]);
+  useChatPage(chatInfo);
 
   if (error) return <p className="page-message">{String(error)}</p>;
   if (!data || !model) return <p className="page-message">{t('common.loading')}</p>;
