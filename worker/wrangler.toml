@@ -7,7 +7,7 @@ compatibility_date = "2026-12-01"
 # Only these websites may use the chat (comma-separated, no trailing slash).
 # GitHub Pages first; the localhost ones are for `npm run dev` / `npm run preview`.
 ALLOWED_ORIGINS = "https://hen-sopanha.github.io,http://localhost:5173,http://localhost:4173"
-GEMINI_MODEL = "gemini-3.5-flash"
-GEMINI_FALLBACK_MODEL = "gemini-3.5-flash-lite"
+GEMINI_MODEL = "gemini-3.5-flash-lite"
+GEMINI_FALLBACK_MODEL = "gemini-3.5-flash"
 
 # The Gemini key is NOT here. Add it once with:  npx wrangler secret put GEMINI_API_KEY

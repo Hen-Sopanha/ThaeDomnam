@@ -101,7 +101,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Tries each model twice when it is busy, then the next one. Returns { reply, model } or { error }. */
 export async function askGemini(env, request, { pauseMs = RETRY_PAUSE_MS, attemptMs = ATTEMPT_MS, totalMs = TOTAL_MS } = {}) {
-  const models = [...new Set([env.GEMINI_MODEL || 'gemini-3.5-flash', env.GEMINI_FALLBACK_MODEL || 'gemini-3.5-flash-lite'])];
+  const models = [...new Set([env.GEMINI_MODEL || 'gemini-3.5-flash-lite', env.GEMINI_FALLBACK_MODEL || 'gemini-3.5-flash'])];
   const started = Date.now();
   const took = () => `${((Date.now() - started) / 1000).toFixed(1)}s`;
   let busy = false;
