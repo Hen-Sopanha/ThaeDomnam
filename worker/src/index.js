@@ -9,6 +9,9 @@
 const LIMITS = { context: 16000, message: 1000, messages: 10, page: 40 };
 const RETRYABLE = new Set([429, 500, 502, 503, 504]);
 const RETRY_PAUSE_MS = 1500;
+// Time limits, so a slow, overloaded Gemini can't keep the visitor waiting until the browser gives up (website: 45 s).
+const ATTEMPT_MS = 12000; // one request to Gemini
+const TOTAL_MS = 32000; // everything: retries and the backup model included
 
 export const SYSTEM_PROMPT = `\
 You are the assistant on the ThaeDomnam website, a district-level flood early-warning service for Cambodia
@@ -97,23 +100,29 @@ export function geminiRequest({ lang, page, context, messages }) {
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Tries each model twice when it is busy, then the next one. Returns { reply, model } or { error }. */
-export async function askGemini(env, request, { pauseMs = RETRY_PAUSE_MS } = {}) {
+export async function askGemini(env, request, { pauseMs = RETRY_PAUSE_MS, attemptMs = ATTEMPT_MS, totalMs = TOTAL_MS } = {}) {
   const models = [...new Set([env.GEMINI_MODEL || 'gemini-3.5-flash', env.GEMINI_FALLBACK_MODEL || 'gemini-3.5-flash-lite'])];
   const started = Date.now();
   const took = () => `${((Date.now() - started) / 1000).toFixed(1)}s`;
   let busy = false;
-  for (const model of models) {
+  // The backup model always gets a turn: after one busy reply, the main model hands over if time is short.
+  for (const [m, model] of models.entries()) {
     for (let attempt = 1; attempt <= 2; attempt++) {
+      const left = totalMs - (Date.now() - started);
+      const backupLeft = m < models.length - 1;
+      if (left < Math.min(2000, attemptMs) || (attempt === 2 && backupLeft && left < attemptMs * 2)) break;
       let res;
       try {
         res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+          signal: AbortSignal.timeout(Math.min(attemptMs, left)),
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
           body: JSON.stringify(request),
         });
-      } catch {
-        busy = true; // network error: treat like busy
-        console.log(`Gemini ${model} network error, attempt ${attempt}`);
+      } catch (error) {
+        busy = true; // too slow or network error: treat like busy
+        const why = error?.name === 'TimeoutError' ? `no reply within ${took()}` : 'network error';
+        console.log(`Gemini ${model} ${why}, attempt ${attempt}`);
         if (attempt === 1) await sleep(pauseMs);
         continue;
       }

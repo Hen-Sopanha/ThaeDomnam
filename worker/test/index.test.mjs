@@ -104,3 +104,30 @@ test('earlier turns are kept; Khmer is requested when the site is in Khmer', () 
   assert.deepEqual(req.contents.map((c) => c.role), ['user', 'model', 'user']);
   assert.match(req.contents.at(-1).parts[0].text, /LANGUAGE: Khmer/);
 });
+
+test('a main model that never replies is cut off and the backup answers in time', async () => {
+  const calls = [];
+  globalThis.fetch = (url, init) => {
+    const model = /models\/([^:]+):/.exec(url)[1];
+    calls.push(model);
+    if (model === 'backup-model') return Promise.resolve(Response.json({ candidates: [{ content: { parts: [{ text: 'fast' }] } }] }));
+    return new Promise((_, reject) => init.signal.addEventListener('abort', () => reject(init.signal.reason))); // hangs
+  };
+  const keepAlive = setTimeout(() => {}, 1000); // Node lets AbortSignal.timeout timers end the process; Workers don't
+  const t0 = Date.now();
+  // same proportions as the real limits (12 s per attempt, 32 s in all)
+  const result = await askGemini(env, geminiRequest(readBody(good)), { pauseMs: 0, attemptMs: 120, totalMs: 320 });
+  clearTimeout(keepAlive);
+  assert.deepEqual(result, { reply: 'fast', model: 'backup-model' });
+  assert.deepEqual(calls, ['main-model', 'backup-model']); // no second wait on the slow model when time is short
+  assert.ok(Date.now() - t0 < 320);
+});
+
+test('gives up within the total time when everything hangs', async () => {
+  globalThis.fetch = (url, init) => new Promise((_, reject) => init.signal.addEventListener('abort', () => reject(init.signal.reason)));
+  const keepAlive = setTimeout(() => {}, 1000);
+  const t0 = Date.now();
+  assert.deepEqual(await askGemini(env, geminiRequest(readBody(good)), { pauseMs: 0, attemptMs: 60, totalMs: 200 }), { error: 'busy' });
+  clearTimeout(keepAlive);
+  assert.ok(Date.now() - t0 < 260);
+});
