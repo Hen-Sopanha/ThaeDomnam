@@ -29,6 +29,7 @@ class Config:
     telegram_token: str
     gemini_api_key: str
     gemini_model: str
+    gemini_fallback_model: str
     admin_ids: set[int]
     forecast_dir: Path
     db_path: Path
@@ -39,6 +40,7 @@ def load_config() -> Config:
         telegram_token=os.getenv("TELEGRAM_BOT_TOKEN", "").strip(),
         gemini_api_key=os.getenv("GEMINI_API_KEY", "").strip(),
         gemini_model=os.getenv("GEMINI_MODEL", "gemini-3.5-flash").strip(),
+        gemini_fallback_model=os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite").strip(),
         admin_ids=_ids(os.getenv("ADMIN_IDS")),
         forecast_dir=Path(os.getenv("FORECAST_DIR", str(WEB_DATA_DIR / "forecasts"))),
         db_path=BOT_DIR / os.getenv("DB_PATH", "thaedomnam_bot.db"),

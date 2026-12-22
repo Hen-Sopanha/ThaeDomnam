@@ -7,6 +7,7 @@ It answers in Khmer with an English translation underneath.
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from datetime import date
 
@@ -102,9 +103,16 @@ def farmer_context(sub: Subscriber, risk: DistrictRisk | None, today: date,
             f"\n\nALLOWED ACTIONS\n{allowed}\n\nPREPARATION CHECKLIST\n{PREPARATION_CHECKLIST}")
 
 
+RETRYABLE = {429, 500, 502, 503, 504}  # busy, rate limited or a passing server error
+RETRY_PAUSE = 1.5  # seconds before trying the same model again
+
+
 class GeminiChat:
-    def __init__(self, api_key: str, model: str):
-        self.model = model
+    """Gemini with a backup: each model is tried twice when busy, then the next model in the list."""
+
+    def __init__(self, api_key: str, model: str, fallback_model: str = ""):
+        self.models = [m for m in dict.fromkeys([model, fallback_model]) if m]
+        self.model = self.models[0] if self.models else model
         self.client = None
         if api_key:
             from google import genai  # imported here so the bot runs without the key
@@ -118,27 +126,36 @@ class GeminiChat:
     async def answer(self, question: str, context_text: str, history: list[dict]) -> Reply | None:
         if not self.client:
             return None
-        from google.genai import types
+        from google.genai import errors, types
 
         contents = [
             types.Content(role=h["role"], parts=[types.Part(text=h["text"])]) for h in history[-MAX_HISTORY:]
         ]
         contents.append(types.Content(role="user", parts=[types.Part(text=f"{context_text}\n\nFARMER'S MESSAGE\n{question}")]))
-        try:
-            response = await self.client.aio.models.generate_content(
-                model=self.model,
-                contents=contents,
-                config=types.GenerateContentConfig(
-                    system_instruction=SYSTEM_PROMPT,
-                    temperature=0.3,
-                    response_mime_type="application/json",
-                    response_schema=Reply,
-                ),
-            )
-            reply = response.parsed if isinstance(response.parsed, Reply) else Reply.model_validate_json(response.text)
-            if not reply.km.strip():
-                return None
-            return reply
-        except Exception:  # network, quota, safety block, bad JSON
-            log.exception("Gemini request failed")
-            return None
+        config = types.GenerateContentConfig(
+            system_instruction=SYSTEM_PROMPT,
+            temperature=0.3,
+            response_mime_type="application/json",
+            response_schema=Reply,
+        )
+        for model in self.models:
+            for attempt in (1, 2):
+                try:
+                    response = await self.client.aio.models.generate_content(model=model, contents=contents, config=config)
+                    reply = response.parsed if isinstance(response.parsed, Reply) else Reply.model_validate_json(response.text)
+                    if reply.km.strip():
+                        if model != self.models[0]:
+                            log.info("Answered with the fallback model %s", model)
+                        return reply
+                    break  # empty answer: try the next model
+                except errors.APIError as error:
+                    if getattr(error, "code", None) not in RETRYABLE:
+                        log.exception("Gemini request failed (%s), not retrying", model)
+                        return None  # wrong key, blocked request, bad input: another model won't help
+                    log.warning("Gemini %s busy (%s), attempt %d", model, error.code, attempt)
+                    if attempt == 1:
+                        await asyncio.sleep(RETRY_PAUSE)
+                except Exception:  # network error, bad JSON
+                    log.exception("Gemini request failed (%s)", model)
+                    break
+        return None

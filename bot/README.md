@@ -17,7 +17,7 @@ The bot reads the model's real daily forecasts in `src/data/forecasts/` (written
 | 📊 My forecast | Risk today, the next 10 days, reasons with their real values, and what to do |
 | 🌾 Harvest now? | Fixed answer based on risk, crop and how old the crop is |
 | 🧰 How to prepare | Fixed preparation checklist |
-| Typed questions | Answered by Gemini, only about floods and crops, using only the farmer's forecast and the vetted action list |
+| Typed questions | Answered by Gemini, only about floods and crops, using only the farmer's forecast and the vetted action list. If the model is busy, it retries once, then uses `GEMINI_FALLBACK_MODEL` |
 | `/district`, `/crop`, `/forecast`, `/help`, `/stop` | Change details, stop alerts |
 
 Forecasts and alerts end like a weather forecast: **“79% chance of flooding in the next 7 days · Issued: 18 Aug 2026”**.

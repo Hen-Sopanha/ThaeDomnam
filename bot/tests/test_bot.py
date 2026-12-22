@@ -258,7 +258,7 @@ class ConversationTests(unittest.TestCase):
 
         self.bot_main = bot_main
         self.tmp = tempfile.TemporaryDirectory()
-        config = Config("123:TEST", "", "gemini-test", {42}, BOT_DIR.parent / "src" / "data" / "forecasts",
+        config = Config("123:TEST", "", "gemini-test", "gemini-backup", {42}, BOT_DIR.parent / "src" / "data" / "forecasts",
                         Path(self.tmp.name) / "t.db")
         self.fake = FakeTelegram()
         from telegram.ext import ApplicationBuilder
@@ -394,6 +394,56 @@ class GeminiTests(unittest.TestCase):
         chat.client = type("C", (), {"aio": type("A", (), {"models": FakeModels()})()})()
         reply = asyncio.run(chat.answer("hi", ctx, [{"role": "user", "text": "a"}, {"role": "model", "text": "b"}]))
         self.assertEqual(reply.en, "Hello")
+
+
+class GeminiFallbackTests(unittest.TestCase):
+    """Busy model (503): retry once, then the backup model; a wrong key (403) stops at once."""
+
+    def make_chat(self, outcomes):
+        import ai_chat
+        from google.genai import errors
+
+        ai_chat.RETRY_PAUSE = 0  # no waiting in tests
+        calls = []
+
+        class FakeModels:
+            async def generate_content(self, model, **kwargs):
+                calls.append(model)
+                outcome = outcomes[model].pop(0)
+                if isinstance(outcome, int):
+                    raise (errors.ServerError if outcome >= 500 else errors.ClientError)(
+                        outcome, {"error": {"code": outcome, "message": "x", "status": "X"}})
+                return type("R", (), {"parsed": Reply(km=outcome, en=outcome), "text": ""})()
+
+        chat = GeminiChat("", "main-model", "backup-model")
+        chat.client = type("C", (), {"aio": type("A", (), {"models": FakeModels()})()})()
+        return chat, calls
+
+    def ask(self, chat):
+        return asyncio.run(chat.answer("q", "context", []))
+
+    def test_busy_then_ok_same_model(self):
+        chat, calls = self.make_chat({"main-model": [503, "ok"], "backup-model": []})
+        self.assertEqual(self.ask(chat).en, "ok")
+        self.assertEqual(calls, ["main-model", "main-model"])
+
+    def test_busy_twice_uses_backup(self):
+        chat, calls = self.make_chat({"main-model": [503, 503], "backup-model": ["backup"]})
+        self.assertEqual(self.ask(chat).en, "backup")
+        self.assertEqual(calls, ["main-model", "main-model", "backup-model"])
+
+    def test_everything_busy_returns_none(self):
+        chat, calls = self.make_chat({"main-model": [503, 429], "backup-model": [503, 503]})
+        self.assertIsNone(self.ask(chat))
+        self.assertEqual(len(calls), 4)
+
+    def test_wrong_key_does_not_retry(self):
+        chat, calls = self.make_chat({"main-model": [403], "backup-model": ["never"]})
+        self.assertIsNone(self.ask(chat))
+        self.assertEqual(calls, ["main-model"])
+
+    def test_same_model_twice_listed_once(self):
+        self.assertEqual(GeminiChat("", "a", "a").models, ["a"])
 
 
 if __name__ == "__main__":
