@@ -11,7 +11,7 @@ import styles from './ChatWidget.module.css';
 // Address of the Cloudflare Worker (worker/). Set VITE_CHAT_URL when building; without it the chat says it isn't set up.
 const CHAT_URL = import.meta.env.VITE_CHAT_URL;
 const HISTORY = 8; // earlier messages sent with each question
-const TIMEOUT_MS = 45000;
+const TIMEOUT_MS = 45000; // longer than the Worker's own 32 s limit, so its answer or 'busy' arrives first
 
 /** Floating "Ask ThaeDomnam" chat on every page. Knows the page, the forecast on screen and the loaded client list (totals only). */
 export default function ChatWidget() {
@@ -71,8 +71,10 @@ export default function ChatWidget() {
       const body = await res.json().catch(() => ({}));
       if (res.ok && body.reply) setMessages((m) => [...m, { role: 'model', text: body.reply }]);
       else setMessages((m) => [...m, { role: 'model', text: t(body.error === 'busy' ? 'chat.busy' : 'chat.failed'), error: true }]);
-    } catch {
-      setMessages((m) => [...m, { role: 'model', text: t('chat.failed'), error: true }]);
+    } catch (error) {
+      // gave up waiting (the Worker itself stops after about 32 s): Gemini is overloaded, not broken
+      const slow = error?.name === 'AbortError';
+      setMessages((m) => [...m, { role: 'model', text: t(slow ? 'chat.busy' : 'chat.failed'), error: true }]);
     } finally {
       clearTimeout(timer);
       setSending(false);
