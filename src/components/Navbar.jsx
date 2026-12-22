@@ -7,7 +7,6 @@ import styles from './Navbar.module.css';
 const LINKS = [
   { to: '/', key: 'nav.dashboard', end: true },
   { to: '/replay', key: 'nav.replay' },
-  { to: '/alert', key: 'nav.alert' },
   { to: '/partners', key: 'nav.partners' },
 ];
 

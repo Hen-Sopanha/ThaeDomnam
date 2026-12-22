@@ -10,7 +10,6 @@ The source of truth is [src/i18n/km.json](src/i18n/km.json). Edit that file dire
 | tagline | Flood early warning | ការព្រមានជាមុនពីទឹកជំនន់ | ☐ |
 | nav.dashboard | Dashboard | ផ្ទាំងទិន្នន័យ | ☐ |
 | nav.replay | Flood Replay | ទឹកជំនន់កន្លងមក | ☐ |
-| nav.alert | Farmer Alert | សារជូនដំណឹងកសិករ | ☐ |
 | nav.partners | Partners | ដៃគូ | ☐ |
 | lang.label | Language | ភាសា | ☐ |
 | footer | Prototype · Data: Copernicus, Open-Meteo, FAO, Open Development Cambodia · Open Data X AI Venture Hackathon 1.0 | គំរូសាកល្បង · ទិន្នន័យ៖ Copernicus, Open-Meteo, FAO, Open Development Cambodia · Open Data X AI Venture Hackathon 1.0 | ☐ |
@@ -34,7 +33,6 @@ The source of truth is [src/i18n/km.json](src/i18n/km.json). Edit that file dire
 | provinceMap.mekong | Mekong | ទន្លេមេគង្គ | ☐ |
 | bulletin.intro | Flood risk for the next 10 days in the {total} districts of Kampong Cham, Kandal and Prey Veng, worked out from open satellite, river and rain data. | ហានិភ័យទឹកជំនន់សម្រាប់ ១០ ថ្ងៃខាងមុខ នៅស្រុកទាំង {total} នៃខេត្តកំពង់ចាម កណ្ដាល និងព្រៃវែង គណនាពីទិន្នន័យបើកចំហរបស់ផ្កាយរណប ទន្លេ និងទឹកភ្លៀង។ | ☐ |
 | bulletin.toReplay | Replay past floods | មើលទឹកជំនន់កន្លងមកឡើងវិញ | ☐ |
-| bulletin.toAlert | See a farmer's alert | មើលសារជូនដំណឹងកសិករ | ☐ |
 
 ## Step 2: Farmer actions (src/data/actions.json)
 
@@ -121,31 +119,6 @@ After fixing, re-run `node scripts/build-districts.mjs raw/khm_admin_boundaries.
 | replay.chart.threshold | High (65%) | ខ្ពស់ (65%) | ☐ |
 
 (The `_one` variants of the caption keys use ១ in place of {count}/{days}.)
-
-## Step 4: Farmer alert (src/i18n/km.json)
-
-In chat messages, `\n` is a line break and `{...}` parts are filled in automatically (district, province, %, date, reason, action). Keep the `{...}` parts unchanged.
-
-| Key | English | Khmer (draft) | OK? |
-| --- | --- | --- | --- |
-| alert.district | Farmer's district | ស្រុករបស់កសិករ | ☐ |
-| alert.showTranslation | Show English translation | បង្ហាញការបកប្រែជាភាសាអង់គ្លេស | ☐ |
-| alert.botName | ThaeDomnam | ThaeDomnam | ☐ |
-| alert.botSubtitle | Flood alerts · bot | ការជូនដំណឹងទឹកជំនន់ · បូត | ☐ |
-| alert.inputPlaceholder | Message | សរសេរសារ… | ☐ |
-| alert.how.title | How it works | របៀបដំណើរការ | ☐ |
-| alert.how.step1 | Every day the model forecasts flood risk for each district. | ជារៀងរាល់ថ្ងៃ ម៉ូដែលព្យាករហានិភ័យទឹកជំនន់សម្រាប់ស្រុកនីមួយៗ។ | ☐ |
-| alert.how.step2 | Farmers get a free alert in Khmer, with the reason and what to do. | កសិករទទួលបានសារជូនដំណឹងជាភាសាខ្មែរដោយឥតគិតថ្លៃ រួមទាំងមូលហេតុ និងអ្វីដែលត្រូវធ្វើ។ | ☐ |
-| alert.how.step3 | Advice is only ever picked from a fixed list of safe actions. | ដំបូន្មានត្រូវបានជ្រើសរើសតែពីបញ្ជីសកម្មភាពសុវត្ថិភាពដែលបានកំណត់ទុកប៉ុណ្ណោះ។ | ☐ |
-| alertMsg.high.alert | ⚠️ FLOOD WARNING: {district}, {province}\nFlood risk is HIGH ({pct}). Highest on {peakDate} ({peakPct}).\nWhy: {driver}.\nWhat to do: {action} | ⚠️ ការព្រមានទឹកជំនន់៖ ស្រុក{district} ខេត្ត{province}\nហានិភ័យទឹកជំនន់ខ្ពស់ ({pct})។ ខ្ពស់បំផុតនៅថ្ងៃ{peakDate} ({peakPct})។\nមូលហេតុ៖ {driver}។\nអ្វីដែលត្រូវធ្វើ៖ {action} | ☐ |
-| alertMsg.high.question | Should I harvest now? | តើខ្ញុំគួរច្រូតកាត់ឥឡូវនេះទេ? | ☐ |
-| alertMsg.high.reply | {harvest_early} {move_inputs} We will message you again if the risk changes. | {harvest_early} {move_inputs} យើងនឹងផ្ញើសារម្តងទៀត ប្រសិនបើហានិភ័យប្រែប្រួល។ | ☐ |
-| alertMsg.medium.alert | 🔔 FLOOD UPDATE: {district}, {province}\nFlood risk is MEDIUM ({pct}). Highest on {peakDate} ({peakPct}).\nWhy: {driver}.\nSuggested: {action} | 🔔 ព័ត៌មានទឹកជំនន់៖ ស្រុក{district} ខេត្ត{province}\nហានិភ័យទឹកជំនន់មធ្យម ({pct})។ ខ្ពស់បំផុតនៅថ្ងៃ{peakDate} ({peakPct})។\nមូលហេតុ៖ {driver}។\nការណែនាំ៖ {action} | ☐ |
-| alertMsg.medium.question | Do I need to do anything now? | តើខ្ញុំត្រូវធ្វើអ្វីឥឡូវនេះទេ? | ☐ |
-| alertMsg.medium.reply | It is not urgent yet. {action} We will message you again if the risk turns High. | មិនទាន់បន្ទាន់ទេ។ {action} យើងនឹងផ្ញើសារម្តងទៀត ប្រសិនបើហានិភ័យឡើងដល់កម្រិតខ្ពស់។ | ☐ |
-| alertMsg.low.alert | ✅ {district}, {province}\nFlood risk is LOW ({pct}) for the next 7 days.\n{action} | ✅ ស្រុក{district} ខេត្ត{province}\nហានិភ័យទឹកជំនន់ទាប ({pct}) សម្រាប់ ៧ ថ្ងៃខាងមុខ។\n{action} | ☐ |
-| alertMsg.low.question | Is it safe to transplant this week? | តើសប្តាហ៍នេះអាចស្ទូងបានដោយសុវត្ថិភាពទេ? | ☐ |
-| alertMsg.low.reply | Flood risk is low for the next 7 days. {action} We will alert you if anything changes. | ហានិភ័យទឹកជំនន់ទាបសម្រាប់ ៧ ថ្ងៃខាងមុខ។ {action} យើងនឹងជូនដំណឹងអ្នក ប្រសិនបើមានការប្រែប្រួល។ | ☐ |
 
 ## Step 5: Partners (src/i18n/km.json)
 
@@ -443,9 +416,6 @@ The "Ask ThaeDomnam" chat on every page. Its answers are written by Gemini in th
 | chat.suggestions.replay.0 | What is happening on the day shown? | តើមានអ្វីកើតឡើងនៅថ្ងៃដែលបង្ហាញ? | ☐ |
 | chat.suggestions.replay.1 | Did the model warn before the floods this season? | តើម៉ូដែលបានព្រមានមុនទឹកជំនន់ក្នុងរដូវនេះទេ? | ☐ |
 | chat.suggestions.replay.2 | What does Watch mean? | តើ «ប្រុងប្រយ័ត្ន» មានន័យដូចម្តេច? | ☐ |
-| chat.suggestions.alert.0 | What would a farmer in this district be told to do? | តើកសិករនៅស្រុកនេះនឹងត្រូវបានណែនាំឲ្យធ្វើអ្វី? | ☐ |
-| chat.suggestions.alert.1 | Why is this district at risk? | ហេតុអ្វីស្រុកនេះប្រឈមនឹងហានិភ័យ? | ☐ |
-| chat.suggestions.alert.2 | How do farmers get these alerts? | តើកសិករទទួលការព្រមានទាំងនេះដោយរបៀបណា? | ☐ |
 | chat.suggestions.partners.0 | Which of my districts are most exposed? | តើស្រុកណាខ្លះរបស់ខ្ញុំប្រឈមខ្លាំងជាងគេ? | ☐ |
 | chat.suggestions.partners.1 | How many payments are due in districts at High risk or flooded? | តើមានការបង់ប្រាក់ប៉ុន្មានដែលត្រូវបង់នៅស្រុកមានហានិភ័យខ្ពស់ ឬលិចទឹក? | ☐ |
 | chat.suggestions.partners.2 | How should I read the risk levels for my portfolio? | តើខ្ញុំគួរយល់កម្រិតហានិភ័យសម្រាប់បញ្ជីអតិថិជនរបស់ខ្ញុំដោយរបៀបណា? | ☐ |

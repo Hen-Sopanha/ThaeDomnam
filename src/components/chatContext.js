@@ -8,12 +8,11 @@ export const MAX_CONTEXT = 15500; // the Worker refuses more than 16000 characte
 const PAGES = {
   dashboard: 'Dashboard: map, table and panel of flood risk per district for the selected forecast day, with "where to act first", a 10-day outlook chart and the season so far.',
   replay: 'Flood Replay: plays a past season day by day, showing the forecast next to the flooding the satellite saw, and how often the model warned in time.',
-  alert: 'Farmer Alert: a preview of the free Khmer Telegram alert a farmer in the selected district gets.',
   partners: 'Partners: for lenders and insurers. A client list (CSV) can be loaded to see which districts their clients are in, the flood risk there and payments due in the next 7 days.',
 };
 
 export const pageOf = (pathname) =>
-  pathname.startsWith('/replay') ? 'replay' : pathname.startsWith('/alert') ? 'alert' : pathname.startsWith('/partners') ? 'partners' : 'dashboard';
+  pathname.startsWith('/replay') ? 'replay' : pathname.startsWith('/partners') ? 'partners' : 'dashboard';
 
 const pct = (p) => `${Math.round(p * 100)}%`;
 const LEVEL = { low: 'Low', medium: 'Medium', high: 'High' };

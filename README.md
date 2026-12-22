@@ -31,7 +31,6 @@ Internet is needed while running: fonts come from Google Fonts and the map backg
 | --- | --- | --- |
 | `#/` | Dashboard | District risk map (Prey Veng, Kandal, Kampong Cham) beside every district ranked by risk, with its 10-day forecast, reasons and farmer action |
 | `#/replay` | Flood Replay | 1 Aug – 31 Oct of 2026 and 2025: predicted risk vs. satellite-observed flooding, with play button and a district-by-day timeline |
-| `#/alert` | Farmer Alert | Phone mock-up with the Khmer chat alert for the selected district |
 | `#/partners` | Partners | **Portfolio check**: a lender or insurer loads its client list and gets the amount in districts at risk plus a list of steps to export. **Flood history**: how often each district flooded in 2016–2026, for insurers. Below them: people and cropland in districts at risk, people in unusual flooding now, past flood impact, CSV export |
 
 **Ask ThaeDomnam** (every page): a chat bubble in the corner, for lenders and insurers. It answers from what is on
@@ -241,9 +240,9 @@ node scripts/check-khmer.mjs
 
 ```
 src/
-  routes/      Dashboard, Replay, AlertPreview, Partners
+  routes/      Dashboard, Replay, Partners
   components/  Navbar, LanguageToggle, RiskMap, RiskGauge, DistrictLedger, ReplayTimeline, ReplayChart,
-               PhoneMock, ChatBubble, PortfolioCheck, FloodHistory, ExposureShare, ExposureTable, IssueSelect, ...
+               PortfolioCheck, FloodHistory, ExposureShare, ExposureTable, IssueSelect, ...
   data/        JSON / GeoJSON built by scripts/real-data, api.js, useData.js
   i18n/        en.json, km.json, I18nContext.jsx
   state/       SelectionContext.jsx (district, forecast date and loaded portfolio shared between pages),
