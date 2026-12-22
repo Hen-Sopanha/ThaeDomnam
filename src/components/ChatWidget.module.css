@@ -1,0 +1,140 @@
+/* Floating "Ask ThaeDomnam" chat, bottom right on every page */
+.root {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 1200; /* above Leaflet controls and the mobile menu */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.launcher {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--enamel);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgb(20 35 61 / 0.28);
+}
+.launcher:hover { background: #0d2953; }
+.launcher:focus-visible, .send:focus-visible, .suggestion:focus-visible, .close:focus-visible, .textButton:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  width: min(380px, calc(100vw - 40px));
+  height: min(560px, calc(100vh - 120px));
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  box-shadow: 0 12px 32px rgb(20 35 61 / 0.22);
+  overflow: hidden;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--enamel);
+  color: #fff;
+}
+.title { font-weight: 600; font-size: 16px; }
+.subtitle { font-size: 12.5px; color: var(--on-enamel); line-height: 1.4; }
+.headerButtons { display: flex; align-items: center; gap: 4px; }
+.textButton, .close {
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+  border-radius: var(--radius);
+}
+.textButton { font-size: 13px; padding: 4px 8px; text-decoration: underline; }
+.close { font-size: 24px; line-height: 1; width: 32px; height: 32px; }
+
+.list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--surface-muted);
+}
+
+.message {
+  margin: 0;
+  max-width: 88%;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 14.5px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.model { align-self: flex-start; background: var(--bg); border: 1px solid var(--border); border-bottom-left-radius: 3px; }
+.user { align-self: flex-end; background: var(--enamel); color: #fff; border-bottom-right-radius: 3px; }
+.error { border-color: var(--risk-medium); }
+.thinking { color: var(--text-muted); font-style: italic; }
+
+.suggestions { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.suggestion {
+  padding: 6px 10px;
+  border: 1px solid var(--accent);
+  border-radius: 16px;
+  background: var(--bg);
+  color: var(--accent);
+  font: inherit;
+  font-size: 13.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.suggestion:hover { background: #e8f0fa; }
+
+.form { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--border); background: var(--bg); }
+.input {
+  flex: 1;
+  resize: none;
+  max-height: 96px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: 14.5px;
+  color: var(--text);
+}
+.input:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
+.send {
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.send:disabled { opacity: 0.45; cursor: default; }
+
+.note { margin: 0; padding: 0 12px 8px; font-size: 11.5px; color: var(--text-muted); background: var(--bg); }
+
+@media (max-width: 600px) {
+  .root { right: 12px; bottom: 12px; }
+  .launcherText { display: none; }
+  .launcher { width: 52px; height: 52px; padding: 0; justify-content: center; font-size: 22px; }
+  .panel { width: calc(100vw - 24px); height: calc(100vh - 96px); }
+}

@@ -55,7 +55,7 @@ class Deps:
         self.actions = load_actions()
         self.drivers = load_drivers()
         self.forecasts = Forecasts(config.forecast_dir, self.districts)
-        self.chat = GeminiChat(config.gemini_api_key, config.gemini_model)
+        self.chat = GeminiChat(config.gemini_api_key, config.gemini_model, config.gemini_fallback_model)
 
     def today(self) -> date:
         return self.storage.demo_date() or datetime.now(CAMBODIA_TZ).date()

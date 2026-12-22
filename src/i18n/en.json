@@ -331,5 +331,42 @@
       "open": "Select to open this day",
       "record": "Track record, August–October {year}: {high} of {floods} new floods were warned at High in advance (typically {days} days ahead), and {watch} at Watch or High. {false} of {alerts} alerts were false."
     }
+  },
+  "chat": {
+    "open": "Ask ThaeDomnam",
+    "title": "Ask ThaeDomnam",
+    "subtitle": "Questions about the forecast, this page or your client list",
+    "close": "Close chat",
+    "clear": "Clear",
+    "placeholder": "Ask a question…",
+    "send": "Send",
+    "thinking": "Thinking…",
+    "note": "AI answers can be wrong. Check the figures on the page. Only totals per district are shared, never individual clients.",
+    "busy": "The AI is busy right now. Please try again in a minute.",
+    "failed": "Sorry, something went wrong. Please try again.",
+    "offline": "The chat isn't set up on this copy of the website yet.",
+    "hello": "Hello! Ask me about the flood forecast, what this page shows, or the client list you loaded.",
+    "suggestions": {
+      "dashboard": [
+        "Which districts are at High risk on this day?",
+        "Why is the top district at risk?",
+        "How accurate is this forecast?"
+      ],
+      "replay": [
+        "What is happening on the day shown?",
+        "Did the model warn before the floods this season?",
+        "What does Watch mean?"
+      ],
+      "alert": [
+        "What would a farmer in this district be told to do?",
+        "Why is this district at risk?",
+        "How do farmers get these alerts?"
+      ],
+      "partners": [
+        "Which of my districts are most exposed?",
+        "How many payments are due in districts at High risk or flooded?",
+        "How should I read the risk levels for my portfolio?"
+      ]
+    }
   }
 }

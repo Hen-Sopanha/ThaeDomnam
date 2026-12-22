@@ -144,6 +144,14 @@ export function underWaterOn(row, date) {
   return row.under_water.findLast((u) => u.start <= date) ?? null;
 }
 
+/**
+ * The model's test results on seasons it was never trained on (model_test.json):
+ * { trained_on, flooded_means, high_means, tests: [{ season, high_correct, new_floods, warned_high, median_lead_days, ... }], watch: {...} }
+ */
+export async function getModelTest() {
+  return modelTest;
+}
+
 /** What the model was trained on, e.g. { trained_on: '2015-2024' } (from scripts/real-data/, model_test.json) */
 export async function getModelInfo() {
   return { trained_on: modelTest.trained_on };

@@ -418,6 +418,38 @@ Chrome cannot format Khmer dates itself, so these names are hard-coded. Edit the
 | partners.portfolio.col.dueClients | Clients with a payment due {period} | អតិថិជនដែលត្រូវបង់ប្រាក់ {period} | ☐ |
 | partners.portfolio.col.dueAmount | Amount due {period} ({unit}) | ទឹកប្រាក់ត្រូវបង់ {period} ({unit}) | ☐ |
 
+## Website chat (src/i18n/km.json)
+
+The "Ask ThaeDomnam" chat on every page. Its answers are written by Gemini in the language the site is set to and can't be reviewed in advance; test a few Khmer answers before recording.
+
+| Key | English | Khmer (draft) | OK? |
+| --- | --- | --- | --- |
+| chat.open | Ask ThaeDomnam | សួរ ThaeDomnam | ☐ |
+| chat.title | Ask ThaeDomnam | សួរ ThaeDomnam | ☐ |
+| chat.subtitle | Questions about the forecast, this page or your client list | សំណួរអំពីការព្យាករ ទំព័រនេះ ឬបញ្ជីអតិថិជនរបស់អ្នក | ☐ |
+| chat.close | Close chat | បិទការជជែក | ☐ |
+| chat.clear | Clear | សម្អាត | ☐ |
+| chat.placeholder | Ask a question… | សួរសំណួរ… | ☐ |
+| chat.send | Send | ផ្ញើ | ☐ |
+| chat.thinking | Thinking… | កំពុងគិត… | ☐ |
+| chat.note | AI answers can be wrong. Check the figures on the page. Only totals per district are shared, never individual clients. | ចម្លើយពី AI អាចខុស។ សូមពិនិត្យតួលេខនៅលើទំព័រ។ យើងចែករំលែកតែចំនួនសរុបតាមស្រុកប៉ុណ្ណោះ មិនមែនព័ត៌មានអតិថិជនម្នាក់ៗទេ។ | ☐ |
+| chat.busy | The AI is busy right now. Please try again in a minute. | AI កំពុងរវល់នៅពេលនេះ។ សូមព្យាយាមម្តងទៀតក្នុងរយៈពេលមួយនាទី។ | ☐ |
+| chat.failed | Sorry, something went wrong. Please try again. | សូមអភ័យទោស មានបញ្ហាកើតឡើង។ សូមព្យាយាមម្តងទៀត។ | ☐ |
+| chat.offline | The chat isn't set up on this copy of the website yet. | ការជជែកមិនទាន់បានរៀបចំនៅលើគេហទំព័រនេះនៅឡើយទេ។ | ☐ |
+| chat.hello | Hello! Ask me about the flood forecast, what this page shows, or the client list you loaded. | សួស្តី! សួរខ្ញុំអំពីការព្យាករទឹកជំនន់ អ្វីដែលទំព័រនេះបង្ហាញ ឬបញ្ជីអតិថិជនដែលអ្នកបានបញ្ចូល។ | ☐ |
+| chat.suggestions.dashboard.0 | Which districts are at High risk on this day? | តើស្រុកណាខ្លះមានហានិភ័យខ្ពស់នៅថ្ងៃនេះ? | ☐ |
+| chat.suggestions.dashboard.1 | Why is the top district at risk? | ហេតុអ្វីស្រុកដែលមានហានិភ័យខ្ពស់ជាងគេ ប្រឈមនឹងគ្រោះ? | ☐ |
+| chat.suggestions.dashboard.2 | How accurate is this forecast? | តើការព្យាករនេះត្រឹមត្រូវប៉ុណ្ណា? | ☐ |
+| chat.suggestions.replay.0 | What is happening on the day shown? | តើមានអ្វីកើតឡើងនៅថ្ងៃដែលបង្ហាញ? | ☐ |
+| chat.suggestions.replay.1 | Did the model warn before the floods this season? | តើម៉ូដែលបានព្រមានមុនទឹកជំនន់ក្នុងរដូវនេះទេ? | ☐ |
+| chat.suggestions.replay.2 | What does Watch mean? | តើ «ប្រុងប្រយ័ត្ន» មានន័យដូចម្តេច? | ☐ |
+| chat.suggestions.alert.0 | What would a farmer in this district be told to do? | តើកសិករនៅស្រុកនេះនឹងត្រូវបានណែនាំឲ្យធ្វើអ្វី? | ☐ |
+| chat.suggestions.alert.1 | Why is this district at risk? | ហេតុអ្វីស្រុកនេះប្រឈមនឹងហានិភ័យ? | ☐ |
+| chat.suggestions.alert.2 | How do farmers get these alerts? | តើកសិករទទួលការព្រមានទាំងនេះដោយរបៀបណា? | ☐ |
+| chat.suggestions.partners.0 | Which of my districts are most exposed? | តើស្រុកណាខ្លះរបស់ខ្ញុំប្រឈមខ្លាំងជាងគេ? | ☐ |
+| chat.suggestions.partners.1 | How many payments are due in districts at High risk or flooded? | តើមានការបង់ប្រាក់ប៉ុន្មានដែលត្រូវបង់នៅស្រុកមានហានិភ័យខ្ពស់ ឬលិចទឹក? | ☐ |
+| chat.suggestions.partners.2 | How should I read the risk levels for my portfolio? | តើខ្ញុំគួរយល់កម្រិតហានិភ័យសម្រាប់បញ្ជីអតិថិជនរបស់ខ្ញុំដោយរបៀបណា? | ☐ |
+
 ## Telegram bot (bot/messages.py)
 
 Edit the Khmer in `bot/messages.py` (buttons and labels are near the top). Reasons and actions come from `src/data/drivers.json` and `src/data/actions.json`, listed above. Answers to typed questions are written by Gemini and can't be reviewed in advance; test them with real questions before recording.
