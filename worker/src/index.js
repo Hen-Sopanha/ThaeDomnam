@@ -99,6 +99,8 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 /** Tries each model twice when it is busy, then the next one. Returns { reply, model } or { error }. */
 export async function askGemini(env, request, { pauseMs = RETRY_PAUSE_MS } = {}) {
   const models = [...new Set([env.GEMINI_MODEL || 'gemini-3.5-flash', env.GEMINI_FALLBACK_MODEL || 'gemini-3.5-flash-lite'])];
+  const started = Date.now();
+  const took = () => `${((Date.now() - started) / 1000).toFixed(1)}s`;
   let busy = false;
   for (const model of models) {
     for (let attempt = 1; attempt <= 2; attempt++) {
@@ -111,17 +113,23 @@ export async function askGemini(env, request, { pauseMs = RETRY_PAUSE_MS } = {})
         });
       } catch {
         busy = true; // network error: treat like busy
+        console.log(`Gemini ${model} network error, attempt ${attempt}`);
         if (attempt === 1) await sleep(pauseMs);
         continue;
       }
       if (res.ok) {
         const data = await res.json();
         const reply = (data.candidates?.[0]?.content?.parts ?? []).map((p) => p.text ?? '').join('').trim();
-        if (reply) return { reply, model };
-        break; // empty or blocked answer: try the next model
+        if (reply) {
+          const backup = model === models[0] ? '' : ' (backup model)';
+          console.log(`Answered by ${model}${backup}, attempt ${attempt}, after ${took()}`);
+          return { reply, model };
+        }
+        console.log(`Gemini ${model} gave an empty or blocked answer (${data.candidates?.[0]?.finishReason ?? 'no reason'})`);
+        break; // try the next model
       }
       if (!RETRYABLE.has(res.status)) {
-        console.log(`Gemini ${model} failed with ${res.status}: ${(await res.text()).slice(0, 300)}`);
+        console.log(`Gemini ${model} failed with ${res.status} after ${took()}: ${(await res.text()).slice(0, 300)}`);
         return { error: 'failed' }; // wrong key, blocked request: another model won't help
       }
       busy = true;
@@ -129,6 +137,7 @@ export async function askGemini(env, request, { pauseMs = RETRY_PAUSE_MS } = {})
       if (attempt === 1) await sleep(pauseMs);
     }
   }
+  console.log(`No answer after ${took()}: every model ${busy ? 'busy' : 'failed'}`);
   return { error: busy ? 'busy' : 'failed' };
 }
 
