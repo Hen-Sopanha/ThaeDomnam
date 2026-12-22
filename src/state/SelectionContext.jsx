@@ -1,6 +1,6 @@
 import { createContext, useContext, useMemo, useState } from 'react';
 
-// District selected on the Dashboard (shared with Farmer Alert), forecast issue (shared by every forecast page),
+// District selected on the Dashboard, forecast issue (shared by every forecast page),
 // and the client list loaded on Partners. All of it is in memory only: a refresh clears it.
 const SelectionContext = createContext(null);
 

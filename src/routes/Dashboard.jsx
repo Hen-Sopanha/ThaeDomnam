@@ -115,7 +115,6 @@ export default function Dashboard() {
             <p className="bulletin__disclaimer">{t('disclaimer')}</p>
             <div className="bulletin__actions">
               <Link to="/replay" className="btn btn--on-plate">{t('bulletin.toReplay')}</Link>
-              <Link to="/alert" className="btn btn--on-plate-plain">{t('bulletin.toAlert')}</Link>
             </div>
           </div>
         </PageHeader>

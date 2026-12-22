@@ -4,7 +4,6 @@
   "nav": {
     "dashboard": "Dashboard",
     "replay": "Flood Replay",
-    "alert": "Farmer Alert",
     "partners": "Partners",
     "menu": "Menu"
   },
@@ -53,43 +52,6 @@
       "watch": "Warned ahead at Watch or High",
       "false": "False alerts",
       "falseValue": "{false} of {alerts}"
-    }
-  },
-  "alert": {
-    "headline": "What farmers in {district} receive",
-    "district": "Farmer's district",
-    "showTranslation": "Show English translation",
-    "botName": "ThaeDomnam",
-    "botSubtitle": "Flood alerts · bot",
-    "inputPlaceholder": "Message",
-    "how": {
-      "title": "How it works",
-      "step1": "Every day the model forecasts flood risk for each district.",
-      "step2": "Farmers get a free alert in Khmer, with the reason and what to do.",
-      "levels": "Watch means get ready: a flood is possible, not certain. High means act now.",
-      "step3": "Advice is only ever picked from a fixed list of safe actions."
-    }
-  },
-  "alertMsg": {
-    "high": {
-      "alert": "⚠️ FLOOD WARNING: {district}, {province}\nFlood risk is HIGH ({pct}). Highest on {peakDate} ({peakPct}).\nWhy: {driver}.\nWhat to do: {action}",
-      "question": "Should I harvest now?",
-      "reply": "{harvest_early} {move_inputs} We will message you again if the risk changes."
-    },
-    "watch": {
-      "alert": "🔔 FLOOD WATCH: {district}, {province}\nA flood may start within the next 7 days. It is not certain, but get ready now.\nWhy: {driver}.\nWhat to do: {action}",
-      "question": "Will it flood for sure?",
-      "reply": "Not for sure. Some of these alerts are not followed by a flood. {action} We will message you again if the risk turns High."
-    },
-    "medium": {
-      "alert": "🔔 FLOOD UPDATE: {district}, {province}\nFlood risk is MEDIUM ({pct}). Highest on {peakDate} ({peakPct}).\nWhy: {driver}.\nSuggested: {action}",
-      "question": "Do I need to do anything now?",
-      "reply": "It is not urgent yet. {action} We will message you again if the risk turns High."
-    },
-    "low": {
-      "alert": "✅ {district}, {province}\nFlood risk is LOW ({pct}) for the next 7 days.\n{action}",
-      "question": "Is it safe to transplant this week?",
-      "reply": "Flood risk is low for the next 7 days. {action} We will alert you if anything changes."
     }
   },
   "partners": {
@@ -257,7 +219,6 @@
   "bulletin": {
     "intro": "Flood risk for the next 10 days in the {total} districts of Kampong Cham, Kandal and Prey Veng, worked out from open satellite, river and rain data.",
     "toReplay": "Replay past floods",
-    "toAlert": "See a farmer's alert",
     "headline": "{high} of {total} districts are at high risk of flooding",
     "headline_one": "1 of {total} districts is at high risk of flooding",
     "headline_none": "No districts are at high risk of flooding",
@@ -356,11 +317,6 @@
         "What is happening on the day shown?",
         "Did the model warn before the floods this season?",
         "What does Watch mean?"
-      ],
-      "alert": [
-        "What would a farmer in this district be told to do?",
-        "Why is this district at risk?",
-        "How do farmers get these alerts?"
       ],
       "partners": [
         "Which of my districts are most exposed?",
