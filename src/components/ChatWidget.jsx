@@ -121,16 +121,11 @@ export default function ChatWidget() {
               <div className={styles.title}>{t('chat.title')}</div>
               <div className={styles.subtitle}>{t('chat.subtitle')}</div>
             </div>
-            <div className={styles.headerButtons}>
-              {messages.length > 0 && (
-                <button type="button" className={styles.textButton} onClick={() => setMessages([])}>
-                  {t('chat.clear')}
-                </button>
-              )}
-              <button type="button" className={styles.close} onClick={() => setOpen(false)} aria-label={t('chat.close')}>
-                ×
+            {messages.length > 0 && (
+              <button type="button" className={styles.textButton} onClick={() => setMessages([])}>
+                {t('chat.clear')}
               </button>
-            </div>
+            )}
           </header>
 
           <div className={styles.list} ref={listRef} aria-live="polite">

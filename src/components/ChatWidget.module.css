@@ -16,7 +16,7 @@
   font-weight: 500;
 }
 .launcher:hover { background: var(--slate-deep); }
-.launcher:focus-visible, .send:focus-visible, .suggestion:focus-visible, .close:focus-visible, .textButton:focus-visible {
+.launcher:focus-visible, .send:focus-visible, .suggestion:focus-visible, .textButton:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
@@ -40,14 +40,13 @@
   justify-content: space-between;
   align-items: flex-start;
   gap: 12px;
-  padding: 16px 14px 14px 20px;
+  padding: 16px 20px 14px;
   background: var(--slate);
   color: #fff;
 }
 .title { font-weight: 500; font-size: 16px; }
 .subtitle { font-size: 12.5px; color: var(--on-slate); line-height: 1.4; }
-.headerButtons { display: flex; align-items: center; gap: 4px; }
-.textButton, .close {
+.textButton {
   border: 0;
   background: transparent;
   color: #fff;
@@ -55,8 +54,7 @@
   cursor: pointer;
   border-radius: 12px;
 }
-.textButton { font-size: 13px; padding: 4px 8px; text-decoration: underline; }
-.close { font-size: 24px; line-height: 1; width: 32px; height: 32px; }
+.textButton { flex: none; font-size: 13px; padding: 4px 8px; text-decoration: underline; }
 
 .list {
   flex: 1;
@@ -128,7 +126,7 @@
   .launcher { width: 56px; padding: 0; }
   .label { display: none; }
 }
-/* phones: the chat covers the screen, header included */
+/* phones: the chat fills the screen under the button that closes it */
 @media (max-width: 600px) {
-  .panel { position: fixed; inset: 8px 12px; width: auto; height: auto; }
+  .panel { position: fixed; inset: 72px 12px 8px; width: auto; height: auto; }
 }
