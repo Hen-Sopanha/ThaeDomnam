@@ -63,7 +63,7 @@ button { cursor: pointer; }
 /* ---------- Page ---------- */
 .app { max-width: 1528px; margin: 0 auto; padding: 0 24px 28px; display: flex; flex-direction: column; gap: var(--gap); min-height: 100vh; }
 .app-main { flex: 1; display: flex; flex-direction: column; gap: var(--gap); }
-.app-footer { padding: 4px 96px 0 var(--pad); font-size: 14px; color: #3f5257; }
+.app-footer { padding: 4px var(--pad) 0; font-size: 14px; color: #3f5257; }
 .page-message { padding: 48px var(--pad); }
 .page-message p { margin-bottom: 16px; }
 
@@ -431,9 +431,6 @@ html[lang='km'] .outlook__date > span { display: none; }
   .row--screen .map svg { position: absolute; inset: 0; height: 100%; max-height: none; }
   .row--screen .water { flex: 1 1 100px; min-height: 100px; max-height: 230px; }
   .row--screen .water :is(svg, button) { position: absolute; inset: 0; height: 100%; }
-  /* the chat button always sits on this corner, so the ten days stop before it */
-  .row--screen .water--days svg { width: calc(100% - 58px); }
-  .row--screen .dark__days { padding-right: 62px; }
   .row--screen .datepick { top: auto; bottom: calc(100% - 20px); } /* its button is near the bottom of the screen */
 }
 /* laptops: less air, slightly smaller figures */
@@ -470,8 +467,7 @@ html[lang='km'] .outlook__date > span { display: none; }
 /* ---------- Smaller screens ---------- */
 @media (max-width: 760px) {
   :root { --pad: 20px; --gap: 14px; }
-  .app { padding: 0 12px 88px; }
-  .app-footer { padding-right: var(--pad); }
+  .app { padding: 0 12px 24px; }
   .panel { padding: 24px var(--pad); border-radius: 24px; }
   .panel--map { padding: 24px var(--pad); min-height: 0; }
   .panel--dark { padding: 0; min-height: 560px; }

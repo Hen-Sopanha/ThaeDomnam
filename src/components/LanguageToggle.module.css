@@ -1,3 +1,6 @@
 .toggle { display: flex; gap: 4px; margin-left: auto; padding: 6px; border-radius: 18px; background: var(--panel); }
 .btn { min-width: 52px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 13px; background: none; font-weight: 500; }
 .on { background: var(--ground); }
+@media (max-width: 430px) {
+  .btn { min-width: 44px; padding: 0 6px; }
+}

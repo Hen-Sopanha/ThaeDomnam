@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router-dom';
 import { useI18n } from '../i18n/I18nContext.jsx';
+import ChatWidget from './ChatWidget.jsx';
 import LanguageToggle from './LanguageToggle.jsx';
 import logoName from '../assets/logo-name.png';
 import logoRice from '../assets/logo-rice.png';
@@ -27,6 +28,7 @@ export default function Navbar() {
         ))}
       </nav>
       <LanguageToggle />
+      <ChatWidget />
     </header>
   );
 }
