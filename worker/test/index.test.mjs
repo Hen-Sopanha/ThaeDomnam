@@ -1,7 +1,7 @@
 // Run: npm test   (no Cloudflare account or Gemini key needed: Gemini is faked)
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
-import worker, { askGemini, geminiRequest, readBody } from '../src/index.js';
+import worker, { answerLang, askGemini, geminiRequest, readBody } from '../src/index.js';
 
 const SITE = 'https://hen-sopanha.github.io';
 const env = {
@@ -93,16 +93,33 @@ test('everything busy -> busy; wrong key -> failed without retrying', async () =
   assert.equal(calls.length, 1);
 });
 
-test('earlier turns are kept; Khmer is requested when the site is in Khmer', () => {
+test('earlier turns are kept; the answer is asked for in the language of the newest question', () => {
   const body = readBody({
-    lang: 'km',
+    lang: 'en',
     page: 'Partners',
     context: 'c',
-    messages: [{ role: 'user', text: 'a' }, { role: 'model', text: 'b' }, { role: 'user', text: 'c?' }],
+    messages: [{ role: 'user', text: 'a' }, { role: 'model', text: 'b' }, { role: 'user', text: 'តើស្រុកកងមាសយ៉ាងម៉េចដែរ?' }],
   });
   const req = geminiRequest(body);
   assert.deepEqual(req.contents.map((c) => c.role), ['user', 'model', 'user']);
-  assert.match(req.contents.at(-1).parts[0].text, /LANGUAGE: Khmer/);
+  assert.match(req.contents.at(-1).parts[0].text, /^LANGUAGE: Khmer/);
+  assert.match(req.contents.at(-1).parts[0].text, /Answer in Khmer/);
+});
+
+test('the typed language wins over the site button; the button decides only when the text shows none', () => {
+  const context = "- Kang Meas / កងមាស (Kampong Cham): High 77%\n- S'ang / ស្អាង (Kandal): Low 2%";
+  for (const site of ['en', 'km']) {
+    const lang = (q) => answerLang(q, site, context);
+    assert.equal(lang('តើការលិចទឹកនៅស្រុកកងមាសមានស្ថានភាពយ៉ាងម៉េចដែរ'), 'km');
+    assert.equal(lang('តើ Kang Meas យ៉ាងម៉េច?'), 'km');
+    assert.equal(lang('កងមាស'), 'km');
+    assert.equal(lang('What is the flood risk in Kang Meas?'), 'en');
+    assert.equal(lang('What is the flood risk in កងមាស?'), 'en');
+    assert.equal(lang('Why?'), 'en');
+    assert.equal(lang('Kang Meas?'), site);
+    assert.equal(lang("S'ang"), site);
+    assert.equal(lang('2026?'), site);
+  }
 });
 
 test('a main model that never replies is cut off and the backup answers in time', async () => {

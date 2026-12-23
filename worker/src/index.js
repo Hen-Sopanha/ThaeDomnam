@@ -36,7 +36,8 @@ HOW TO ANSWER
   help with instead.
 
 STYLE
-- Answer in the language given by LANGUAGE: English, or simple clear Khmer (Khmer script, Khmer digits are fine).
+- Write the whole answer in the language given by LANGUAGE, whatever language the context or earlier messages are in:
+  English, or simple clear Khmer (Khmer script, Khmer digits are fine).
 - Short: 2 to 5 sentences or a short list. Plain text only, no Markdown headings, no tables, no HTML.
 - Use district names as the visitor sees them in that language.`;
 
@@ -81,14 +82,29 @@ export function readBody(body) {
   return { lang, page, context, messages };
 }
 
+/**
+ * The language to answer in: the one the visitor typed, whatever the site's EN/KM button says.
+ * The button (siteLang) decides only when the text doesn't show a language: a district name alone, or just numbers.
+ */
+export function answerLang(question, siteLang, context = '') {
+  const khmer = (question.match(/[\u1780-\u17FF]/g) ?? []).length;
+  const latinWords = question.match(/[a-z][a-z'’]*/gi) ?? [];
+  // Khmer with a few English words or names in it ("តើ Kang Meas យ៉ាងម៉េច?") is still a Khmer question
+  if (khmer) return latinWords.length < 4 || khmer >= latinWords.join('').length ? 'km' : 'en';
+  const name = question.toLowerCase().replace(/[^a-z'’ ]/g, '').trim();
+  if (!name || context.toLowerCase().includes(`- ${name} /`)) return siteLang; // context lists "- Kang Meas / កងមាស"
+  return 'en';
+}
+
 /** Gemini request body: earlier turns as they are; the page context goes with the newest question. */
 export function geminiRequest({ lang, page, context, messages }) {
   const last = messages.at(-1);
+  const language = answerLang(last.text, lang, context) === 'km' ? 'Khmer' : 'English';
   const contents = messages.slice(0, -1).map((m) => ({ role: m.role, parts: [{ text: m.text }] }));
   contents.push({
     role: 'user',
     parts: [{
-      text: `LANGUAGE: ${lang === 'km' ? 'Khmer' : 'English'}\nPAGE: ${page}\n\nWEBSITE CONTEXT\n${context}\n\nVISITOR'S QUESTION\n${last.text}`,
+      text: `LANGUAGE: ${language}\nPAGE: ${page}\n\nWEBSITE CONTEXT\n${context}\n\nVISITOR'S QUESTION\n${last.text}\n\n(Answer in ${language}.)`,
     }],
   });
   return {
