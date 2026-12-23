@@ -1,28 +1,32 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useChatPage } from '../state/ChatContext.jsx';
-import PageHeader from '../components/PageHeader.jsx';
-import RiskMap from '../components/RiskMap.jsx';
-import RiskGauge from '../components/RiskGauge.jsx';
-import ReplayTimeline from '../components/ReplayTimeline.jsx';
+import DistrictMap from '../components/DistrictMap.jsx';
+import MonthStats from '../components/MonthStats.jsx';
+import ReplayPanel from '../components/ReplayPanel.jsx';
+import ReplayTimeline, { Ticks } from '../components/ReplayTimeline.jsx';
 import { formatDate, levelOf } from '../components/risk.js';
+import { Legend, Segmented } from '../components/ui.jsx';
 import { useI18n } from '../i18n/I18nContext.jsx';
 import { useData } from '../data/useData.js';
-import { getDistricts, getReplay } from '../data/api.js';
+import { getDistricts, getFloodMonths, getReplay, getRivers } from '../data/api.js';
 
 const STEP_MS = 220; // ~4.5 days per second while playing
+const OPENING_DAY = 17; // the page opens on 18 August 2026, when the first big flood of the newest season took off
+const OPENING_DISTRICT = 'KH0806'; // Lvea Aem: High on 18 August, first flooding seen on 24 August
 const TICKS = ['08-01', '09-01', '10-01', '10-31'];
 const LOOKAHEAD_DAYS = 10; // how far ahead the caption looks for a flood that follows a warning
 
 export default function Replay() {
-  const { t, lang, num, pick } = useI18n();
-  const { data, error } = useData({ districts: getDistricts, replay: getReplay });
+  const { t, lang, num } = useI18n();
+  const { data, error } = useData({ districts: getDistricts, replay: getReplay, rivers: getRivers, floodMonths: getFloodMonths });
   const [seasonIdx, setSeasonIdx] = useState(0); // 0 = most recent season
   const season = data?.replay[seasonIdx];
 
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(OPENING_DAY);
   const [playing, setPlaying] = useState(false);
   const [showObserved, setShowObserved] = useState(true);
-  const [selectedId, setSelectedId] = useState(null);
+  const [selectedId, setSelectedId] = useState(OPENING_DISTRICT);
+  const [showAll, setShowAll] = useState(false);
 
   // ---- one row per district and day ----
   const model = useMemo(() => {
@@ -67,21 +71,26 @@ export default function Replay() {
 
   const today = model?.byDay[index];
 
-  const riskById = useMemo(
-    () => (today ? Object.fromEntries(Object.entries(today).map(([id, r]) => [id, r.risk_level])) : {}),
-    [today]
-  );
-
   const observedIds = useMemo(() => {
     if (!showObserved || !today) return null;
     return new Set(Object.values(today).filter((r) => r.observed_flood).map((r) => r.district_id));
   }, [today, showObserved]);
 
-  const watchIds = useMemo(
-    () => new Set(Object.values(today ?? {}).filter((r) => r.watch).map((r) => r.district_id)),
-    [today]
-  );
-
+  // Districts in the order their first High risk or flood came, then by how high their risk got
+  const ordered = useMemo(() => {
+    if (!model) return [];
+    const first = (test, series) => {
+      const i = series.findIndex(test);
+      return i < 0 ? Infinity : i;
+    };
+    return model.rows
+      .map((r) => {
+        const firstHigh = first((d) => d.risk_level === 'high', r.series);
+        const firstFlood = first((d) => d.observed_flood, r.series);
+        return { ...r, firstHigh, firstFlood, first: Math.min(firstHigh, firstFlood), peak: Math.max(...r.series.map((d) => d.probability)) };
+      })
+      .sort((a, b) => (a.first === b.first ? b.peak - a.peak : a.first - b.first));
+  }, [model]);
   // What the website chat should know about the replay on screen
   const chatInfo = useMemo(() => {
     if (!model || !today) return '';
@@ -132,102 +141,85 @@ export default function Replay() {
     }
   }
 
-  const marks = rows.map((r) => ({ id: r.district_id, probability: r.probability, level: r.risk_level }));
-  const open = selectedId && model.rows.find((r) => r.district_id === selectedId);
-
   const short = (d) => formatDate(d, lang, { day: 'numeric', month: 'long' });
-  // the day shown: fixed tiles, so nothing jumps while the replay plays
   const todayStats = [
-    { key: 'high', value: highNow, mark: <i className="stats__mark stats__mark--high" aria-hidden /> },
-    { key: 'watch', value: watchIds.size, mark: <i className="watch-swatch" aria-hidden /> },
-    { key: 'flooded', value: floodedNow, mark: <i className="flood-swatch" aria-hidden /> },
-    { key: 'lead', value: lead, text: lead == null ? '–' : t(lead === 1 ? 'replay.today.days_one' : 'replay.today.days', { days: lead }) },
+    { key: 'high', value: num(highNow) },
+    { key: 'watch', value: num(rows.filter((r) => r.watch).length) },
+    { key: 'flooded', value: num(floodedNow) },
+    { key: 'lead', value: lead == null ? '–' : t(lead === 1 ? 'replay.today.days_one' : 'replay.today.days', { days: lead }) },
   ];
   const record = [
-    { key: 'floods', value: score.new_floods },
-    { key: 'high', value: score.warned_high },
-    { key: 'watch', value: score.warned_watch_or_high },
+    { key: 'floods', value: num(score.new_floods) },
+    { key: 'high', value: num(score.warned_high) },
+    { key: 'watch', value: num(score.warned_watch_or_high) },
     { key: 'false', value: t('replay.record.falseValue', { false: score.false_alerts, alerts: score.alerts }) },
   ];
+  const day = formatDate(model.dates[index], lang, { day: 'numeric', month: 'long', year: 'numeric' });
+  const ticks = model.ticks.map((d) => ({ date: d, at: model.dates.indexOf(d) }));
+  const goTo = (i) => {
+    setPlaying(false);
+    setIndex(i);
+  };
+  const pickSeason = (i) => {
+    setSeasonIdx(i);
+    goTo(0);
+  };
 
   return (
-    <section className="bulletin replay">
-      <PageHeader title={formatDate(model.dates[index], lang, { day: 'numeric', month: 'long', year: 'numeric' })}>
-        <dl className="stats" aria-live={playing ? 'off' : 'polite'}>
-          {todayStats.map((st) => (
-            <div key={st.key} className={st.value ? undefined : 'is-zero'}>
-              <dt>{st.mark}{t(`replay.today.${st.key}`)}</dt>
-              <dd>{st.text ?? num(st.value)}</dd>
-            </div>
-          ))}
-        </dl>
-        <div className="replay__controls">
-          <label className="issue">
-            {t('replay.season')}{' '}
-            <select
-              value={seasonIdx}
-              onChange={(e) => {
-                setPlaying(false);
-                setIndex(0);
-                setSeasonIdx(Number(e.target.value));
-              }}
-            >
-              {data.replay.map((s, i) => <option key={s.year} value={i}>{num(s.year)}</option>)}
-            </select>
-          </label>
-          <button type="button" className="btn" onClick={togglePlay}>
-            <svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor" aria-hidden>
-              <path d={playing ? 'M0 0h4v14H0zM8 0h4v14H8z' : 'M0 0l12 7-12 7z'} />
-            </svg>
-            {playing ? t('replay.pause') : t('replay.play')}
-          </button>
-          <label className="check">
-            <input type="checkbox" checked={showObserved} onChange={(e) => setShowObserved(e.target.checked)} />
-            <span className="flood-swatch" aria-hidden />
-            {t('replay.observedToggle')}
-          </label>
+    <>
+      <section className="panel player" aria-label={t('replay.dateLabel')}>
+        <button type="button" className="btn player__play" onClick={togglePlay}>
+          <svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d={playing ? 'M1 1h4v14H1zM9 1h4v14H9z' : 'M1 .5 13.5 8 1 15.5z'} fill="currentColor" /></svg>
+          {playing ? t('replay.pause') : t('replay.play')}
+        </button>
+        <div className="player__slider">
+          <input type="range" min={0} max={model.dates.length - 1} value={index} onChange={(e) => goTo(Number(e.target.value))} aria-label={t('replay.dateLabel')} aria-valuetext={day} />
+          <Ticks ticks={ticks} last={model.dates.length - 1} />
         </div>
-        <section className="record" aria-labelledby="record-title">
-          <h2 id="record-title">
-            {t('replay.record.title', { year: season.year, from: short(model.dates[0]), to: short(model.dates.at(-1)) })}
-          </h2>
-          <dl>
-            {record.map((r) => (
-              <div key={r.key}>
-                <dt>{t(`replay.record.${r.key}`)}</dt>
-                <dd>{num(r.value)}</dd>
-              </div>
-            ))}
-          </dl>
+        <Segmented label={t('replay.season')} options={data.replay.map((s, i) => ({ value: i, label: num(s.year) }))} value={seasonIdx} onChange={pickSeason} />
+      </section>
+
+      <div className="row">
+        <section className="panel panel--map">
+          <div className="hero">
+            <h1 className="hero__day">{day}</h1>
+            <dl className="figures" aria-live={playing ? 'off' : 'polite'}>
+              {todayStats.map((s) => <div key={s.key}><dt>{t(`replay.today.${s.key}`)}</dt><dd>{s.value}</dd></div>)}
+            </dl>
+            <div className="hero__foot">
+              <label className="check">
+                <input type="checkbox" checked={showObserved} onChange={(e) => setShowObserved(e.target.checked)} />
+                <i className="swatch swatch--flood" aria-hidden />
+                {t('replay.observedToggle')}
+              </label>
+              <Legend watch />
+            </div>
+          </div>
+          <DistrictMap
+            geojson={data.districts}
+            rivers={data.rivers}
+            rows={rows}
+            selectedId={selectedId}
+            onSelect={setSelectedId}
+            observedIds={observedIds}
+            label={`${day}. ${todayStats.map((s) => `${t(`replay.today.${s.key}`)}: ${s.value}`).join('. ')}`}
+          />
         </section>
-      </PageHeader>
-      <RiskMap
-        geojson={data.districts}
-        riskById={riskById}
-        selectedId={selectedId}
-        onSelect={setSelectedId}
-        observedIds={observedIds}
-        watchIds={watchIds}
-      >
-        <RiskGauge
-          marks={marks}
-          selected={open && { name: pick(open.props, 'name'), probability: today[selectedId].probability }}
-          caption={t('bulletin.gauge')}
-        />
-      </RiskMap>
-      <ReplayTimeline
-        rows={model.rows}
-        dates={model.dates}
-        index={index}
-        onChange={(i) => {
-          setPlaying(false);
-          setIndex(i);
-        }}
-        ticks={model.ticks}
-        showObserved={showObserved}
-        selectedId={selectedId}
-        onSelect={setSelectedId}
-      />
-    </section>
+        <ReplayPanel row={ordered.find((r) => r.district_id === selectedId)} dates={model.dates} index={index} ticks={ticks} year={season.year} playing={playing} onChange={goTo} />
+      </div>
+
+      <div className={showAll ? 'row is-expanded' : 'row'}>
+        <ReplayTimeline rows={ordered} dates={model.dates} index={index} ticks={ticks} showObserved={showObserved} selectedId={selectedId} onSelect={setSelectedId} open={showAll} onToggle={() => setShowAll((o) => !o)} />
+        <div className="aside">
+          <section className="record" aria-labelledby="record-title">
+            <h2 id="record-title">{t('replay.record.title', { year: season.year, from: short(model.dates[0]), to: short(model.dates.at(-1)) })}</h2>
+            <dl className="figures">
+              {record.map((r) => <div key={r.key}><dt>{t(`replay.record.${r.key}`)}</dt><dd>{r.value}</dd></div>)}
+            </dl>
+          </section>
+          <MonthStats history={data.floodMonths} />
+        </div>
+      </div>
+    </>
   );
 }

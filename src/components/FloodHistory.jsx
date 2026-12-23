@@ -3,17 +3,20 @@ import { useI18n } from '../i18n/I18nContext.jsx';
 import { useSelection } from '../state/SelectionContext.jsx';
 import { downloadCsv } from './csv.js';
 import { formatDate, formatPct, formatShare } from './risk.js';
+import { SHORT_LIST } from './PortfolioCheck.jsx';
+import { DistrictName, Segmented, ShowAll } from './ui.jsx';
 
-const LEVELS = [0.1, 0.2, 0.3]; // share of the district under floodwater
+export const LEVELS = [0.1, 0.2, 0.3]; // share of the district under floodwater
 
 /**
  * How often floodwater reached a chosen level in each district: the starting point for pricing flood cover.
- * Props: districts [GeoJSON properties], history (getFloodHistory())
+ * Props: districts [GeoJSON properties], history (getFloodHistory()), level and onLevel (the chosen share, shared with the panel above),
+ *        selectedId, onSelect(id)
  */
-export default function FloodHistory({ districts, history }) {
+export default function FloodHistory({ districts, history, level, onLevel, selectedId, onSelect }) {
   const { t, lang, num, pick } = useI18n();
   const { portfolio } = useSelection();
-  const [level, setLevel] = useState(LEVELS[0]);
+  const [open, setOpen] = useState(false);
   const [onlyMine, setOnlyMine] = useState(false);
   const h = (key, vars) => t(`partners.history.${key}`, vars);
   const { years } = history;
@@ -46,56 +49,41 @@ export default function FloodHistory({ districts, history }) {
       `thaedomnam_flood_history_${span.from}-${span.to}.csv`
     );
 
+  // darker where more of the district was under water; blank below the chosen level
+  const depth = (share) => (share < level ? '' : share >= 0.4 ? 'is-deep' : share >= 0.2 ? 'is-mid' : 'is-shallow');
+
   return (
-    <section className="history" aria-labelledby="history-title">
-      <div className="partners__bar">
-        <div>
-          <h2 id="history-title">{h('title', span)}</h2>
-          <p>{h('finding', { count: often, total: rows.length, level: pct, years: years.length })}</p>
-          <div className="history__controls">
-            <label className="issue">
-              {h('level')}{' '}
-              <select value={level} onChange={(e) => setLevel(Number(e.target.value))}>
-                {LEVELS.map((l) => <option key={l} value={l}>{h('levelOption', { level: formatPct(l) })}</option>)}
-              </select>
-            </label>
-            {portfolio && (
-              <label className="check">
-                <input type="checkbox" checked={onlyMine} onChange={(e) => setOnlyMine(e.target.checked)} />
-                {h('onlyMine')}
-              </label>
-            )}
-          </div>
+    <section className="panel" aria-labelledby="history-title">
+      <div className="panel__head">
+        <div><h2 id="history-title">{h('title', span)}</h2><p className="panel__sub">{h('finding', { count: often, total: rows.length, level: pct, years: years.length })}</p></div>
+        <div className="panel__tools">
+          <Segmented label={h('level')} options={LEVELS.map((l) => ({ value: l, label: num(formatPct(l)) }))} value={level} onChange={onLevel} />
+          <button type="button" className="btn btn--soft" onClick={exportHistory}>{h('export')}</button>
         </div>
-        <button type="button" className="btn btn--plain" onClick={exportHistory}>{h('export')}</button>
       </div>
-      <div className="portfolio-wrap">
-        <table className="portfolio portfolio--plan portfolio--history">
+      {portfolio && (
+        <label className="check">
+          <input type="checkbox" checked={onlyMine} onChange={(e) => setOnlyMine(e.target.checked)} />
+          {h('onlyMine')}
+        </label>
+      )}
+      <div className="scroll">
+        <table className="table table--history">
           <thead>
-            <tr>
-              <th>{t('partners.col.district')}</th>
-              <th>{t('partners.col.province')}</th>
-              <th className="num">{h('reached')}</th>
-              {years.map((y) => <th key={y} className="year">{num(y)}</th>)}
-            </tr>
+            <tr><th scope="col">{t('partners.col.district')}</th><th scope="col">{h('reached')}</th>{years.map((y) => <th key={y} scope="col">{num(y)}</th>)}</tr>
           </thead>
           <tbody>
-            {rows.map((r) => (
+            {(open ? rows : rows.slice(0, SHORT_LIST)).map((r) => (
               <tr key={r.district_id}>
-                <td className="strong">{pick(r.props, 'name')}</td>
-                <td className="muted">{pick(r.props, 'province')}</td>
-                <td className="num strong">{h('of', { count: r.reached, years: years.length })}</td>
-                {r.peaks.map((p, i) => (
-                  <td key={years[i]} className={p.share >= level ? 'year is-reached' : 'year'} title={formatDate(p.date, lang)}>
-                    {num(formatShare(p.share))}
-                  </td>
-                ))}
+                <th scope="row"><DistrictName props={r.props} selected={r.district_id === selectedId} onSelect={() => onSelect(r.district_id)} /></th>
+                <td><b>{h('of', { count: r.reached, years: years.length })}</b></td>
+                {r.peaks.map((p, i) => <td key={years[i]} title={formatDate(p.date, lang)}><span className={`year ${depth(p.share)}`}>{num(formatShare(p.share))}</span></td>)}
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p className="check-portfolio__limits">{h('method')} {h('limits')}</p>
+      <div className="panel__foot">{rows.length > SHORT_LIST && <ShowAll open={open} count={rows.length} onToggle={() => setOpen((o) => !o)} />}<p>{h('method')} {h('limits')}</p></div>
     </section>
   );
 }

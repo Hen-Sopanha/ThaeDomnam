@@ -20,10 +20,10 @@ Open http://localhost:5173/open-data-hackathon/ (the app uses hash routing and t
 Add `?lang=km` **before the `#`** to open the app in Khmer, e.g.
 http://localhost:5173/open-data-hackathon/?lang=km#/replay. The **EN | ខ្មែរ** toggle in the navbar also switches language.
 
-The layout works on desktop (designed for 1440×900 recording), tablet (≤ 1024px: lists stack under the map)
-and phone (≤ 640px: menu button, sideways-scrolling table).
+The layout works on desktop (designed for 1440×900 recording), tablet (panels stack under each other)
+and phone (≤ 760px: sideways-scrolling tables).
 
-Internet is needed while running: fonts come from Google Fonts and the map background from Esri.
+Internet is needed while running: the font (Kantumruy Pro, Khmer and Latin) comes from Google Fonts.
 
 ## Pages
 
@@ -53,8 +53,8 @@ To use a live API, replace the bodies of those functions and keep the same retur
 | `src/data/replay.json` | Daily predicted risk + observed flooding, 1 Aug – 31 Oct, 2026 and 2025 |
 | `src/data/exposure.json` | People, cropland, people in unusual flooding and past flood impact per district |
 | `src/data/flood_history.json` | Largest flood seen in each district each season, 2016–2026, with its date and number of satellite passes |
-| `src/data/flood_months.json` | Average flooded share of a district in each month, July–December 2016–2025, for the month chart on the Dashboard |
-| `src/data/rivers.json` | The Mekong, Bassac and Tonle Sap around the 34 districts, for the province map at the top of the Dashboard |
+| `src/data/flood_months.json` | Average flooded share of a district in each month, July–December 2016–2025, for the month chart on Flood Replay |
+| `src/data/rivers.json` | The Mekong, Bassac and Tonle Sap around the 34 districts, for the maps on the Dashboard and Flood Replay |
 | `src/data/model_test.json` | Full test results of the model (not shown in the app) |
 | `src/data/drivers.json` | Explanation of each risk driver (EN + KM) with its data source |
 | `src/data/actions.json` | Fixed list of farmer actions (EN + KM), written by us |
@@ -80,7 +80,7 @@ All of it is public data. We did not measure anything ourselves. Check each lice
   each day since 1 June 2015, in m³/s. Kratie is upstream of all our districts, so they all use the same value.
 - **Good to know:** this is a river model estimate, not a station reading.
 
-#### Rivers on the province map
+#### Rivers on the maps
 
 - **Source:** Natural Earth 1:10m rivers and lake centrelines. Public domain.
 - **How we got it:** download https://naciscdn.org/naturalearth/10m/physical/ne_10m_rivers_lake_centerlines.zip, unzip it into
@@ -241,8 +241,10 @@ node scripts/check-khmer.mjs
 ```
 src/
   routes/      Dashboard, Replay, Partners
-  components/  Navbar, LanguageToggle, RiskMap, RiskGauge, DistrictLedger, ReplayTimeline, ReplayChart,
-               PortfolioCheck, FloodHistory, ExposureShare, ExposureTable, IssueSelect, ...
+  assets/      logo and favicon
+  components/  Navbar, LanguageToggle, IssueSelect (forecast date), DistrictMap (SVG map, geo.js), ui.jsx (small shared pieces),
+               DistrictPanel, DistrictTable, OutlookChart, SeasonChart (Dashboard), ReplayPanel, ReplayTimeline, MonthStats (Replay),
+               PortfolioCheck, ClientPanel, FloodHistory, ExposureTable (Partners), ChatWidget, ...
   data/        JSON / GeoJSON built by scripts/real-data, api.js, useData.js
   i18n/        en.json, km.json, I18nContext.jsx
   state/       SelectionContext.jsx (district, forecast date and loaded portfolio shared between pages),
@@ -253,4 +255,4 @@ worker/        Cloudflare Worker between the website chat and Gemini (holds the 
 bot/           Telegram bot for farmers (bot/README.md)
 ```
 
-Stack: Vite, React, react-router-dom, Leaflet + react-leaflet, Recharts. Plain CSS / CSS modules.
+Stack: Vite, React, react-router-dom. Plain CSS / CSS modules. The map and charts are drawn as SVG by the components themselves.

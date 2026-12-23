@@ -92,12 +92,12 @@ Build in this order. Each one should work before starting the next.
 | --- | --- |
 | Build tool | Vite |
 | Framework | React (JavaScript or TypeScript, **ask me which** before starting) |
-| Map | Leaflet + react-leaflet |
-| Charts | One small library only, e.g. Recharts (ask before adding anything else) |
+| Map | SVG drawn from the district boundaries (`DistrictMap.jsx`) |
+| Charts | SVG and CSS, no library |
 | Styling | Plain CSS or CSS modules (ask if you want Tailwind) |
 | Routing | react-router-dom (4 routes: `/`, `/replay`, `/alert`, `/partners`) |
 | i18n | Simple custom context + JSON dictionaries (no heavy i18n library unless I approve) |
-| Fonts | IBM Plex Sans (Latin, headlines and figures, semibold for headings) with Noto Sans Khmer (Khmer) |
+| Fonts | Kantumruy Pro (Khmer and Latin in one family), Noto Sans Khmer as fallback |
 | Data | Static JSON / GeoJSON in `src/data/` |
 
 ---
@@ -108,7 +108,7 @@ Build in this order. Each one should work before starting the next.
 - All UI strings live in `src/i18n/en.json` and `src/i18n/km.json`.
 - Switching language changes **the whole UI**: nav, labels, legend, panel, table headers, captions.
 - District and province names come from the data in both languages (`name_en`, `name_km`).
-- Use **Noto Sans Khmer** for Khmer text; check that line height doesn't clip Khmer vowels.
+- Khmer text is set in **Kantumruy Pro**; check that line height doesn't clip Khmer vowels.
 - Khmer strings you write should be marked with `"_review": true` comments or listed in
   a `KHMER_TO_REVIEW.md` file, so a native speaker on the team can check them.
 

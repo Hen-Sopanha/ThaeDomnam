@@ -1,28 +1,9 @@
-// Shared risk helpers. Colours come from the CSS tokens in styles/global.css
-// so map, badges, table and charts always match.
+// Shared risk helpers. The colours are the --risk-* tokens in styles/global.css.
 
 export const RISK_LEVELS = ['low', 'medium', 'high'];
 
-const FALLBACK = { low: '#b4ccb0', medium: '#f0a62f', high: '#c42e22' };
-let cache = null;
-
 /** Same thresholds as scripts/real-data/build.py */
 export const levelOf = (p) => (p >= 0.65 ? 'high' : p >= 0.35 ? 'medium' : 'low');
-
-/** { low, medium, high } hex colours read from --risk-* CSS variables */
-export function riskColors() {
-  if (cache) return cache;
-  const css = getComputedStyle(document.documentElement);
-  cache = Object.fromEntries(
-    RISK_LEVELS.map((l) => [l, css.getPropertyValue(`--risk-${l}`).trim() || FALLBACK[l]])
-  );
-  return cache;
-}
-
-/** Read any CSS custom property (SVG attributes can't use var() directly) */
-export function cssVar(name, fallback = '') {
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
-}
 
 export const formatPct = (p) => (p < 0.005 ? '<1%' : `${Math.round(p * 100)}%`);
 
@@ -56,3 +37,18 @@ export function formatDate(iso, lang, opts = { day: 'numeric', month: 'short', y
 
 /** Share of a district under floodwater. Rounded down, so it never shows 10% (flooded) before reaching it: 9.9% is "9%" */
 export const formatShare = (s) => (s < 0.01 ? '<1%' : `${Math.floor(s * 100 + 1e-6)}%`);
+
+/** The two lines under a day in a chart: "Wed" and "19" */
+export const formatDay = (iso, lang) => ({
+  // Khmer short weekdays are one or two letters and easy to misread, so Khmer shows the date alone
+  weekday: lang === 'km' ? '' : formatDate(iso, lang, { weekday: 'short' }),
+  day: formatDate(iso, lang, { day: 'numeric' }),
+});
+
+/** "19–28 August", or "28 Aug – 6 Sep" when it runs into the next month */
+export function formatRange(from, to, lang) {
+  const month = from.slice(0, 7) === to.slice(0, 7);
+  return month
+    ? `${formatDate(from, lang, { day: 'numeric' })}–${formatDate(to, lang, { day: 'numeric', month: 'long' })}`
+    : `${formatDate(from, lang, { day: 'numeric', month: 'short' })} – ${formatDate(to, lang, { day: 'numeric', month: 'short' })}`;
+}
