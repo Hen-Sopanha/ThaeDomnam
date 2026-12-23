@@ -77,6 +77,7 @@ export default function PortfolioCheck({ districts, communes, forecast }) {
     .filter((p) => p.districts > 0)
     .map((p) => ({ ...p, width: `${total.amount ? (p.amount / total.amount) * 100 : 0}%` }));
   const high = parts.find((p) => p.level === 'high');
+  const watch = sum(plan.filter((r) => r.situation === 'watch'));
   const detail = (g) => k('detail', { clients: formatInt(g.clients), districts: g.districts });
   const step = (r) => k(`steps.${role}.${r.situation}`);
 
@@ -101,14 +102,14 @@ export default function PortfolioCheck({ districts, communes, forecast }) {
   };
 
   const exportPlan = () => {
-    const columns = ['district', 'province', 'risk', 'chance', 'flooded', 'clients', 'amount', ...(portfolio.hasDue ? ['dueClients'] : []),
+    const columns = ['district', 'province', 'risk', 'chance', 'watch', 'flooded', 'clients', 'amount', ...(portfolio.hasDue ? ['dueClients'] : []),
       ...(portfolio.hasDueAmount ? ['dueAmount'] : []), 'step'];
     downloadCsv(
       [
         columns.map((c) => k(`col.${c}`, { unit: k(`units.${unit}`), period })),
         ...plan.map((r) => [
           pick(props[r.district_id], 'name'), pick(props[r.district_id], 'province'), t(`risk.${r.risk_level}`),
-          r.probability, r.flooded_share, r.clients, Math.round(r.amount),
+          r.probability, r.watch ? 1 : 0, r.flooded_share, r.clients, Math.round(r.amount),
           ...(portfolio.hasDue ? [r.dueClients] : []),
           ...(portfolio.hasDueAmount ? [Math.round(r.dueAmount)] : []),
           step(r),
@@ -188,6 +189,9 @@ export default function PortfolioCheck({ districts, communes, forecast }) {
           <div className="check-portfolio__finding">
             <p className="muted">{portfolio.sample ? <b className="tag">{k('sampleNote')}</b> : portfolio.name}</p>
             <h3>{high ? k('headline', { amount: money(high.amount), total: money(total.amount) }) : k('headline_none', { total: money(total.amount) })}</h3>
+            {watch.districts > 0 && (
+              <p>{k(watch.districts === 1 ? 'watchLine_one' : 'watchLine', { amount: money(watch.amount), clients: formatInt(watch.clients), districts: watch.districts })}</p>
+            )}
             {portfolio.hasDue && <p className="check-portfolio__due">{dueLine()}</p>}
             {outsideNote(portfolio.outside, total.amount)}
             {rowsNote('unclear', portfolio.unclear)}
@@ -262,7 +266,7 @@ export default function PortfolioCheck({ districts, communes, forecast }) {
                   <tr key={r.district_id}>
                     <td className="strong">{pick(props[r.district_id], 'name')}</td>
                     <td className="muted">{pick(props[r.district_id], 'province')}</td>
-                    <td><RiskBadge level={r.risk_level} probability={r.probability} /></td>
+                    <td><RiskBadge level={r.risk_level} probability={r.probability} />{r.watch && <> <i className="watch-tag">{t('watch.tag')}</i></>}</td>
                     <td className="num">{num(formatPct(r.flooded_share))}</td>
                     <td className="num">{num(formatInt(r.clients))}</td>
                     <td className="num strong">{num(money(r.amount))}</td>

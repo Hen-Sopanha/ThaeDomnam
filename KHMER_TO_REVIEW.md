@@ -190,7 +190,7 @@ Chrome cannot format Khmer dates itself, so these names are hard-coded. Edit the
 | --- | --- | --- | --- |
 | partners.everyone | Everyone in the area | មនុស្សទាំងអស់ក្នុងតំបន់ | ☐ |
 | partners.portfolio.title | Check your portfolio | ពិនិត្យផលប័ត្ររបស់អ្នក | ☐ |
-| partners.portfolio.private | The file is read in your browser. It is not uploaded or saved. | ឯកសារត្រូវបានអានតែក្នុងកម្មវិធីរុករករបស់អ្នក។ វាមិនត្រូវបានបញ្ជូន ឬរក្សាទុកទេ។ | ☐ |
+| partners.portfolio.private | The file is read in your browser and is not saved. If you ask the chat a question, only totals per district (clients, amounts and payments due) are sent to Google Gemini, never names or rows from your file. | ឯកសារត្រូវបានអានក្នុងកម្មវិធីរុករករបស់អ្នក ហើយមិនត្រូវបានរក្សាទុកទេ។ ប្រសិនបើអ្នកសួរសំណួរក្នុងការជជែក មានតែចំនួនសរុបតាមស្រុក (អតិថិជន ទឹកប្រាក់ និងប្រាក់ត្រូវបង់) ប៉ុណ្ណោះដែលត្រូវបានផ្ញើទៅ Google Gemini មិនមែនឈ្មោះ ឬជួរដេកពីឯកសាររបស់អ្នកទេ។ | ☐ |
 | partners.portfolio.template | Download an example file | ទាញយកឯកសារគំរូ | ☐ |
 | partners.portfolio.choose | Choose CSV file | ជ្រើសរើសឯកសារ CSV | ☐ |
 | partners.portfolio.useSample | Use sample portfolio | ប្រើផលប័ត្រគំរូ | ☐ |
@@ -368,7 +368,12 @@ Chrome cannot format Khmer dates itself, so these names are hard-coded. Edit the
 | partners.portfolio.rows_one | 1 row | ១ ជួរ | ☐ |
 | partners.portfolio.ambiguous | Not counted, because the commune name is used in more than one district. Add a district or province column, or use the commune code. Rows in your file: {rows}. | មិនបានរាប់ ដោយសារឈ្មោះឃុំនេះមាននៅក្នុងស្រុកច្រើនជាងមួយ។ សូមបន្ថែមជួរឈរស្រុក ឬខេត្ត ឬប្រើលេខកូដឃុំ។ ជួរក្នុងឯកសាររបស់អ្នក៖ {rows}។ | ☐ |
 | partners.portfolio.undated | Due dates we could not read, so these rows are not counted as due soon: {rows}. Write dates as 31/08/2026 or 2026-08-31. | ថ្ងៃត្រូវបង់ដែលយើងមិនអាចអានបាន ដូច្នេះជួរទាំងនេះមិនត្រូវបានរាប់ថាត្រូវបង់ឆាប់ៗទេ៖ {rows}។ សូមសរសេរកាលបរិច្ឆេទជា 31/08/2026 ឬ 2026-08-31។ | ☐ |
-| partners.portfolio.order | Order: districts where flooding is already seen, then High, Medium and Low risk. Within each, the largest amount first. | លំដាប់៖ ស្រុកដែលឃើញទឹកជំនន់រួចហើយ បន្ទាប់មកហានិភ័យខ្ពស់ មធ្យម និងទាប។ ក្នុងក្រុមនីមួយៗ ទឹកប្រាក់ច្រើនជាងគេមុន។ | ☐ |
+| partners.portfolio.order | Order: districts where flooding is already seen, then High risk, Watch, Medium and Low risk. Within each, the largest amount first. | លំដាប់៖ ស្រុកដែលឃើញទឹកជំនន់រួចហើយ បន្ទាប់មកហានិភ័យខ្ពស់ ត្រូវប្រុងប្រយ័ត្ន មធ្យម និងទាប។ ក្នុងក្រុមនីមួយៗ ទឹកប្រាក់ច្រើនជាងគេមុន។ |
+| partners.portfolio.steps.lender.watch | A flood is possible. Have client phone numbers ready and note payments due soon. | ទឹកជំនន់អាចកើតឡើង។ រៀបចំលេខទូរសព្ទអតិថិជនឲ្យរួចរាល់ និងកត់ត្រាប្រាក់ដែលត្រូវបង់ឆាប់ៗ។ | ☐ |
+| partners.portfolio.steps.insurer.watch | A flood is possible. Check client contact details and remind clients how to report a loss. | ទឹកជំនន់អាចកើតឡើង។ ពិនិត្យព័ត៌មានទំនាក់ទំនងរបស់អតិថិជន និងរំលឹកអតិថិជនអំពីរបៀបរាយការណ៍ការខាតបង់។ | ☐ |
+| partners.portfolio.watchLine | On Watch: {amount} ({clients} clients, {districts} districts). A new flood may start there within 7 days, but it is not certain. | ត្រូវប្រុងប្រយ័ត្ន៖ {amount} (អតិថិជន {clients} នាក់ · {districts} ស្រុក)។ ទឹកជំនន់ថ្មីអាចចាប់ផ្តើមនៅទីនោះក្នុងរយៈពេល ៧ ថ្ងៃ ប៉ុន្តែមិនទាន់ប្រាកដទេ។ | ☐ |
+| partners.portfolio.watchLine_one | On Watch: {amount} ({clients} clients, 1 district). A new flood may start there within 7 days, but it is not certain. | ត្រូវប្រុងប្រយ័ត្ន៖ {amount} (អតិថិជន {clients} នាក់ · ១ ស្រុក)។ ទឹកជំនន់ថ្មីអាចចាប់ផ្តើមនៅទីនោះក្នុងរយៈពេល ៧ ថ្ងៃ ប៉ុន្តែមិនទាន់ប្រាកដទេ។ | ☐ |
+| partners.portfolio.col.watch | On Watch (1 = yes) | ត្រូវប្រុងប្រយ័ត្ន (1 = បាទ/ចាស) | ☐ |
 | partners.portfolio.units.usd | USD | ដុល្លារ | ☐ |
 | partners.portfolio.units.khr | KHR | រៀល | ☐ |
 | partners.portfolio.rate.title | Enter your exchange rate to add up riel and dollars | បញ្ចូលអត្រាប្តូរប្រាក់របស់អ្នក ដើម្បីបូកប្រាក់រៀល និងដុល្លារ | ☐ |

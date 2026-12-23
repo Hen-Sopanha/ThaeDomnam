@@ -753,6 +753,7 @@ html[lang='km'] .check-portfolio__finding h3 { font-size: 28px; line-height: 1.6
 .portfolio--plan th { padding: 10px 12px; font-size: 14px; line-height: 1.35; color: var(--text-muted); }
 html[lang='km'] .portfolio--plan th { line-height: 1.7; }
 .portfolio.portfolio--plan th:first-child { padding-left: 24px; }
+.portfolio--plan .watch-tag { display: block; width: max-content; margin-top: 3px; } /* under the risk level, so the table stays narrow */
 .portfolio--plan .step { width: 44%; min-width: 280px; white-space: normal; }
 .history { padding-bottom: 24px; }
 .history .partners__bar { align-items: flex-end; }
