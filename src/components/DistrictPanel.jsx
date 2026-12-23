@@ -6,23 +6,23 @@ const W = 400;
 const H = 190;
 const y = (p) => 19 + (1 - p) * 171; // 0% on the ground line, 100% a little below the top
 
-/** The 10 daily chances as the surface of rising water */
+/** The 10 daily chances as the surface of rising water. Each day's height stands over its own column; the last one runs on past the edge. */
 function surface(days) {
-  const x = (i) => (i * W) / (days.length - 1);
-  let d = `M0 ${H}L0 ${y(days[0].probability).toFixed(1)}`;
+  const x = (i) => ((i + 0.5) * W) / days.length;
+  let d = `M0 ${H}L0 ${y(days[0].probability).toFixed(1)}H${x(0)}`;
   days.slice(1).forEach((f, i) => {
     const mid = ((x(i) + x(i + 1)) / 2).toFixed(1);
     const to = y(f.probability).toFixed(1);
     d += `C${mid} ${y(days[i].probability).toFixed(1)} ${mid} ${to} ${x(i + 1).toFixed(1)} ${to}`;
   });
-  return `${d}L${W} ${H}Z`;
+  return `${d}H${W * 1.5}V${H}Z`;
 }
 
 /** The lines where Medium and High begin, with their names. Shared by the dark panels. */
 export function Thresholds({ side = 'left' }) {
   const { t, num } = useI18n();
   return [['high', 0.65], ['medium', 0.35]].map(([level, p]) => (
-    <span key={level} className={`threshold threshold--${side}`} style={{ top: y(p) }}><b>{t(`risk.${level}`)} {num(formatPct(p))}</b></span>
+    <span key={level} className={`threshold threshold--${side}`} style={{ top: `${(y(p) / H) * 100}%` }}><b>{t(`risk.${level}`)} {num(formatPct(p))}</b></span>
   ));
 }
 
@@ -55,7 +55,7 @@ export default function DistrictPanel({ row, actions, drivers }) {
         </dl>
       </div>
       <div className="dark__caption"><h3>{t('ui.daily')}</h3><span>{formatRange(days[0].date, days.at(-1).date, lang)}</span></div>
-      <div className="water" role="img" aria-label={days.map((f) => `${formatDate(f.date, lang, { day: 'numeric', month: 'long' })}: ${pct(f.probability)}`).join(', ')}>
+      <div className="water water--days" role="img" aria-label={days.map((f) => `${formatDate(f.date, lang, { day: 'numeric', month: 'long' })}: ${pct(f.probability)}`).join(', ')}>
         <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true"><path className="water__surface" d={surface(days)} /></svg>
         <Thresholds />
       </div>

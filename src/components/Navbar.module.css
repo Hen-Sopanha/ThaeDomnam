@@ -1,4 +1,10 @@
-.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+/* stays at the top while the page scrolls under it */
+.bar {
+  position: sticky; top: 0; z-index: 1150;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin-bottom: -12px; padding: 12px 0;
+  background: var(--ground);
+}
 
 .brand {
   display: flex;
@@ -30,6 +36,7 @@
 
 /* phone: logo and language on one line, the three pages under them */
 @media (max-width: 760px) {
+  .bar { gap: 8px; margin-bottom: -8px; padding: 8px 0; }
   .brand { gap: 10px; padding-right: 16px; }
   .brand > img { width: 117px; height: 16px; }
   .links { order: 3; flex: 1 0 100%; }

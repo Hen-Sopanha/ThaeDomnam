@@ -53,7 +53,7 @@ export default function Dashboard() {
 
   return (
     <>
-      <div className="row">
+      <div className="row row--screen">
         <section className="panel panel--map">
           <div className="hero">
             <h1>{headline}</h1>
