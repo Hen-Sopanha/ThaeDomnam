@@ -5,7 +5,7 @@ import { getSamplePortfolio } from '../data/api.js';
 import { downloadCsv, downloadText } from './csv.js';
 import { formatInt } from './format.js';
 import { dueWindow, inUnit, needsRate, planPortfolio, readPortfolio, unitOf } from './portfolio.js';
-import { formatDate, formatPct } from './risk.js';
+import { formatDate, formatPct, formatShare } from './risk.js';
 import RiskBadge from './RiskBadge.jsx';
 
 const ROLES = ['lender', 'insurer'];
@@ -267,7 +267,7 @@ export default function PortfolioCheck({ districts, communes, forecast }) {
                     <td className="strong">{pick(props[r.district_id], 'name')}</td>
                     <td className="muted">{pick(props[r.district_id], 'province')}</td>
                     <td><RiskBadge level={r.risk_level} probability={r.probability} />{r.watch && <> <i className="watch-tag">{t('watch.tag')}</i></>}</td>
-                    <td className="num">{num(formatPct(r.flooded_share))}</td>
+                    <td className="num">{num(formatShare(r.flooded_share))}</td>
                     <td className="num">{num(formatInt(r.clients))}</td>
                     <td className="num strong">{num(money(r.amount))}</td>
                     {portfolio.hasDue && <td className="num">{num(dueCell(r))}</td>}

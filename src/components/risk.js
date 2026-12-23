@@ -53,3 +53,6 @@ export function formatDate(iso, lang, opts = { day: 'numeric', month: 'short', y
   if (lang === 'km') return formatKhmerDate(date, opts);
   return date.toLocaleDateString('en-GB', opts);
 }
+
+/** Share of a district under floodwater. Rounded down, so it never shows 10% (flooded) before reaching it: 9.9% is "9%" */
+export const formatShare = (s) => (s < 0.01 ? '<1%' : `${Math.floor(s * 100 + 1e-6)}%`);

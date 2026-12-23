@@ -2,11 +2,9 @@ import { useMemo, useState } from 'react';
 import { useI18n } from '../i18n/I18nContext.jsx';
 import { useSelection } from '../state/SelectionContext.jsx';
 import { downloadCsv } from './csv.js';
-import { formatDate, formatPct } from './risk.js';
+import { formatDate, formatPct, formatShare } from './risk.js';
 
 const LEVELS = [0.1, 0.2, 0.3]; // share of the district under floodwater
-// rounded down, so a cell never shows the level without having reached it (9.9% is "9%")
-const formatShare = (s) => (s < 0.01 ? '<1%' : `${Math.floor(s * 100 + 1e-6)}%`);
 
 /**
  * How often floodwater reached a chosen level in each district: the starting point for pricing flood cover.
