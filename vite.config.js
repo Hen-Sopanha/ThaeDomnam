@@ -3,5 +3,5 @@ import react from '@vitejs/plugin-react';
 
 export default defineConfig({
   plugins: [react()],
-  base: '/open-data-hackathon/',
+  base: './', // relative, so the site works whatever the repository (and so its GitHub Pages address) is called
 });

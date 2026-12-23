@@ -15,10 +15,10 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173/open-data-hackathon/ (the app uses hash routing and the
-`/open-data-hackathon/` base path for GitHub Pages, so pages look like `…/#/replay`).
+Open http://localhost:5173/ (the app uses hash routing, so pages look like `…/#/replay`). Live site:
+https://hen-sopanha.github.io/ThaeDomnam/ (file links in the build are relative, so it works under any repository name).
 Add `?lang=km` **before the `#`** to open the app in Khmer, e.g.
-http://localhost:5173/open-data-hackathon/?lang=km#/replay. The **EN | ខ្មែរ** toggle in the navbar also switches language.
+http://localhost:5173/?lang=km#/replay. The **EN | ខ្មែរ** toggle in the navbar also switches language.
 
 The layout works on desktop (designed for 1440×900 recording), tablet (panels stack under each other)
 and phone (≤ 760px: sideways-scrolling tables).

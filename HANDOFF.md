@@ -10,8 +10,8 @@ ThaeDomnam is a district-level flood early-warning service for Cambodia (Prey Ve
 
 ## 2. Where things are
 
-- **Repo:** `github.com/Hen-Sopanha/open-data-hackathon` (default branch `main`; the site deploys to GitHub Pages on every push to `main`).
-- **Live site:** https://hen-sopanha.github.io/open-data-hackathon/
+- **Repo:** `github.com/Hen-Sopanha/ThaeDomnam` (called `open-data-hackathon` until 23 Dec) (default branch `main`; the site deploys to GitHub Pages on every push to `main`).
+- **Live site:** https://hen-sopanha.github.io/ThaeDomnam/
 - **Laptop copy:** `D:\Documents\CodeFile\open-data-hackathon` (Windows, git with `core.autocrlf=true`, Python 3.14, Node 22).
 - **Other files:** `D:\Documents\ThaeDomnam` (application slides PDF, older demo video).
 - **claude.ai project "ThaeDomnam (Open AI Comp)":** `ThaeDomnam.md` (proposal summary, **out of date**), `ThaeDomnam Application Slide.md` (old application deck, **out of date**), and this handoff as `claude/ThaeDomnam Handoff.md`.
