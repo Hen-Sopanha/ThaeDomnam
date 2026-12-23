@@ -286,6 +286,107 @@ def no_forecast(today: date) -> str:
               f"No forecast is available for {en_date(today, year=True)} yet.")
 
 
+# ---------- public channel ----------
+
+def _by_province(risks: list[DistrictRisk]) -> tuple[str, str]:
+    """One line per province, highest chance first: "• Kandal: Lvea Aem 79%, Kien Svay 60%"."""
+    groups: dict[str, list[DistrictRisk]] = {}
+    for risk in sorted(risks, key=lambda r: -r.probability):
+        groups.setdefault(risk.district.province_en, []).append(risk)
+    km = [f"• {rs[0].district.province_km}៖ " + ", ".join(f"{r.district.name_km} {km_num(pct(r.probability))}%" for r in rs)
+          for rs in groups.values()]
+    en = [f"• {province}: " + ", ".join(f"{r.district.name_en} {pct(r.probability)}%" for r in rs)
+          for province, rs in groups.items()]
+    return "\n".join(km), "\n".join(en)
+
+
+def _channel_levels(risks: list[DistrictRisk]) -> tuple[list[str], list[str]]:
+    """The High block, then the Watch block. Empty ones are left out."""
+    km, en = [], []
+    high = [r for r in risks if r.alert_state == "high"]
+    watch = [r for r in risks if r.alert_state == "watch"]
+    if high:
+        list_km, list_en = _by_province(high)
+        km.append(f"\n{LEVEL_EMOJI['high']} <b>{LEVEL_KM['high']}</b> ({km_num(len(high))} ស្រុក)\n{list_km}")
+        en.append(f"\n{LEVEL_EMOJI['high']} <b>High: act now</b> ({len(high)})\n{list_en}")
+    if watch:
+        list_km, list_en = _by_province(watch)
+        km.append(f"\n{WATCH_EMOJI} <b>{WATCH_KM}</b> ({km_num(len(watch))} ស្រុក)៖ ទឹកជំនន់អាចកើតឡើង ប៉ុន្តែមិនទាន់ប្រាកដទេ\n{list_km}")
+        en.append(f"\n{WATCH_EMOJI} <b>Watch: possible, get ready</b> ({len(watch)})\n{list_en}")
+    if risks:
+        km.append("\n% = ឱកាសកើតទឹកជំនន់ក្នុង ៧ ថ្ងៃខាងមុខ")
+        en.append("\n% = chance of flooding in the next 7 days")
+    return km, en
+
+
+def _channel_todo(risks: list[DistrictRisk], actions: dict) -> tuple[str, str]:
+    ids = (["harvest_early"] if any(r.alert_state == "high" for r in risks) else []) + ["move_inputs"]
+    act_km, act_en = _actions(ids, actions)
+    return (f"\n<b>អ្វីដែលត្រូវធ្វើ</b>\n{act_km}\n• តាមដានការព្រមានពីអាជ្ញាធរមូលដ្ឋាន",
+            f"\n<b>What to do</b>\n{act_en}\n• Follow warnings from local authorities")
+
+
+def _channel_post(km: list[str], en: list[str], bot_username: str, demo: bool) -> str:
+    km = km + [f"\n📍 សម្រាប់ការព្យាករនៅស្រុករបស់អ្នក សូមសួរ @{bot_username}"]
+    en = en + [f"\n📍 For your own district, ask @{bot_username}"]
+    if demo:
+        km = ["🎬 <b>ការសាកល្បង មិនមែនជាការព្រមានពិតប្រាកដទេ</b>"] + km
+        en = ["🎬 <b>Demo, not a live warning</b>"] + en
+    return bi("\n".join(km), "\n".join(en))
+
+
+def channel_alert(rises: list[DistrictRisk], today: date, actions: dict, bot_username: str, demo: bool = False) -> str:
+    """One post for every district whose risk went up today."""
+    if any(r.alert_state == "high" for r in rises):
+        title_km, title_en = "⚠️ <b>ការព្រមានទឹកជំនន់</b>", "⚠️ <b>FLOOD WARNING</b>"
+    else:
+        title_km, title_en = f"{WATCH_EMOJI} <b>ការប្រុងប្រយ័ត្នទឹកជំនន់</b>", f"{WATCH_EMOJI} <b>FLOOD WATCH</b>"
+    levels_km, levels_en = _channel_levels(rises)
+    todo_km, todo_en = _channel_todo(rises, actions)
+    return _channel_post(
+        [title_km, km_date(today, year=True), "ហានិភ័យទឹកជំនន់បានកើនឡើងនៅស្រុកខាងក្រោម៖", *levels_km, todo_km],
+        [title_en, en_date(today, year=True), "Flood risk has gone up in these districts:", *levels_en, todo_en],
+        bot_username, demo)
+
+
+def channel_summary(risks: list[DistrictRisk], improved: list[DistrictRisk], today: date, actions: dict,
+                    bot_username: str, demo: bool = False) -> str:
+    """Monday post: every district on alert now, and those that improved since last Monday."""
+    active = [r for r in risks if r.alert_state]
+    calm = len(risks) - len(active)
+    km = ["📋 <b>សេចក្តីសង្ខេបទឹកជំនន់ប្រចាំសប្តាហ៍</b>", km_date(today, year=True)]
+    en = ["📋 <b>Weekly flood summary</b>", en_date(today, year=True)]
+    if active:
+        levels_km, levels_en = _channel_levels(active)
+        km += levels_km
+        en += levels_en
+        if calm:
+            km.append(f"\n🟢 ស្រុក {km_num(calm)} ផ្សេងទៀត៖ គ្មានការព្រមាន")
+            en.append(f"\n🟢 The other {calm} districts: no alert")
+    else:
+        km.append(f"\n🟢 គ្មានការព្រមាននៅស្រុកទាំង {km_num(calm)} ដែលយើងតាមដានទេ។")
+        en.append(f"\n🟢 No alerts in any of the {calm} districts we follow.")
+    if improved:
+        km.append("\n📉 <b>ប្រសើរជាងសប្តាហ៍មុន</b>៖ " + ", ".join(r.district.name_km for r in improved))
+        en.append("\n📉 <b>Better than last week</b>: " + ", ".join(r.district.name_en for r in improved))
+    if active:
+        todo_km, todo_en = _channel_todo(active, actions)
+        km.append(todo_km)
+        en.append(todo_en)
+    return _channel_post(km, en, bot_username, demo)
+
+
+def channel_season_end(demo: bool = False) -> str:
+    text_km = ("📋 <b>រដូវទឹកជំនន់បានបញ្ចប់</b>\nយើងចេញការព្យាករតែពីខែកក្កដា ដល់ខែធ្នូ។ "
+               "ការព្យាករនឹងចាប់ផ្តើមម្តងទៀតនៅខែកក្កដា។")
+    text_en = ("📋 <b>The flood season has ended</b>\nWe issue forecasts from July to December only. "
+               "They start again in July.")
+    if demo:
+        text_km = "🎬 <b>ការសាកល្បង</b>\n" + text_km
+        text_en = "🎬 <b>Demo</b>\n" + text_en
+    return bi(text_km, text_en)
+
+
 # ---------- fixed answers (buttons) ----------
 
 def prepare_checklist() -> str:

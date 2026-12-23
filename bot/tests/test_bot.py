@@ -21,6 +21,7 @@ import messages as M  # noqa: E402
 from advice import MATURE, NOT_PLANTED, UNKNOWN, YOUNG, choose_actions, growth_stage, harvest_case  # noqa: E402
 from ai_chat import GeminiChat, Reply, farmer_context  # noqa: E402
 from alerts import plan_alerts  # noqa: E402
+from channel import new_rises, plan_posts, risks_on  # noqa: E402
 from data import Forecasts, load_actions, load_districts, load_drivers  # noqa: E402
 from matching import match_district  # noqa: E402
 from storage import Storage, Subscriber  # noqa: E402
@@ -240,10 +241,17 @@ class FakeTelegram(BaseRequest):
         if name == "getMe":
             result = {"id": 999, "is_bot": True, "first_name": "ThaeDomnam", "username": "thaedomnam_bot",
                       "can_join_groups": True, "can_read_all_group_messages": False, "supports_inline_queries": False}
+        elif name == "getChat":
+            result = {"id": int(params["chat_id"]), "type": "channel", "title": "Test", "accent_color_id": 0,
+                      "max_reaction_count": 1, "accepted_gift_types": {
+                          "unlimited_gifts": False, "limited_gifts": False, "unique_gifts": False,
+                          "premium_subscription": False, "gifts_from_channels": False}}
         elif name in ("sendMessage", "editMessageText"):
             self.sent.append({"method": name, **params})
             self.msg_id += 1
-            result = {"message_id": self.msg_id, "date": 0, "chat": {"id": int(params.get("chat_id", 1)), "type": "private"},
+            chat_id = str(params.get("chat_id", 1))
+            result = {"message_id": self.msg_id, "date": 0,
+                      "chat": {"id": -1001 if chat_id.startswith("@") else int(chat_id), "type": "private"},
                       "text": params.get("text", "")}
         else:
             self.sent.append({"method": name, **params})
@@ -342,13 +350,13 @@ class ConversationTests(unittest.TestCase):
         ])
         later = self.texts()[n:]
         self.assertIn("FLOOD WATCH: Lvea Aem", later[0])
-        self.assertIn("Alerts sent: 1 (Watch 1, High 0)", later[1])
+        self.assertIn("Private alerts to farmers: 1 (Watch 1, High 0)", later[1])
         self.assertIn("FLOOD WARNING: Lvea Aem", later[2])
-        self.assertIn("Alerts sent: 1 (Watch 0, High 1)", later[3])
+        self.assertIn("Private alerts to farmers: 1 (Watch 0, High 1)", later[3])
         self.assertIn("Yes", later[4])
         self.assertIn("How to prepare", later[5])
         self.assertIn("can't answer", later[6])
-        self.assertIn("Alerts sent: 0", later[7])
+        self.assertIn("Private alerts to farmers: 0", later[7])
         self.assertIn("Low", later[8])
         self.assertIn("1% chance of flooding", later[8])
         self.assertIn("July to December", later[10])
@@ -368,11 +376,104 @@ class ConversationTests(unittest.TestCase):
         texts = self.texts()
         self.assertTrue(any("can't give crop-specific advice" in t for t in texts))
         self.assertTrue(any("FLOOD WARNING: Lvea Aem" in t for t in texts))
-        self.assertIn("Alerts sent: 1", texts[-1])
+        self.assertIn("Private alerts to farmers: 1", texts[-1])
 
     def test_unknown_district_and_none(self):
         self.run_steps([("text", "/start"), ("text", "Battambang")])
         self.assertIn("isn't covered", self.texts()[-1])
+
+
+class ChannelTests(unittest.TestCase):
+    def kinds(self, day):
+        return [p.kind for p in plan_posts(FORECASTS, day, ACTIONS, "test_bot")]
+
+    def test_schedule(self):
+        self.assertEqual(self.kinds(date(2026, 8, 12)), ["alert"])      # Wednesday, risk rises
+        self.assertEqual(self.kinds(date(2026, 8, 13)), [])             # nothing new
+        self.assertEqual(self.kinds(date(2026, 8, 17)), ["summary"])    # Monday
+        self.assertEqual(self.kinds(date(2026, 12, 14)), ["summary"])   # calm Monday: still posted
+        self.assertEqual(self.kinds(date(2026, 1, 1)), ["season_end"])
+        self.assertEqual(self.kinds(date(2026, 3, 2)), [])              # Monday, off season
+        self.assertEqual(self.kinds(date(2026, 12, 21)), [])            # Monday, but no forecast issued that day
+
+    def test_one_alert_lists_every_rise(self):
+        text = plan_posts(FORECASTS, date(2026, 8, 12), ACTIONS, "test_bot")[0].text
+        for risk in new_rises(FORECASTS, date(2026, 8, 12)):
+            self.assertIn(risk.district.name_en, text)
+        self.assertIn("Lvea Aem", text)
+
+    def test_no_repeat_within_a_week(self):
+        rank = {None: 0, "watch": 1, "high": 2}
+        for issued_on, _ in FORECASTS._issues:
+            for risk in new_rises(FORECASTS, issued_on):
+                for back in range(1, 8):
+                    old = risks_on(FORECASTS, date.fromordinal(issued_on.toordinal() - back)).get(risk.district.id)
+                    self.assertTrue(old is None or rank[old.alert_state] < rank[risk.alert_state])
+
+    def test_every_post_renders(self):
+        for issued_on, _ in FORECASTS._issues:
+            for post in plan_posts(FORECASTS, issued_on, ACTIONS, "test_bot", demo=True):
+                assert_valid_html(post.text)
+                self.assertIn("Demo", post.text)
+
+
+class ChannelPostingTests(ConversationTests):
+    """The same bot with a channel set. (Also re-runs the conversation tests, which must not change.)"""
+
+    def use_channel(self, channel_id):
+        import dataclasses
+
+        d = self.app.bot_data["deps"]
+        d.config = dataclasses.replace(d.config, channel_id=channel_id)
+
+    def channel_texts(self, channel_id):
+        return [m["text"] for m in self.fake.sent if m["method"] == "sendMessage" and str(m["chat_id"]) == channel_id]
+
+    def test_private_channel_posts_once(self):
+        self.use_channel("-100123")
+        self.run_steps([("text", "/setdate 2026-08-12", 42), ("text", "/setdate 2026-08-12", 42)])
+        posts = self.channel_texts("-100123")
+        self.assertEqual(len(posts), 1)
+        self.assertIn("@thaedomnam_bot", posts[0])
+        self.assertNotIn("Demo", posts[0])
+        self.assertIn("already posted", self.texts()[-1])
+
+    def test_public_channel_marks_demo(self):
+        self.use_channel("@test")
+        self.run_steps([("text", "/setdate 2026-08-12", 42), ("text", "/postchannel", 42),
+                        ("text", "/postchannel summary", 42)])
+        posts = self.channel_texts("@test")
+        self.assertEqual(len(posts), 3)
+        self.assertTrue(all("Demo, not a live warning" in p for p in posts))
+        self.assertIn("Weekly flood summary", posts[2])
+
+    def test_only_admins_can_post(self):
+        self.use_channel("-100123")
+        self.run_steps([("text", "/postchannel summary", 7)])
+        self.assertEqual(self.fake.sent, [])
+
+    def test_admin_gets_channel_id(self):
+        from telegram import Update
+
+        def update(user_id):
+            bot = {"id": 999, "is_bot": True, "first_name": "ThaeDomnam"}
+            rights = {k: False for k in ("can_be_edited", "is_anonymous", "can_manage_chat", "can_delete_messages",
+                                         "can_manage_video_chats", "can_restrict_members", "can_promote_members",
+                                         "can_change_info", "can_invite_users", "can_post_stories",
+                                         "can_edit_stories", "can_delete_stories")}
+            return Update.de_json({"update_id": 1, "my_chat_member": {
+                "chat": {"id": -100555, "type": "channel", "title": "A & B"}, "date": 0,
+                "from": {"id": user_id, "is_bot": False, "first_name": "X"},
+                "old_chat_member": {"user": bot, "status": "left"},
+                "new_chat_member": {"user": bot, "status": "administrator", **rights}}}, self.app.bot)
+
+        async def go():
+            async with self.app:
+                await self.app.process_update(update(7))
+                await self.app.process_update(update(42))
+        asyncio.run(go())
+        self.assertEqual(len(self.texts()), 1)
+        self.assertIn("TELEGRAM_CHANNEL_ID=-100555", self.texts()[0])
 
 
 class GeminiTests(unittest.TestCase):

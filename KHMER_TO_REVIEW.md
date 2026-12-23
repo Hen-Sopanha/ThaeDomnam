@@ -350,7 +350,7 @@ Chrome cannot format Khmer dates itself, so these names are hard-coded. Edit the
 | Key | English | Khmer (draft) | OK? |
 | --- | --- | --- | --- |
 | disclaimer | This is a research prototype, not an official flood warning. For official warnings, follow the Ministry of Water Resources and Meteorology (MOWRAM) and the National Committee for Disaster Management (NCDM). | នេះជាគំរូសាកល្បងសម្រាប់ស្រាវជ្រាវ មិនមែនជាការព្រមានទឹកជំនន់ផ្លូវការទេ។ សម្រាប់ការព្រមានផ្លូវការ សូមតាមដានក្រសួងធនធានទឹក និងឧតុនិយម និងគណៈកម្មាធិការជាតិគ្រប់គ្រងគ្រោះមហន្តរាយ។ | ☐ |
-| bulletin.meta | Covers {from} to {to} · a new forecast is issued every day · model trained on floods from {trainFrom}–{trainTo} | គ្របដណ្តប់ពី {from} ដល់ {to} · ការព្យាករណ៍ថ្មីចេញរៀងរាល់ថ្ងៃ · ម៉ូដែលបានហ្វឹកហាត់លើទឹកជំនន់ឆ្នាំ {trainFrom}–{trainTo} | ☐ |
+| bulletin.meta | Covers {from} to {to} · one forecast for each day of the season · model trained on floods from {trainFrom}–{trainTo} | គ្របដណ្តប់ពី {from} ដល់ {to} · ការព្យាករណ៍មួយសម្រាប់ថ្ងៃនីមួយៗនៃរដូវ · ម៉ូដែលបានហ្វឹកហាត់លើទឹកជំនន់ឆ្នាំ {trainFrom}–{trainTo} | ☐ |
 | insights.stats.noneTitle | No people or cropland in districts at High risk | គ្មានប្រជាជន ឬដីដាំដុះនៅក្នុងស្រុកដែលមានហានិភ័យខ្ពស់ទេ | ☐ |
 | insights.stats.noneNote | No district is at High risk or on watch in this forecast. | គ្មានស្រុកណាមួយមានហានិភ័យខ្ពស់ ឬស្ថិតក្រោមការតាមដាននៅក្នុងការព្យាករណ៍នេះទេ។ | ☐ |
 
@@ -899,3 +899,22 @@ English:
 🌾 Flood risk in Lvea Aem district, Kandal: 🔴 High (79%).
 Your wet-season rice is about 109 days old. <b>Not yet.</b> Your crop isn't mature and flood risk isn't high. Keep caring for it as usual.
 ```
+
+## Telegram channel (bot/messages.py, "public channel")
+
+| English | Khmer (draft) | OK? |
+| --- | --- | --- |
+| Flood warning (channel title) | ការព្រមានទឹកជំនន់ | ☐ |
+| Flood watch (channel title) | ការប្រុងប្រយ័ត្នទឹកជំនន់ | ☐ |
+| Flood risk has gone up in these districts: | ហានិភ័យទឹកជំនន់បានកើនឡើងនៅស្រុកខាងក្រោម៖ | ☐ |
+| (X districts) | (X ស្រុក) | ☐ |
+| Watch: a flood is possible, but not certain | ប្រុងប្រយ័ត្ន៖ ទឹកជំនន់អាចកើតឡើង ប៉ុន្តែមិនទាន់ប្រាកដទេ | ☐ |
+| % = chance of flooding in the next 7 days | % = ឱកាសកើតទឹកជំនន់ក្នុង ៧ ថ្ងៃខាងមុខ | ☐ |
+| Weekly flood summary | សេចក្តីសង្ខេបទឹកជំនន់ប្រចាំសប្តាហ៍ | ☐ |
+| The other X districts: no alert | ស្រុក X ផ្សេងទៀត៖ គ្មានការព្រមាន | ☐ |
+| No alerts in any of the X districts we follow. | គ្មានការព្រមាននៅស្រុកទាំង X ដែលយើងតាមដានទេ។ | ☐ |
+| Better than last week | ប្រសើរជាងសប្តាហ៍មុន | ☐ |
+| Follow warnings from local authorities | តាមដានការព្រមានពីអាជ្ញាធរមូលដ្ឋាន | ☐ |
+| For your own district, ask @bot | សម្រាប់ការព្យាករនៅស្រុករបស់អ្នក សូមសួរ @bot | ☐ |
+| Demo, not a live warning | ការសាកល្បង មិនមែនជាការព្រមានពិតប្រាកដទេ | ☐ |
+| The flood season has ended. We issue forecasts from July to December only. They start again in July. | រដូវទឹកជំនន់បានបញ្ចប់។ យើងចេញការព្យាករតែពីខែកក្កដា ដល់ខែធ្នូ។ ការព្យាករនឹងចាប់ផ្តើមម្តងទៀតនៅខែកក្កដា។ | ☐ |

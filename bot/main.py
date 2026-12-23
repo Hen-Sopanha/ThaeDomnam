@@ -13,16 +13,17 @@ from html import escape
 
 from telegram import (BotCommand, InlineKeyboardButton, InlineKeyboardMarkup, KeyboardButton,
                       ReplyKeyboardMarkup, ReplyKeyboardRemove, Update)
-from telegram.constants import ChatAction, ParseMode
+from telegram.constants import ChatAction, ChatType, ParseMode
 from telegram.error import Forbidden
 from telegram.warnings import PTBUserWarning
-from telegram.ext import (Application, ApplicationBuilder, CallbackQueryHandler, CommandHandler, ContextTypes,
-                          ConversationHandler, MessageHandler, filters)
+from telegram.ext import (Application, ApplicationBuilder, CallbackQueryHandler, ChatMemberHandler, CommandHandler,
+                          ContextTypes, ConversationHandler, MessageHandler, filters)
 
 import messages as M
 from advice import choose_actions, growth_stage, harvest_case
 from ai_chat import GeminiChat, farmer_context
 from alerts import plan_alerts
+from channel import plan_posts, summary_post
 from config import Config, load_config
 from data import Forecasts, load_actions, load_districts, load_drivers
 from matching import match_district
@@ -365,6 +366,78 @@ async def send_planned(context: ContextTypes.DEFAULT_TYPE, planned) -> int:
     return sent
 
 
+async def channel_is_public(context: ContextTypes.DEFAULT_TYPE) -> bool:
+    channel_id = deps(context).config.channel_id
+    if channel_id.startswith("@"):
+        return True
+    try:
+        return bool((await context.bot.get_chat(channel_id)).username)
+    except Exception:
+        log.warning("Could not check whether the channel is public; treating it as public")
+        return True
+
+
+async def post_to_channel(context: ContextTypes.DEFAULT_TYPE, force: bool = False, summary: bool = False) -> str:
+    """Send today's channel posts and return a short result for the admin.
+
+    A post goes out once per date unless force=True. On a public channel, posts for a /setdate date are marked
+    as a demo so nobody takes them for a real warning; a private channel gets them unmarked (for recording).
+    """
+    d = deps(context)
+    if not d.config.channel_id:
+        return "not set up"
+    today = d.today()
+    demo = d.storage.demo_date() is not None and await channel_is_public(context)
+    args = (d.forecasts, today, d.actions, context.bot.username, demo)
+    if summary:
+        posts = [post] if (post := summary_post(*args)) else []
+    else:
+        posts = plan_posts(*args)
+    if not posts:
+        return "nothing to post for this date"
+    results = []
+    for post in posts:
+        key = f"channel:{post.kind}:{today.isoformat()}"
+        if not force and d.storage.get_setting(key):
+            results.append(f"{post.kind} already posted (/postchannel sends it again)")
+            continue
+        try:
+            await context.bot.send_message(d.config.channel_id, post.text, parse_mode=ParseMode.HTML)
+        except Exception as error:
+            log.exception("Could not post to the channel")
+            results.append(f"{post.kind} FAILED ({escape(str(error), quote=False)})")
+            continue
+        d.storage.set_setting(key, "1")
+        results.append(f"{post.kind} posted")
+    return ", ".join(results)
+
+
+async def postchannel_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """/postchannel: send this date's channel posts again. /postchannel summary: the summary, on any day."""
+    if not is_admin(update, context):
+        return
+    summary = " ".join(context.args).strip().lower() == "summary"
+    await reply(update, f"Channel: {await post_to_channel(context, force=True, summary=summary)}.")
+
+
+async def added_to_channel(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """When an admin makes the bot an admin of a channel, tell them the ID to put in .env."""
+    change = update.my_chat_member
+    if change.chat.type != ChatType.CHANNEL or change.new_chat_member.status != "administrator":
+        return
+    if not is_admin(update, context):
+        return
+    log.info("Added to channel %s, ID %s", change.chat.title, change.chat.id)
+    try:
+        await context.bot.send_message(
+            change.from_user.id,
+            f"📣 Added to the channel <b>{escape(change.chat.title or '', quote=False)}</b>. Put this line in "
+            f"bot/.env and restart the bot:\n<code>TELEGRAM_CHANNEL_ID={change.chat.id}</code>",
+            parse_mode=ParseMode.HTML)
+    except Exception:
+        log.exception("Could not send the channel ID to the admin")
+
+
 async def setdate_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if not is_admin(update, context):
         return
@@ -382,11 +455,13 @@ async def setdate_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     today = d.today()
     planned = plan_alerts(d.storage, d.forecasts, today, d.actions, d.drivers)
     sent = await send_planned(context, planned)
+    channel = await post_to_channel(context)
     has_forecast = d.forecasts.issue_for(today) is not None
     await reply(update, f"🗓 Bot date: <b>{M.en_date(today, year=True)}</b>"
                         f"{'' if d.storage.demo_date() else ' (real date)'}.\n"
-                        f"Forecast available: {'yes' if has_forecast else 'NO'}. Alerts sent: {sent}"
-                        f" (Watch {sum(p.kind == 'watch' for p in planned)}, High {sum(p.kind == 'high' for p in planned)}).")
+                        f"Forecast available: {'yes' if has_forecast else 'NO'}. Private alerts to farmers: {sent}"
+                        f" (Watch {sum(p.kind == 'watch' for p in planned)}, High {sum(p.kind == 'high' for p in planned)}).\n"
+                        f"Channel: {channel}.")
 
 
 async def date_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -404,7 +479,7 @@ async def sendalerts_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
     d = deps(context)
     planned = plan_alerts(d.storage, d.forecasts, d.today(), d.actions, d.drivers, force=True)
     sent = await send_planned(context, planned)
-    await reply(update, f"Alerts sent: {sent}.")
+    await reply(update, f"Private alerts to farmers: {sent}.")
 
 
 async def stats_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -458,12 +533,13 @@ def build_app(config: Config) -> Application:
     app.add_handler(conversation)
     for name, handler in [("forecast", forecast_cmd), ("help", help_cmd), ("stop", stop_cmd), ("myid", myid_cmd),
                           ("setdate", setdate_cmd), ("date", date_cmd), ("sendalerts", sendalerts_cmd),
-                          ("stats", stats_cmd)]:
+                          ("postchannel", postchannel_cmd), ("stats", stats_cmd)]:
         app.add_handler(CommandHandler(name, handler))
     app.add_handler(MessageHandler(filters.Text([M.BTN_FORECAST]), forecast_cmd))
     app.add_handler(MessageHandler(filters.Text([M.BTN_HARVEST]), harvest_btn))
     app.add_handler(MessageHandler(filters.Text([M.BTN_PREPARE]), prepare_btn))
     app.add_handler(MessageHandler(text, free_text))
+    app.add_handler(ChatMemberHandler(added_to_channel, ChatMemberHandler.MY_CHAT_MEMBER))
     app.add_error_handler(on_error)
     return app
 
