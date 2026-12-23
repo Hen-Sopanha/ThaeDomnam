@@ -236,7 +236,7 @@
       "note": "Average share of a district under floodwater, {first}–{last}, {from}–{to}"
     },
     "mapTitle": "Every district on {date}",
-    "meta": "Covers {from} to {to} · a new forecast is issued every day · model trained on floods from {trainFrom}–{trainTo}"
+    "meta": "Covers {from} to {to} · one forecast for each day of the season · model trained on floods from {trainFrom}–{trainTo}"
   },
   "picker": {
     "title": "Pick a forecast date",
