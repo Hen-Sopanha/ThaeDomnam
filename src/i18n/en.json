@@ -87,7 +87,7 @@
     "portfolio": {
       "title": "Check your portfolio",
       "intro": "Load your client list as a CSV file. It needs a place column (district or commune) and an amount column, in dollars (amount_usd) or riel (amount_khr). Optional: clients, province, currency, next_due_date and amount_due. See how much is in districts at risk, what falls due soon, and where to act first.",
-      "private": "The file is read in your browser. It is not uploaded or saved.",
+      "private": "The file is read in your browser and is not saved. If you ask the chat a question, only totals per district (clients, amounts and payments due) are sent to Google Gemini, never names or rows from your file.",
       "template": "Download an example file",
       "choose": "Choose CSV file",
       "useSample": "Use sample portfolio",
@@ -105,6 +105,8 @@
         "total": "in all districts counted"
       },
       "detail": "{clients} clients · {districts} districts",
+      "watchLine": "On Watch: {amount} ({clients} clients, {districts} districts). A new flood may start there within 7 days, but it is not certain.",
+      "watchLine_one": "On Watch: {amount} ({clients} clients, 1 district). A new flood may start there within 7 days, but it is not certain.",
       "actFirst": "Where to act first",
       "stepsFor": "Suggested steps for",
       "roles": {
@@ -118,6 +120,7 @@
         "risk": "Risk, next 7 days",
         "chance": "Chance of flooding in the next 7 days",
         "flooded": "District under floodwater (satellite)",
+        "watch": "On Watch (1 = yes)",
         "clients": "Clients",
         "amount": "Amount ({unit})",
         "step": "Suggested step",
@@ -129,12 +132,14 @@
         "lender": {
           "flooded": "Flooding seen. Call clients now and offer to reschedule payments.",
           "high": "Call clients this week. Ask about the harvest and upcoming payments.",
+          "watch": "A flood is possible. Have client phone numbers ready and note payments due soon.",
           "medium": "Have client phone numbers ready. Check the next forecast.",
           "low": "No step needed now."
         },
         "insurer": {
           "flooded": "Flooding seen. Contact clients and plan field visits.",
           "high": "Put field assessors on standby. Remind clients how to report a loss.",
+          "watch": "A flood is possible. Check client contact details and remind clients how to report a loss.",
           "medium": "Check client contact details. Check the next forecast.",
           "low": "No step needed now."
         }
@@ -152,7 +157,7 @@
       "outsideProvince": "{name} ({rows} rows)",
       "ambiguous": "Not counted, because the commune name is used in more than one district. Add a district or province column, or use the commune code. Rows in your file: {rows}.",
       "undated": "Due dates we could not read, so these rows are not counted as due soon: {rows}. Write dates as 31/08/2026 or 2026-08-31.",
-      "order": "Order: districts where flooding is already seen, then High, Medium and Low risk. Within each, the largest amount first.",
+      "order": "Order: districts where flooding is already seen, then High risk, Watch, Medium and Low risk. Within each, the largest amount first.",
       "units": {
         "usd": "USD",
         "khr": "KHR"

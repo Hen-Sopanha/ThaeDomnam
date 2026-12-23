@@ -33,7 +33,7 @@ ThaeDomnam is a district-level flood early-warning service for Cambodia (Prey Ve
 
 - **Always ask before deciding features or constraints.** Use multiple-choice questions, then build.
 - **Bot:** Python, in `bot/`. Hybrid chat (buttons + Gemini). Watch + High alerts. Khmer with English below. District typed by the farmer, with "did you mean" suggestions. Crops: wet-season rice, dry-season rice, vegetables, other ("we can't advise on that crop yet"). Admin `/setdate` for the demo. Only listed admin Telegram IDs. Bot uses its own crop-aware action choice.
-- **Website:** for lenders, insurers and large farms only. Chat uses Gemini through the Worker. It sends only a summary of client data. Protection is origin-only (by the user's choice; a non-browser can fake the origin). Chat answers follow the language the visitor types (changed 23 Dec).
+- **Website:** for microfinance lenders first, then NGOs, then insurers; large farms later (business plan, 23 Dec). Chat uses Gemini through the Worker. It sends only a summary of client data. Protection is origin-only (by the user's choice; a non-browser can fake the origin). Chat answers follow the language the visitor types (changed 23 Dec).
 - **Models:** flash-lite first, flash as backup, everywhere (Gemini Flash kept returning 503 "busy").
 - Khmer translations: the user says they are fine.
 

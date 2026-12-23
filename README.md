@@ -132,7 +132,7 @@ The CSV needs a place column and an amount column. Everything else is optional. 
 Riel only: results in riel. Dollars only: in dollars. Both: nothing is added up until the user types their own exchange rate;
 the app has no built-in rate. "Due soon" is the forecast's issue date and the 7 days after it, the same days as the risk level.
 
-The file is read in the browser, never uploaded, and gone after a refresh. Rows that cannot be used are listed, not dropped silently.
+The file is read in the browser, never uploaded, and gone after a refresh. If the visitor uses the chat, totals per district (clients, amounts, payments due) go to Gemini, never rows. Rows that cannot be used are listed, not dropped silently.
 Rows in places we don't cover are counted and grouped by province.
 
 Districts are ordered by: floodwater already on 10% or more of the district, then risk level, then amount; the page says so. The

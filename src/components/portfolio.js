@@ -236,7 +236,7 @@ export function inUnit(money, unit, rate) {
 }
 
 /** What is happening in a district, most urgent first. Picks the suggested step. */
-const SITUATIONS = ['flooded', 'high', 'medium', 'low'];
+const SITUATIONS = ['flooded', 'high', 'watch', 'medium', 'low'];
 
 const addDays = (iso, n) => {
   const d = new Date(`${iso}T00:00:00Z`);
@@ -249,7 +249,7 @@ export const dueWindow = (forecast) => ({ from: forecast.generated_at, to: addDa
 
 /**
  * Add the forecast to each district and put the ones to act on first:
- * flooding seen, then by risk level, then by amount (largest first).
+ * flooding seen, then High, Watch (a new flood may start within 7 days), Medium and Low, then by amount (largest first).
  * Amounts are in `unit` (see unitOf); `rate` is riel per dollar, needed only when the file has both currencies.
  * Each row gains amount, and dueClients and dueAmount (null without an amount-due column) for payments due in dueWindow().
  */
@@ -259,7 +259,7 @@ export function planPortfolio(portfolio, forecast, rate) {
   const { from, to } = dueWindow(forecast);
   return portfolio.rows
     .map((r) => {
-      const { risk_level, probability, flooded_share } = risk[r.district_id];
+      const { risk_level, probability, flooded_share, watch } = risk[r.district_id];
       const soon = r.dues.filter((d) => d.date >= from && d.date <= to);
       return {
         district_id: r.district_id,
@@ -270,7 +270,8 @@ export function planPortfolio(portfolio, forecast, rate) {
         risk_level,
         probability,
         flooded_share,
-        situation: flooded_share >= FLOODED ? 'flooded' : risk_level,
+        watch: !!watch,
+        situation: flooded_share >= FLOODED ? 'flooded' : watch && risk_level !== 'high' ? 'watch' : risk_level,
       };
     })
     .sort((a, b) => SITUATIONS.indexOf(a.situation) - SITUATIONS.indexOf(b.situation) || b.amount - a.amount);

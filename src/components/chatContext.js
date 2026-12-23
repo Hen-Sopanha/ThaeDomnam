@@ -8,7 +8,7 @@ export const MAX_CONTEXT = 15500; // the Worker refuses more than 16000 characte
 const PAGES = {
   dashboard: 'Dashboard: map, table and panel of flood risk per district for the selected forecast day, with "where to act first", a 10-day outlook chart and the season so far.',
   replay: 'Flood Replay: plays a past season day by day, showing the forecast next to the flooding the satellite saw, and how often the model warned in time.',
-  partners: 'Partners: for lenders and insurers. A client list (CSV) can be loaded to see which districts their clients are in, the flood risk there and payments due in the next 7 days.',
+  partners: 'Partners: for lenders, insurers and NGOs. A client list (CSV) can be loaded to see which districts their clients are in, the flood risk there and payments due in the next 7 days.',
 };
 
 export const pageOf = (pathname) =>
@@ -71,16 +71,16 @@ function portfolioLines(portfolio, role, forecast, props) {
   const { from, to } = dueWindow(forecast);
   const lines = [head, `Amounts in ${unit}. "Due" = payments due ${from} to ${to}.${portfolio.counted ? '' : ' The file has no clients column, so client counts are rows.'}`];
   const sum = (f, k) => plan.filter(f).reduce((s, r) => s + (r[k] ?? 0), 0);
-  for (const sit of ['flooded', 'high', 'medium', 'low']) {
+  for (const sit of ['flooded', 'high', 'watch', 'medium', 'low']) {
     const f = (r) => r.situation === sit;
     if (!plan.some(f)) continue;
-    lines.push(`Total in districts ${sit === 'flooded' ? 'flooded now' : `at ${LEVEL[sit]} risk`}: ${sum(f, 'clients')} clients, ${Math.round(sum(f, 'amount'))}` +
+    lines.push(`Total in districts ${sit === 'flooded' ? 'flooded now' : sit === 'watch' ? 'on WATCH (not High; a new flood may start within 7 days)' : `at ${LEVEL[sit]} risk`}: ${sum(f, 'clients')} clients, ${Math.round(sum(f, 'amount'))}` +
       `${portfolio.hasDue ? `, ${sum(f, 'dueClients')} clients with payments due` : ''}${portfolio.hasDueAmount ? ` (${Math.round(sum(f, 'dueAmount'))} due)` : ''}.`);
   }
   for (const r of plan) {
     const p = props[r.district_id];
     lines.push(
-      `- ${p ? `${p.name_en} / ${p.name_km}` : r.district_id}: ${r.situation === 'flooded' ? 'FLOODED NOW' : LEVEL[r.risk_level]} ${pct(r.probability)}; ` +
+      `- ${p ? `${p.name_en} / ${p.name_km}` : r.district_id}: ${r.situation === 'flooded' ? 'FLOODED NOW' : LEVEL[r.risk_level]} ${pct(r.probability)}${r.watch ? ', WATCH' : ''}; ` +
         `${r.clients} clients, ${Math.round(r.amount)}` +
         `${portfolio.hasDue ? `; ${r.dueClients} due` : ''}${r.dueAmount != null ? ` (${Math.round(r.dueAmount)})` : ''}`
     );
