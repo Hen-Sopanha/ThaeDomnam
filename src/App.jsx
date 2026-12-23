@@ -2,7 +2,6 @@ import { useEffect } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar.jsx';
 import Footer from './components/Footer.jsx';
-import ChatWidget from './components/ChatWidget.jsx';
 import Dashboard from './routes/Dashboard.jsx';
 import Replay from './routes/Replay.jsx';
 import Partners from './routes/Partners.jsx';
@@ -26,7 +25,6 @@ export default function App() {
         </Routes>
       </main>
       <Footer />
-      <ChatWidget />
     </div>
   );
 }

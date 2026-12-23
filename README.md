@@ -33,7 +33,7 @@ Internet is needed while running: the font (Kantumruy Pro, Khmer and Latin) come
 | `#/replay` | Flood Replay | 1 Aug – 31 Oct of 2026 and 2025: predicted risk vs. satellite-observed flooding, with play button and a district-by-day timeline |
 | `#/partners` | Partners | **Portfolio check**: a lender or insurer loads its client list and gets the amount in districts at risk plus a list of steps to export. **Flood history**: how often each district flooded in 2016–2026, for insurers. Below them: people and cropland in districts at risk, people in unusual flooding now, past flood impact, CSV export |
 
-**Ask ThaeDomnam** (every page): a chat bubble in the corner, for lenders and insurers. It answers from what is on
+**Ask ThaeDomnam** (every page): a chat button in the header, for lenders and insurers. It answers from what is on
 screen: the forecast for the selected day, the page (e.g. the day the Replay is on) and, if a client list is loaded,
 totals per district (never client rows). It answers in the language the visitor types, not the EN/KM toggle. Answers come from Gemini through a small
 Cloudflare Worker in `worker/` that holds the key; set up with `worker/README.md`. Without `VITE_CHAT_URL` the site

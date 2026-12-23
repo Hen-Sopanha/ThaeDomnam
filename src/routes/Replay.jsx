@@ -179,7 +179,7 @@ export default function Replay() {
         <Segmented label={t('replay.season')} options={data.replay.map((s, i) => ({ value: i, label: num(s.year) }))} value={seasonIdx} onChange={pickSeason} />
       </section>
 
-      <div className="row">
+      <div className="row row--screen row--replay">
         <section className="panel panel--map">
           <div className="hero">
             <h1 className="hero__day">{day}</h1>

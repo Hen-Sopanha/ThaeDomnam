@@ -34,6 +34,7 @@ html[lang='km'] { --lh: 1.75; }
 
 /* ---------- Base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
+html { scroll-padding-top: 96px; } /* the header stays on top */
 body {
   margin: 0;
   font-family: var(--font);
@@ -60,9 +61,9 @@ button { cursor: pointer; }
 .link { padding: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 3px; }
 
 /* ---------- Page ---------- */
-.app { max-width: 1528px; margin: 0 auto; padding: 20px 24px 28px; display: flex; flex-direction: column; gap: var(--gap); min-height: 100vh; }
+.app { max-width: 1528px; margin: 0 auto; padding: 0 24px 28px; display: flex; flex-direction: column; gap: var(--gap); min-height: 100vh; }
 .app-main { flex: 1; display: flex; flex-direction: column; gap: var(--gap); }
-.app-footer { padding: 4px 96px 0 var(--pad); font-size: 14px; color: #3f5257; }
+.app-footer { padding: 4px var(--pad) 0; font-size: 14px; color: #3f5257; }
 .page-message { padding: 48px var(--pad); }
 .page-message p { margin-bottom: 16px; }
 
@@ -147,7 +148,8 @@ button { cursor: pointer; }
 .fill--low { background: var(--low-strong); }
 
 /* ---------- Map ---------- */
-.map { flex: 1.15 1 310px; min-width: 0; max-height: 640px; align-self: center; }
+.map { flex: 1.15 1 310px; min-width: 0; align-self: center; }
+.map svg { display: block; width: 100%; max-height: 640px; }
 .map__district { stroke: var(--plate); stroke-width: 1.6; stroke-linejoin: round; cursor: pointer; transition: fill 0.25s; }
 .map__district:hover { fill-opacity: 0.82; }
 .map__district--low { fill: var(--low); }
@@ -189,12 +191,13 @@ button { cursor: pointer; }
 
 .water { position: relative; }
 .water svg { display: block; width: 100%; height: 190px; }
+.water--days svg { overflow: visible; }
 .water button { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; }
 .water__surface { fill: var(--water); transition: d 0.5s cubic-bezier(0.3, 0.7, 0.2, 1); }
 .water__seen { fill: #f1f5f4; }
 .water__now { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #f1f5f4; }
 .water__now--hover { background: var(--medium); }
-.water__tip { position: absolute; bottom: 194px; padding: 8px 14px; border-radius: 12px; background: var(--panel); color: var(--slate); font-size: 15px; line-height: 1.45; white-space: nowrap; pointer-events: none; }
+.water__tip { position: absolute; bottom: calc(100% + 4px); padding: 8px 14px; border-radius: 12px; background: var(--panel); color: var(--slate); font-size: 15px; line-height: 1.45; white-space: nowrap; pointer-events: none; }
 .water__tip b { display: block; }
 .threshold { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed rgb(241 245 244 / 0.5); pointer-events: none; }
 .threshold b { position: absolute; top: -11px; left: 32px; padding: 0 7px; border-radius: 6px; background: var(--slate); font-size: 13px; line-height: 20px; font-weight: 400; }
@@ -416,11 +419,55 @@ html[lang='km'] .outlook__date > span { display: none; }
 .summary__buttons { display: flex; flex-wrap: wrap; gap: 10px; }
 .summary__private { margin-top: 18px; font-size: 14px; color: #35494e; max-width: 92ch; }
 
+/* ---------- First screen ---------- */
+/* Beside each other, the map and the dark panel end where the screen ends: the map and the water take the height that is left.
+   Text never gets cut: if it needs more room, both grow. */
+@media (min-width: 1028px) {
+  .row--screen { --above: 88px; flex-wrap: nowrap; min-height: min(740px, calc(100dvh - var(--above) - 16px)); }
+  .row--replay { --above: 190px; }
+  .row--screen > .panel { min-height: 0; }
+  .row--screen .panel--map { flex-wrap: nowrap; }
+  .row--screen .map { position: relative; align-self: stretch; }
+  .row--screen .map svg { position: absolute; inset: 0; height: 100%; max-height: none; }
+  .row--screen .water { flex: 1 1 100px; min-height: 100px; max-height: 230px; }
+  .row--screen .water :is(svg, button) { position: absolute; inset: 0; height: 100%; }
+  .row--screen .datepick { top: auto; bottom: calc(100% - 20px); } /* its button is near the bottom of the screen */
+}
+/* laptops: less air, slightly smaller figures */
+@media (min-width: 1028px) and (max-height: 820px) {
+  .row--screen .panel--map { padding: 26px 20px 20px 30px; }
+  .row--screen h1 { font-size: clamp(30px, 3vw, 44px); }
+  html[lang='km'] .row--screen h1 { font-size: clamp(26px, 2.5vw, 36px); line-height: 1.4; }
+  .row--screen .hero > p { margin-top: 14px; font-size: 17px; }
+  .row--screen .hero__foot { padding-top: 16px; gap: 12px; }
+  .row--screen .hero .figures { margin-top: 16px; gap: 10px 20px; }
+  .row--screen .hero .figures dd { font-size: 30px; }
+  html[lang='km'] .row--screen .hero .figures dd { font-size: 24px; line-height: 1.4; }
+  .row--screen .dark__body { padding: 20px 28px 0; }
+  .row--screen .dark__risk { margin-top: 8px; }
+  .row--screen .dark__risk > strong { font-size: 68px; }
+  .row--screen .dark__body > p { font-size: 16px; }
+  .row--screen .dark__body > h3 { margin: 12px 0 2px; }
+  .row--screen .facts { gap: 2px; font-size: 14px; }
+  .row--screen .facts--large { gap: 4px; margin-top: 14px; font-size: 15px; }
+  .row--screen .dark__caption { padding: 14px 28px 6px; }
+  .row--screen .dark__days { padding-block: 6px 8px; font-size: 13px; }
+  .row--screen .dark__days b { margin-bottom: 0; }
+  .row--screen .dark__axis { padding: 6px 14px 8px; }
+}
+@media (min-width: 1028px) and (max-height: 690px) {
+  .row--screen .dark__body { padding-top: 14px; }
+  .row--screen .dark__risk { margin-top: 4px; }
+  .row--screen .dark__risk > strong { font-size: 56px; }
+  .row--screen .dark__body > h3 { margin-top: 8px; }
+  .row--screen .dark__caption { padding-top: 8px; }
+  .row--screen .water { min-height: 84px; }
+}
+
 /* ---------- Smaller screens ---------- */
 @media (max-width: 760px) {
   :root { --pad: 20px; --gap: 14px; }
-  .app { padding: 12px 12px 88px; }
-  .app-footer { padding-right: var(--pad); }
+  .app { padding: 0 12px 24px; }
   .panel { padding: 24px var(--pad); border-radius: 24px; }
   .panel--map { padding: 24px var(--pad); min-height: 0; }
   .panel--dark { padding: 0; min-height: 560px; }

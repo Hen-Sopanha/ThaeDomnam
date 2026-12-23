@@ -26,28 +26,30 @@ export default function DistrictMap({ geojson, rivers, rows, selectedId, onSelec
   }
 
   return (
-    <svg className="map" role="img" aria-label={label} viewBox={`-14 -8 ${(geo.width + 27).toFixed(0)} ${geo.height + 16}`}>
-      <defs>
-        <pattern id="flooded" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <rect width="4.6" height="11" fill="#d5ebf0" />
-          <rect x="1" width="2.6" height="11" fill="#14566b" />
-        </pattern>
-      </defs>
-      {geo.districts.map((d) => (
-        <path key={d.id} d={d.d} className={`map__district map__district--${byId[d.id].risk_level}`} onClick={() => onSelect(d.id)}>
-          <title>{`${pick(d.props, 'name')}, ${pick(d.props, 'province')}: ${pct(d.id)}`}</title>
-        </path>
-      ))}
-      {observedIds && geo.districts.filter((d) => observedIds.has(d.id)).map((d) => <path key={d.id} d={d.d} className="map__flood" />)}
-      <path d={geo.rivers} className="map__river" />
-      {geo.districts.filter((d) => byId[d.id].watch).map((d) => <path key={d.id} d={d.d} className="map__watch" />)}
-      {selected && <path d={selected.d} className="map__selected" />}
-      {tag && (
-        <g className="map__tag">
-          <rect x={tag.x} y={tag.y} width={tag.width} height="32" rx="10" />
-          <text x={tag.x + tag.width / 2} y={tag.y + 21} textAnchor="middle">{tag.text}</text>
-        </g>
-      )}
-    </svg>
+    <div className="map">
+      <svg role="img" aria-label={label} viewBox={`-14 -8 ${(geo.width + 27).toFixed(0)} ${geo.height + 16}`}>
+        <defs>
+          <pattern id="flooded" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="4.6" height="11" fill="#d5ebf0" />
+            <rect x="1" width="2.6" height="11" fill="#14566b" />
+          </pattern>
+        </defs>
+        {geo.districts.map((d) => (
+          <path key={d.id} d={d.d} className={`map__district map__district--${byId[d.id].risk_level}`} onClick={() => onSelect(d.id)}>
+            <title>{`${pick(d.props, 'name')}, ${pick(d.props, 'province')}: ${pct(d.id)}`}</title>
+          </path>
+        ))}
+        {observedIds && geo.districts.filter((d) => observedIds.has(d.id)).map((d) => <path key={d.id} d={d.d} className="map__flood" />)}
+        <path d={geo.rivers} className="map__river" />
+        {geo.districts.filter((d) => byId[d.id].watch).map((d) => <path key={d.id} d={d.d} className="map__watch" />)}
+        {selected && <path d={selected.d} className="map__selected" />}
+        {tag && (
+          <g className="map__tag">
+            <rect x={tag.x} y={tag.y} width={tag.width} height="32" rx="10" />
+            <text x={tag.x + tag.width / 2} y={tag.y + 21} textAnchor="middle">{tag.text}</text>
+          </g>
+        )}
+      </svg>
+    </div>
   );
 }
