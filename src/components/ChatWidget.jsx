@@ -13,6 +13,20 @@ const CHAT_URL = import.meta.env.VITE_CHAT_URL;
 const HISTORY = 8; // earlier messages sent with each question
 const TIMEOUT_MS = 45000; // longer than the Worker's own 32 s limit, so its answer or 'busy' arrives first
 
+/** A robot whose head is a speech bubble */
+function Robot() {
+  return (
+    <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M16 9V5M3 14.5v4M29 14.5v4" stroke="#f8faf9" strokeWidth="2.1" strokeLinecap="round" />
+      <circle cx="16" cy="3.8" r="2.3" fill="#8fc0cd" />
+      <path d="M11.5 8.5h9a5.5 5.5 0 0 1 5.5 5.5v5a5.5 5.5 0 0 1-5.5 5.5H15l-5.200 4.7a.7.7 0 0 1-1.200-.5v-4.800A5.5 5.5 0 0 1 6 19v-5a5.5 5.5 0 0 1 5.5-5.5Z" fill="#f8faf9" />
+      <circle cx="12.3" cy="15.3" r="2" fill="#1c2f35" />
+      <circle cx="19.7" cy="15.3" r="2" fill="#1c2f35" />
+      <path d="M13 20q3 1.8 6 0" fill="none" stroke="#1c2f35" strokeWidth="1.7" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 /** Floating "Ask ThaeDomnam" chat on every page. Knows the page, the forecast on screen and the loaded client list (totals only). */
 export default function ChatWidget() {
   const { t, lang } = useI18n();
@@ -159,9 +173,13 @@ export default function ChatWidget() {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-label={open ? t('chat.close') : t('chat.open')}
+        title={open ? t('chat.close') : t('chat.open')}
       >
-        <span aria-hidden="true">{open ? '×' : '💬'}</span>
-        {!open && <span className={styles.launcherText}>{t('chat.open')}</span>}
+        {open ? (
+          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>
+        ) : (
+          <Robot />
+        )}
       </button>
     </div>
   );

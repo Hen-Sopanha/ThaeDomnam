@@ -52,7 +52,18 @@
       "watch": "Warned ahead at Watch or High",
       "false": "False alerts",
       "falseValue": "{false} of {alerts}"
-    }
+    },
+    "curve": "{year} season",
+    "curveHint": "Select a day in this district’s season",
+    "list": "The season, district by district",
+    "listNote": "Each row is one district’s chance of flooding, day by day. Taller means more likely. The earliest warnings come first.",
+    "firstHigh": "First day at High",
+    "firstFlood": "First flooding seen",
+    "floodedToday": "Flooded on this day",
+    "never": "None this season",
+    "orEarlier": "{date} or earlier",
+    "yes": "Yes",
+    "no": "No"
   },
   "partners": {
     "headline": "{people} people live in districts at high risk of flooding",
@@ -126,7 +137,8 @@
         "step": "Suggested step",
         "due": "Due {period}",
         "dueClients": "Clients with a payment due {period}",
-        "dueAmount": "Amount due {period} ({unit})"
+        "dueAmount": "Amount due {period} ({unit})",
+        "floodedShort": "Under floodwater"
       },
       "steps": {
         "lender": {
@@ -208,7 +220,14 @@
         "reached": "Reached {level} (1 = yes)"
       }
     },
-    "noFao": "no FAO figures before {date}"
+    "noFao": "no FAO figures before {date}",
+    "panel": {
+      "clients": "{count} clients",
+      "notInList": "Not in this client list",
+      "flooded": "{share} under floodwater",
+      "history": "Flood history by year, {from}–{to}",
+      "historyNote": "Largest share of the district under floodwater each year. Dashed line: {level}."
+    }
   },
   "provinceMap": {
     "label": "Districts at high risk of flooding, by province:",
@@ -238,7 +257,8 @@
     "months": {
       "peak": "Peak month",
       "low": "Low month",
-      "note": "Average share of a district under floodwater, {first}–{last}, {from}–{to}"
+      "note": "Average share of a district under floodwater, {first}–{last}, {from}–{to}",
+      "title": "Floods usually peak in {month}"
     },
     "mapTitle": "Every district on {date}",
     "meta": "Covers {from} to {to} · one forecast for each day of the season · model trained on floods from {trainFrom}–{trainTo}"
@@ -329,5 +349,14 @@
         "How should I read the risk levels for my portfolio?"
       ]
     }
+  },
+  "ui": {
+    "tenDays": "10 days",
+    "showAll": "Show all {count} districts",
+    "showFewer": "Show fewer districts",
+    "prevDay": "Previous day",
+    "nextDay": "Next day",
+    "daily": "Chance of flooding, day by day",
+    "outlookNote": "The numbers in each bar are districts. Every day adds up to all {total}."
   }
 }

@@ -36,7 +36,8 @@ function weeksOf(month) {
 }
 
 /**
- * Which forecast the page shows: any day of the seasons in the index, picked from a calendar.
+ * Which forecast the page shows: any day of the seasons in the index. The arrows go one day back or forward;
+ * the date opens a calendar.
  * Each day carries a mark sized by how many districts were at High risk, so flood days stand out.
  * Props: index (getForecastIndex())
  */
@@ -123,9 +124,21 @@ export default function IssueSelect({ index }) {
   ];
   const label = tag(date);
 
+  // The day before or after, stepping over the gap between seasons
+  const days = useMemo(() => [...high.keys()].sort(), [high]);
+  const at = days.indexOf(date);
+  const step = (n) => setIssue(days[at + n] === index.latest ? null : days[at + n]);
+  const arrow = (n, path, name) => (
+    <button type="button" className="issue__step" aria-label={name} disabled={!days[at + n]} onClick={() => step(n)}>
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d={path} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+    </button>
+  );
+
   return (
     <div className="issue" ref={root} onKeyDown={(e) => e.key === 'Escape' && open && (e.stopPropagation(), close())}>
-      <span className="issue__label">{t('bulletin.issued')}</span>{' '}
+      <span className="issue__label">{t('bulletin.issued')}</span>
+      <div className="issue__box">
+        {arrow(-1, 'M11 3.5 5.5 9l5.5 5.5', t('ui.prevDay'))}
       <button
         ref={toggle}
         type="button"
@@ -134,13 +147,15 @@ export default function IssueSelect({ index }) {
         aria-expanded={open}
         onClick={() => (open ? close() : show())}
       >
-        <span className="issue__date">{formatDate(date, lang)}</span>
+        <span className="issue__date">{formatDate(date, lang, { day: 'numeric', month: 'long', year: 'numeric' })}</span>
         {label && <span className="issue__tag">{label}</span>}
         <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
           <rect x="1.5" y="2.5" width="13" height="12" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
           <path d="M1.5 6.5h13M5 1v3M11 1v3" stroke="currentColor" strokeWidth="1.5" />
         </svg>
       </button>
+        {arrow(1, 'M7 3.5 12.5 9 7 14.5', t('ui.nextDay'))}
+      </div>
 
       {open && (
         <div className="datepick" role="dialog" aria-label={t('picker.title')}>

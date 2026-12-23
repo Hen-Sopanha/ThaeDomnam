@@ -1,107 +1,76 @@
-import { memo, useEffect, useMemo, useRef } from 'react';
+import { memo } from 'react';
 import { useI18n } from '../i18n/I18nContext.jsx';
-import ReplayChart from './ReplayChart.jsx';
-import { RISK_LEVELS, formatDate } from './risk.js';
+import { formatDate, formatPct } from './risk.js';
+import { SHORT } from './DistrictTable.jsx';
+import { Legend, ShowAll } from './ui.jsx';
 
-// Collapse a daily series into runs of equal value: [{ value, days }]
-function runs(series, valueOf) {
-  const out = [];
-  for (const row of series) {
-    const value = valueOf(row);
-    const prev = out[out.length - 1];
-    if (prev && prev.value === value) prev.days += 1;
-    else out.push({ value, days: 1 });
-  }
-  return out;
+const LEVELS = ['low', 'medium', 'high'];
+const BASE = 37; // the chance of flooding stands on this line; watch and flooding are marked under it
+
+/** Dates under (or over) a day axis. Each slides from its left edge to its right edge, so none leaves the axis. Props: ticks [{ date, at }], last */
+export function Ticks({ ticks, last }) {
+  const { lang } = useI18n();
+  return (
+    <div className="ticks" aria-hidden="true">
+      {ticks.map(({ date, at }) => {
+        const x = (at / last) * 100;
+        return <span key={date} style={{ left: `${x}%`, transform: `translateX(-${x}%)` }}>{formatDate(date, lang, { day: 'numeric', month: 'short' })}</span>;
+      })}
+    </div>
+  );
 }
 
-// One district's chance of flooding by day (height and colour), with a band underneath: dashed = on watch, blue = observed flooding
+/** One district's season: height and colour are its chance of flooding that day; under it, dashes for watch and a band for flooding seen */
 const Strip = memo(function Strip({ series, showObserved }) {
+  const days = (test, draw) => series.map((r, i) => (test(r) ? draw(r, i) : '')).join('');
   return (
-    <span className="strip" aria-hidden>
-      <svg viewBox={`0 0 ${series.length} 1`} preserveAspectRatio="none">
-        {RISK_LEVELS.map((l) => (
-          <path key={l} className={l} d={series.map((r, i) => (r.risk_level === l ? `M${i} 1v${-r.probability}h1.02V1z` : '')).join('')} />
-        ))}
-      </svg>
-      <span className="strip__flood">
-        {runs(series, (r) => (r.watch ? 'watch' : r.observed_flood && showObserved ? 'flood' : undefined)).map((r, i) => (
-          <i key={i} className={r.value} style={{ flex: r.days }} />
-        ))}
-      </span>
-    </span>
+    <svg className="strip" viewBox={`0 0 ${series.length} 46`} preserveAspectRatio="none" aria-hidden="true">
+      {LEVELS.map((l) => (
+        <path key={l} className={`strip__${l}`} d={days((r) => r.risk_level === l, (r, i) => `M${i} ${BASE}v${-Math.max(0.6, r.probability * BASE).toFixed(1)}h1.03V${BASE}z`)} />
+      ))}
+      <path className="strip__watch" d={days((r) => r.watch, (r, i) => `M${i} 40.5h.6v2h-.6z`)} />
+      {showObserved && <path className="strip__flood" d={days((r) => r.observed_flood, (r, i) => `M${i} 39h1.03v6h-1.03z`)} />}
+    </svg>
   );
 });
 
 /**
- * Every district × every replay day, earliest warning first, under a date slider that lines up with the day columns.
- * Props: rows [{ district_id, props, series }], dates[], index, onChange(i), ticks[] (ISO dates to label),
- *        showObserved, selectedId, onSelect(id | null)
+ * Every district × every replay day, earliest warning first. Days after the one shown are faded.
+ * Props: rows [{ district_id, props, series }] in order, dates[], index, ticks[], showObserved, selectedId, onSelect(id), open, onToggle
  */
-export default function ReplayTimeline({ rows, dates, index, onChange, ticks, showObserved, selectedId, onSelect }) {
-  const { t, lang, pick } = useI18n();
-  const openRef = useRef(null);
-
-  const ordered = useMemo(() => {
-    const firstEvent = (r) => {
-      const i = r.series.findIndex((d) => d.risk_level === 'high' || d.observed_flood);
-      return i < 0 ? Infinity : i;
-    };
-    const peak = (r) => Math.max(...r.series.map((d) => d.probability));
-    return rows
-      .map((r) => ({ ...r, first: firstEvent(r), peak: peak(r) }))
-      .sort((a, b) => (a.first === b.first ? b.peak - a.peak : a.first - b.first));
-  }, [rows]);
-
-  // A district picked on the map may be far down the list
-  useEffect(() => {
-    openRef.current?.scrollIntoView({ block: 'nearest' });
-  }, [selectedId]);
-
+export default function ReplayTimeline({ rows, dates, index, ticks, showObserved, selectedId, onSelect, open, onToggle }) {
+  const { t, num, pick } = useI18n();
   return (
-    <div className="ledger">
-      <div className="ledger__cols">
-        <span>{t('bulletin.district')}</span>
-        <div className="axis">
-          {ticks.map((d) => (
-            <span key={d} style={{ left: `${((dates.indexOf(d) + 0.5) / dates.length) * 100}%` }}>
-              {formatDate(d, lang, { day: 'numeric', month: 'short' })}
-            </span>
-          ))}
-          <input
-            type="range"
-            min={0}
-            max={dates.length - 1}
-            step={1}
-            value={index}
-            onChange={(e) => onChange(Number(e.target.value))}
-            aria-label={t('replay.dateLabel')}
-            aria-valuetext={formatDate(dates[index], lang)}
-          />
+    <section className="panel" aria-labelledby="timeline-title">
+      <div className="panel__head"><h2 id="timeline-title">{t('replay.list')}</h2><ShowAll open={open} count={rows.length} onToggle={onToggle} /></div>
+      <p className="panel__sub">{t('replay.listNote')}</p>
+      <Legend>
+        <li><i className="swatch swatch--dash" aria-hidden />{t('watch.tag')}</li>
+        <li><i className="swatch swatch--band" aria-hidden />{t('replay.observedToggle')}</li>
+      </Legend>
+      <div className="scroll">
+        <div className="timeline">
+          <div className="timeline__axis"><Ticks ticks={ticks} last={dates.length - 1} /></div>
+          <ul>
+            {(open ? rows : rows.slice(0, SHORT)).map((r) => (
+              <li key={r.district_id}>
+                <button
+                  type="button"
+                  className={r.district_id === selectedId ? 'timeline__row is-selected' : 'timeline__row'}
+                  aria-pressed={r.district_id === selectedId}
+                  aria-label={`${pick(r.props, 'name')}, ${pick(r.props, 'province')}, ${num(formatPct(r.series[index].probability))}`}
+                  onClick={() => onSelect(r.district_id)}
+                >
+                  <span className="district"><b>{pick(r.props, 'name')}</b><span>{pick(r.props, 'province')}</span></span>
+                  <Strip series={r.series} showObserved={showObserved} />
+                </button>
+              </li>
+            ))}
+          </ul>
+          <div className="timeline__veil" aria-hidden="true"><i style={{ left: `${((index + 1) / dates.length) * 100}%` }} /></div>
         </div>
       </div>
-      <ul>
-        {ordered.map((r) => {
-          const open = r.district_id === selectedId;
-          return (
-            <li key={r.district_id} ref={open ? openRef : null} className={`${r.first === Infinity ? 'is-quiet' : ''}${open ? ' is-open' : ''}`}>
-              <button type="button" className="ledger__row" aria-expanded={open} onClick={() => onSelect(open ? null : r.district_id)}>
-                <span className="ledger__name"><b>{pick(r.props, 'name')}</b></span>
-                <Strip series={r.series} showObserved={showObserved} />
-              </button>
-              {open && (
-                <div className="ledger__chart">
-                  <h3>{t('replay.chart.title')}</h3>
-                  <ReplayChart rows={r.series} currentDate={dates[index]} ticks={ticks} />
-                </div>
-              )}
-            </li>
-          );
-        })}
-        <li className="veil" aria-hidden>
-          <div style={{ marginLeft: `${((index + 1) / dates.length) * 100}%` }} />
-        </li>
-      </ul>
-    </div>
+      {open && <ShowAll open count={rows.length} onToggle={onToggle} />}
+    </section>
   );
 }

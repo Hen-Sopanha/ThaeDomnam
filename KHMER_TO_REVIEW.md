@@ -923,3 +923,33 @@ Your wet-season rice is about 109 days old. <b>Not yet.</b> Your crop isn't matu
 | For your own district, ask @bot | សម្រាប់ការព្យាករនៅស្រុករបស់អ្នក សូមសួរ @bot | ☐ |
 | Demo, not a live warning | ការសាកល្បង មិនមែនជាការព្រមានពិតប្រាកដទេ | ☐ |
 | The flood season has ended. We issue forecasts from July to December only. They start again in July. | រដូវទឹកជំនន់បានបញ្ចប់។ យើងចេញការព្យាករតែពីខែកក្កដា ដល់ខែធ្នូ។ ការព្យាករនឹងចាប់ផ្តើមម្តងទៀតនៅខែកក្កដា។ | ☐ |
+
+## Website redesign (src/i18n/km.json)
+
+| Key | English | Khmer (draft) | OK? |
+| --- | --- | --- | --- |
+| ui.tenDays | 10 days | ១០ ថ្ងៃ | ☐ |
+| ui.showAll | Show all {count} districts | បង្ហាញស្រុកទាំង {count} | ☐ |
+| ui.showFewer | Show fewer districts | បង្ហាញតិចជាងនេះ | ☐ |
+| ui.prevDay | Previous day | ថ្ងៃមុន | ☐ |
+| ui.nextDay | Next day | ថ្ងៃបន្ទាប់ | ☐ |
+| ui.daily | Chance of flooding, day by day | ឱកាសលិចទឹកប្រចាំថ្ងៃ | ☐ |
+| ui.outlookNote | The numbers in each bar are districts. Every day adds up to all {total}. | លេខក្នុងរបារនីមួយៗ គឺចំនួនស្រុក។ ថ្ងៃនីមួយៗសរុបស្មើនឹងស្រុកទាំង {total}។ | ☐ |
+| replay.curve | {year} season | រដូវ {year} | ☐ |
+| replay.curveHint | Select a day in this district’s season | ជ្រើសរើសថ្ងៃមួយក្នុងរដូវរបស់ស្រុកនេះ | ☐ |
+| replay.list | The season, district by district | រដូវទឹកជំនន់តាមស្រុក | ☐ |
+| replay.listNote | Each row is one district’s chance of flooding, day by day. Taller means more likely. The earliest warnings come first. | ជួរនីមួយៗបង្ហាញឱកាសលិចទឹករបស់ស្រុកមួយ ប្រចាំថ្ងៃ។ ខ្ពស់ជាង មានន័យថាទំនងជាង។ ស្រុកដែលត្រូវបានព្រមានមុនគេនៅខាងលើ។ | ☐ |
+| replay.firstHigh | First day at High | ថ្ងៃដំបូងនៅកម្រិតខ្ពស់ | ☐ |
+| replay.firstFlood | First flooding seen | ឃើញទឹកជំនន់ដំបូង | ☐ |
+| replay.floodedToday | Flooded on this day | ទឹកជំនន់នៅថ្ងៃនេះ | ☐ |
+| replay.never | None this season | គ្មានក្នុងរដូវនេះ | ☐ |
+| replay.orEarlier | {date} or earlier | {date} ឬមុននេះ | ☐ |
+| replay.yes | Yes | មាន | ☐ |
+| replay.no | No | គ្មាន | ☐ |
+| bulletin.months.title | Floods usually peak in {month} | ទឹកជំនន់ច្រើនបំផុតជាធម្មតានៅខែ{month} | ☐ |
+| partners.panel.clients | {count} clients | អតិថិជន {count} នាក់ | ☐ |
+| partners.panel.notInList | Not in this client list | មិនមានក្នុងបញ្ជីអតិថិជននេះ | ☐ |
+| partners.panel.flooded | {share} under floodwater | លិចទឹក {share} នៃស្រុក | ☐ |
+| partners.panel.history | Flood history by year, {from}–{to} | ប្រវត្តិទឹកជំនន់តាមឆ្នាំ {from}–{to} | ☐ |
+| partners.panel.historyNote | Largest share of the district under floodwater each year. Dashed line: {level}. | ភាគរយធំបំផុតនៃស្រុកដែលលិចទឹកក្នុងឆ្នាំនីមួយៗ។ បន្ទាត់ដាច់៖ {level}។ | ☐ |
+| partners.portfolio.col.floodedShort | Under floodwater | លិចទឹក | ☐ |

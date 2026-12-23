@@ -6,9 +6,11 @@ import { downloadCsv, downloadText } from './csv.js';
 import { formatInt } from './format.js';
 import { dueWindow, inUnit, needsRate, planPortfolio, readPortfolio, unitOf } from './portfolio.js';
 import { formatDate, formatPct, formatShare } from './risk.js';
-import RiskBadge from './RiskBadge.jsx';
+import IssueSelect from './IssueSelect.jsx';
+import { Chance, DistrictName, Segmented, ShowAll } from './ui.jsx';
 
 const ROLES = ['lender', 'insurer'];
+export const SHORT_LIST = 8; // rows before "Show all"
 const list = (items, most) => items.slice(0, most).join(', ') + (items.length > most ? ', …' : '');
 
 /** "4100", "4,100" or "៤១០០" -> 4100; null unless a positive number */
@@ -20,9 +22,10 @@ function readRate(text) {
 /**
  * A lender or insurer loads its own client list and sees how much of it is in districts at risk, what falls due soon,
  * and what to do first. The file is read in the browser and kept in memory only.
- * Props: districts [GeoJSON properties], communes (getCommunes()), forecast (getForecast(date))
+ * This is the state behind it, shared by the summary at the top of Partners, the panel beside it and the action list.
+ * Arguments: districts [GeoJSON properties], communes (getCommunes()), forecast (getForecast(date)); any may still be loading
  */
-export default function PortfolioCheck({ districts, communes, forecast }) {
+export function usePortfolio(districts, communes, forecast) {
   const { t, lang, num, pick } = useI18n();
   const { portfolio, setPortfolio, role, setRole } = useSelection();
   const [problem, setProblem] = useState(null);
@@ -34,11 +37,11 @@ export default function PortfolioCheck({ districts, communes, forecast }) {
   const unit = portfolio ? unitOf(portfolio) : 'usd';
   const rate = portfolio?.rate ?? null;
   const ready = portfolio && (!needsRate(portfolio) || rate);
-  const plan = useMemo(() => (ready ? planPortfolio(portfolio, forecast, rate) : []), [ready, portfolio, forecast, rate]);
+  const plan = useMemo(() => (ready && forecast ? planPortfolio(portfolio, forecast, rate) : []), [ready, portfolio, forecast, rate]);
 
   const money = (n, u = unit) => (u === 'khr' ? `${formatInt(Math.round(n))} ៛` : `$${formatInt(Math.round(n))}`);
-  const due = dueWindow(forecast);
-  const period = `${formatDate(due.from, lang, { day: 'numeric', month: 'short' })}–${formatDate(due.to, lang, { day: 'numeric', month: 'short' })}`;
+  const due = forecast && dueWindow(forecast);
+  const period = due && `${formatDate(due.from, lang, { day: 'numeric', month: 'short' })}–${formatDate(due.to, lang, { day: 'numeric', month: 'short' })}`;
 
   const load = (text, source) => {
     const result = readPortfolio(text, districts, communes);
@@ -146,140 +149,142 @@ export default function PortfolioCheck({ districts, communes, forecast }) {
   };
   const rowsNote = (key, rows) => rows?.length > 0 && <p>{k(key, { rows: list(rows, 12) })}</p>;
 
-  return (
-    <section className="check-portfolio" aria-labelledby="portfolio-title">
-      <div className="check-portfolio__head">
-        <div>
-          <h2 id="portfolio-title">{k('title')}</h2>
-          <p>{k('intro')}</p>
-          <p className="muted">
-            {k('private')}{' '}
-            <button type="button" className="link" onClick={downloadTemplate}>{k('template')}</button>
-          </p>
-        </div>
-        <div className="check-portfolio__buttons">
-          <input ref={fileInput} type="file" accept=".csv,text/csv" hidden onChange={onFile} />
-          <button type="button" className="btn" onClick={() => fileInput.current.click()}>{k('choose')}</button>
-          {!portfolio?.sample && (
-            <button type="button" className="btn btn--plain" onClick={useSample}>{k('useSample')}</button>
-          )}
-          {portfolio && (
-            <button type="button" className="btn btn--plain" onClick={() => setPortfolio(null)}>{k('remove')}</button>
-          )}
-        </div>
-      </div>
+  return {
+    portfolio, setPortfolio, problem, ready, plan, total, parts, high, watch, role, setRole, rate, rateText, onRate, period, props,
+    k, money, detail, step, dueLine, dueCell, exportPlan, outsideNote, rowsNote, fileInput, onFile, useSample, downloadTemplate,
+  };
+}
 
-      <div role="status">
+/** The finding for the loaded client list, or how to load one. Props: check (usePortfolio()), index (getForecastIndex()) */
+export function PortfolioSummary({ check, index }) {
+  const { num } = useI18n();
+  const { portfolio, problem, ready, total, parts, high, watch, k, money, detail, outsideNote, rowsNote, rate } = check;
+  const asks = portfolio && !ready; // riel and dollars in one file: the totals wait for an exchange rate
+  const title = asks
+    ? k('rate.title')
+    : ready
+      ? high ? k('headline', { amount: money(high.amount), total: money(total.amount) }) : k('headline_none', { total: money(total.amount) })
+      : k('title');
+
+  return (
+    <section className="panel panel--map panel--summary" aria-labelledby="portfolio-title">
+      <h1 id="portfolio-title">{title}</h1>
+      <div className="summary__finding" role="status">
+        {!portfolio && !problem && <p>{k('intro')}</p>}
         {problem && (
-          <div className="check-portfolio__problem">
+          <div className="summary__problem">
             <p><b>{k(`errors.${problem.error}`)}</b></p>
             {outsideNote(problem.outside, null)}
             {rowsNote('unclear', problem.unclear)}
             {rowsNote('ambiguous', problem.ambiguous)}
           </div>
         )}
-        {portfolio && !ready && (
-          <div className="check-portfolio__finding">
-            <p className="muted">{portfolio.name}</p>
-            <h3>{k('rate.title')}</h3>
-            <p>{k('rate.intro')}</p>
-          </div>
-        )}
+        {asks && <p>{k('rate.intro')}</p>}
         {ready && (
-          <div className="check-portfolio__finding">
-            <p className="muted">{portfolio.sample ? <b className="tag">{k('sampleNote')}</b> : portfolio.name}</p>
-            <h3>{high ? k('headline', { amount: money(high.amount), total: money(total.amount) }) : k('headline_none', { total: money(total.amount) })}</h3>
+          <>
             {watch.districts > 0 && (
               <p>{k(watch.districts === 1 ? 'watchLine_one' : 'watchLine', { amount: money(watch.amount), clients: formatInt(watch.clients), districts: watch.districts })}</p>
             )}
-            {portfolio.hasDue && <p className="check-portfolio__due">{dueLine()}</p>}
-            {outsideNote(portfolio.outside, total.amount)}
-            {rowsNote('unclear', portfolio.unclear)}
-            {rowsNote('ambiguous', portfolio.ambiguous)}
-            {rowsNote('undated', portfolio.undated)}
-            {!portfolio.counted && <p>{k('uncounted')}</p>}
-          </div>
+            {portfolio.hasDue && <p><b>{check.dueLine()}</b></p>}
+          </>
         )}
         {portfolio && needsRate(portfolio) && (
-          <label className="check-portfolio__rate">
+          <label className="summary__rate">
             {k('rate.label')}{' '}
-            <input type="text" inputMode="decimal" value={rateText} onChange={onRate} placeholder="0" aria-describedby="rate-unit" />{' '}
+            <input type="text" inputMode="decimal" value={check.rateText} onChange={check.onRate} placeholder="0" aria-describedby="rate-unit" />{' '}
             <span id="rate-unit">{k('rate.unit')}</span>
-            {rate && <span className="muted"> · {k('rate.note', { rate: formatInt(rate) })}</span>}
+            {rate && <small>{k('rate.note', { rate: formatInt(rate) })}</small>}
           </label>
         )}
       </div>
 
       {ready && (
         <>
-          <div className="share">
-            <div className="share__bar" aria-hidden>
-              {parts.map((p) => <div key={p.level} className={p.level} style={{ width: p.width }} />)}
-            </div>
-            <div className="share__labels">
-              {parts.map((p) => (
-                <div key={p.level} className={p.level} style={{ flexBasis: p.width }}>
-                  <b>{num(money(p.amount))}</b>
-                  {k(`share.${p.level}`)}
-                  <br />
-                  {detail(p)}
-                </div>
-              ))}
-              <div>
-                <b>{num(money(total.amount))}</b>
-                {k('share.total')}
-                <br />
-                {detail(total)}
-              </div>
-            </div>
+          <Share parts={parts} rest="light" />
+          <dl className="share__figures">
+            {parts.map((p) => (
+              <div key={p.level}><dt><i className={`swatch swatch--${p.level}`} aria-hidden />{k(`share.${p.level}`)}<span>{detail(p)}</span></dt><dd>{num(money(p.amount))}</dd></div>
+            ))}
+            <div><dt>{k('share.total')}<span>{detail(total)}</span></dt><dd>{num(money(total.amount))}</dd></div>
+          </dl>
+          <div className="summary__notes">
+            {outsideNote(portfolio.outside, total.amount)}
+            {rowsNote('unclear', portfolio.unclear)}
+            {rowsNote('ambiguous', portfolio.ambiguous)}
+            {rowsNote('undated', portfolio.undated)}
+            {!portfolio.counted && <p>{k('uncounted')}</p>}
           </div>
-
-          <div className="partners__bar">
-            <div>
-              <h2>{k('actFirst')}</h2>
-              <p className="check-portfolio__order">{k('order')}</p>
-              <label className="issue">
-                {k('stepsFor')}{' '}
-                <select value={role} onChange={(e) => setRole(e.target.value)}>
-                  {ROLES.map((r) => <option key={r} value={r}>{k(`roles.${r}`)}</option>)}
-                </select>
-              </label>
-            </div>
-            <button type="button" className="btn btn--plain" onClick={exportPlan}>{k('export')}</button>
-          </div>
-          <div className="portfolio-wrap">
-            <table className="portfolio portfolio--plan">
-              <thead>
-                <tr>
-                  <th>{k('col.district')}</th>
-                  <th>{k('col.province')}</th>
-                  <th>{k('col.risk')}</th>
-                  <th className="num">{k('col.flooded')}</th>
-                  <th className="num">{k('col.clients')}</th>
-                  <th className="num">{k('col.amount', { unit: k(`units.${unit}`) })}</th>
-                  {portfolio.hasDue && <th className="num">{k('col.due', { period })}</th>}
-                  <th>{k('col.step')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {plan.map((r) => (
-                  <tr key={r.district_id}>
-                    <td className="strong">{pick(props[r.district_id], 'name')}</td>
-                    <td className="muted">{pick(props[r.district_id], 'province')}</td>
-                    <td><RiskBadge level={r.risk_level} probability={r.probability} />{r.watch && <> <i className="watch-tag">{t('watch.tag')}</i></>}</td>
-                    <td className="num">{num(formatShare(r.flooded_share))}</td>
-                    <td className="num">{num(formatInt(r.clients))}</td>
-                    <td className="num strong">{num(money(r.amount))}</td>
-                    {portfolio.hasDue && <td className="num">{num(dueCell(r))}</td>}
-                    <td className={r.situation === 'low' ? 'step muted' : 'step'}>{step(r)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="check-portfolio__limits">{k('limits')}</p>
         </>
       )}
+
+      <div className="summary__foot">
+        <IssueSelect index={index} />
+        <div className="summary__buttons">
+          <input ref={check.fileInput} type="file" accept=".csv,text/csv" hidden onChange={check.onFile} />
+          <button type="button" className="btn btn--tall" onClick={() => check.fileInput.current.click()}>{k('choose')}</button>
+          {!portfolio?.sample && <button type="button" className="btn btn--light btn--tall" onClick={check.useSample}>{k('useSample')}</button>}
+          {portfolio && <button type="button" className="btn btn--light btn--tall" onClick={() => check.setPortfolio(null)}>{k('remove')}</button>}
+        </div>
+      </div>
+      <p className="summary__private">
+        {portfolio && <b>{portfolio.sample ? k('sampleNote') : portfolio.name}. </b>}
+        {k('private')} <button type="button" className="link" onClick={check.downloadTemplate}>{k('template')}</button>
+      </p>
+    </section>
+  );
+}
+
+/** A whole split into its High- and Medium-risk parts. Props: parts [{ level, width }], rest: colour of what is left */
+export function Share({ parts, rest }) {
+  return <div className={`share share--${rest}`} aria-hidden="true">{parts.map((p) => <i key={p.level} className={`fill--${p.level}`} style={{ width: p.width }} />)}</div>;
+}
+
+/** The loaded client list district by district, the ones to act on first at the top. Props: check, selectedId, onSelect(id) */
+export function PortfolioPlan({ check, selectedId, onSelect }) {
+  const { t, num } = useI18n();
+  const [open, setOpen] = useState(false);
+  const { portfolio, plan, role, setRole, period, props, k, money, step, dueCell, exportPlan } = check;
+  const unit = unitOf(portfolio);
+  const long = plan.length > SHORT_LIST;
+
+  return (
+    <section className="panel" aria-labelledby="plan-title">
+      <div className="panel__head">
+        <div><h2 id="plan-title">{k('actFirst')}</h2><p className="panel__sub">{k('order')}</p></div>
+        <div className="panel__tools">
+          <Segmented label={k('stepsFor')} options={ROLES.map((r) => ({ value: r, label: k(`roles.${r}`) }))} value={role} onChange={setRole} />
+          <button type="button" className="btn btn--soft" onClick={exportPlan}>{k('export')}</button>
+        </div>
+      </div>
+      <div className="scroll">
+        <table className="table table--plan">
+          <thead>
+            <tr>
+              <th scope="col">{k('col.district')}</th>
+              <th scope="col">{k('col.risk')}</th>
+              <th scope="col">{k('col.floodedShort')}</th>
+              <th scope="col">{k('col.clients')}</th>
+              <th scope="col">{k('col.amount', { unit: k(`units.${unit}`) })}</th>
+              {portfolio.hasDue && <th scope="col">{k('col.due', { period })}</th>}
+              <th scope="col">{k('col.step')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {(open ? plan : plan.slice(0, SHORT_LIST)).map((r) => (
+              <tr key={r.district_id}>
+                <th scope="row"><DistrictName props={props[r.district_id]} selected={r.district_id === selectedId} onSelect={() => onSelect(r.district_id)} /></th>
+                <td><Chance level={r.risk_level} probability={r.probability} watch={r.watch} /></td>
+                <td>{num(formatShare(r.flooded_share))}</td>
+                <td>{num(formatInt(r.clients))}</td>
+                <td><b>{num(money(r.amount))}</b></td>
+                {portfolio.hasDue && <td>{num(dueCell(r))}</td>}
+                <td className={r.situation === 'low' ? 'muted' : undefined}>{step(r)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="panel__foot">{long && <ShowAll open={open} count={plan.length} onToggle={() => setOpen((o) => !o)} />}<p>{k('limits')}</p></div>
     </section>
   );
 }
