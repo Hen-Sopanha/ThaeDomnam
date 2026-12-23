@@ -33,6 +33,7 @@ class Config:
     admin_ids: set[int]
     forecast_dir: Path
     db_path: Path
+    channel_id: str = ""  # "@name" or "-100..."; empty = no channel posts
 
 
 def load_config() -> Config:
@@ -44,4 +45,5 @@ def load_config() -> Config:
         admin_ids=_ids(os.getenv("ADMIN_IDS")),
         forecast_dir=Path(os.getenv("FORECAST_DIR", str(WEB_DATA_DIR / "forecasts"))),
         db_path=BOT_DIR / os.getenv("DB_PATH", "thaedomnam_bot.db"),
+        channel_id=os.getenv("TELEGRAM_CHANNEL_ID", "").strip(),
     )

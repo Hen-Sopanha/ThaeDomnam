@@ -29,6 +29,7 @@ never twice for the same change. Nothing is sent when the risk goes down; a late
 | --- | --- |
 | `/setdate 2026-08-18` | Pretend today is that date. Watch and High alerts go out at once. `/setdate today` goes back to the real date |
 | `/sendalerts` | Send the current Watch or High alert again (for re-recording) |
+| `/postchannel` | Send this date's channel posts again. `/postchannel summary` sends the weekly summary for any day |
 | `/date`, `/stats` | Show the bot date; subscribers, how many are on Watch or High, forecast dates, AI on/off |
 | `/myid` | Anyone: shows your Telegram user ID |
 
@@ -74,6 +75,30 @@ stop the bot (Ctrl+C) and start it again. The bot only runs while this window is
 python -m unittest discover tests -v
 ```
 
+## Telegram channel
+
+One public channel for all 34 districts. Farmers who want only their own district use the bot.
+
+| Post | When |
+| --- | --- |
+| ⚠️ / 🟠 Alert | On a day when any district goes up to Watch or High. One post lists them all |
+| 📋 Weekly summary | Every Monday in the flood season, calm weeks too: who is High, on Watch, or better than last week |
+| 📋 Season ended | 1 January |
+
+A district back at a level it already had in the last 7 days gets no new alert; the Monday summary shows it.
+With the real forecasts this gives 63 posts in the 2025 season and 44 in 2026 (about 2 a week).
+
+**Set it up**
+1. In Telegram, create a channel. Keep it **private** while testing and recording.
+2. Start the bot (`python main.py`). In the channel: **Administrators → Add admin**, pick the bot, allow **Post messages**.
+3. The bot sends you a line like `TELEGRAM_CHANNEL_ID=-100...` (you must be in `ADMIN_IDS` and have started the bot).
+   Put it in `bot\.env` and restart the bot.
+4. Send `/setdate 2026-08-12` to the bot. The alert appears in the channel.
+
+Posts go out when an admin uses `/setdate` (once per date) or `/postchannel`. Nothing is posted by itself yet: that needs
+the daily forecast job in `MVP_PLAN.md`. On a **public** channel, posts for a `/setdate` date are marked
+"Demo, not a live warning" so nobody takes them for a real one. A private channel gets them without the mark.
+
 ## Recording the demo (2026 season, real data)
 
 Use **two Telegram accounts** so the admin commands don't show in the farmer's chat:
@@ -105,6 +130,7 @@ stop the bot and delete `thaedomnam_bot.db`.
 | `messages.py` | All farmer-facing text (Khmer + English) |
 | `advice.py` | Crop growth stage and choice of actions from the vetted list |
 | `alerts.py` | Who gets a Watch or High alert |
+| `channel.py` | What the public channel posts, and when |
 | `ai_chat.py` | Gemini prompt and call |
 | `data.py`, `matching.py`, `storage.py`, `config.py` | Data loading, district name matching, SQLite, settings |
 
