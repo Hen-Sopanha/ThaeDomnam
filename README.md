@@ -35,7 +35,7 @@ Internet is needed while running: fonts come from Google Fonts and the map backg
 
 **Ask ThaeDomnam** (every page): a chat bubble in the corner, for lenders and insurers. It answers from what is on
 screen: the forecast for the selected day, the page (e.g. the day the Replay is on) and, if a client list is loaded,
-totals per district (never client rows). It follows the EN/KM toggle. Answers come from Gemini through a small
+totals per district (never client rows). It answers in the language the visitor types, not the EN/KM toggle. Answers come from Gemini through a small
 Cloudflare Worker in `worker/` that holds the key; set up with `worker/README.md`. Without `VITE_CHAT_URL` the site
 works and the chat says it isn't set up.
 
